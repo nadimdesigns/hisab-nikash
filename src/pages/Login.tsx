@@ -106,6 +106,9 @@ const Login = () => {
   }, []);
   const [selectedMotherType, setSelectedMotherType] = useState<MotherType>("dokan");
   const [selectedShopType, setSelectedShopType] = useState<ShopType>("grocery");
+  // Nothing is highlighted until the user has actually picked a type (the values above are only working defaults).
+  const [pickedMother, setPickedMother] = useState(false);
+  const [pickedShop, setPickedShop] = useState(false);
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(() => defaultSelectedIds("grocery"));
 
   // Step 2: only the first 5 categories are listed until "more" is pressed
@@ -160,6 +163,7 @@ const Login = () => {
   // When user selects a mother type in Step 0
   const handleSelectMotherType = (motherId: MotherType) => {
     setSelectedMotherType(motherId);
+    setPickedMother(true);
     setOpenCategories(new Set());
     setShowAllCategories(false);
 
@@ -175,6 +179,7 @@ const Login = () => {
   // When user selects a shop type in Step 1 (under "দোকানের হিসাব"), immediately proceed to Step 2
   const handleSelectShopType = (type: ShopType) => {
     setSelectedShopType(type);
+    setPickedShop(true);
     setOpenCategories(new Set());
     setShowAllCategories(false);
     setSelectedProductIds(defaultSelectedIds(type));
@@ -418,15 +423,12 @@ const Login = () => {
                 <h2 className={typography("h4", "text-foreground font-bold")}>
                   কিসের হিসাব রাখতে চান?
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  আপনার ব্যবসার ধরন বা হিসাবের প্রধান ক্যাটাগরি বেছে নিন
-                </p>
               </div>
 
               {/* Mother type grid: two tiles per row, icon above the title (odd last tile spans the row) */}
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 {ONBOARDING_MOTHER_TYPES.map((mother) => {
-                  const isSelected = selectedMotherType === mother.id;
+                  const isSelected = pickedMother && selectedMotherType === mother.id;
                   return (
                     <button
                       key={mother.id}
@@ -475,15 +477,12 @@ const Login = () => {
                 <h2 className={typography("h4", "text-foreground font-bold")}>
                   দোকানের ধরন বেছে নিন
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  আপনার দোকানের প্রধান ক্যাটাগরি নির্বাচন করুন
-                </p>
               </div>
 
               {/* Shop type grid: two tiles per row, icon above the title, check circle top-right (odd last tile spans the row) */}
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 {ONBOARDING_SHOP_TYPES.map((shop) => {
-                  const isSelected = selectedShopType === shop.id;
+                  const isSelected = pickedShop && selectedShopType === shop.id;
                   return (
                     <button
                       key={shop.id}
