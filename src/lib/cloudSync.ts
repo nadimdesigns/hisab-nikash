@@ -185,7 +185,8 @@ function writeBack(changed: Set<Coll>, live: Live, meta: SyncMeta): void {
 
   if (changed.has("meta")) {
     const shopType = (recordsOf(live, meta, "meta").find((r) => r.id === "shopType")?.value as { value?: string } | undefined)?.value;
-    if (shopType) {
+    // Only fills a gap: the account's type is settled by the server copy (accountType.ts), never swapped by a sync.
+    if (shopType && !localStorage.getItem(scopedKey(SHOP_TYPE_KEY))) {
       try {
         localStorage.setItem(scopedKey(SHOP_TYPE_KEY), shopType);
         notifyStorage(scopedKey(SHOP_TYPE_KEY), shopType);
