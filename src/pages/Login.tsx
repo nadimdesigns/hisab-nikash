@@ -21,21 +21,12 @@ import { APP_NAME } from "@/lib/copy";
 import {
   ONBOARDING_MOTHER_TYPES,
   ONBOARDING_SHOP_TYPES,
-  SHOP_TYPE_PRODUCTS,
+  starterItems,
   type MotherType,
   type ShopType,
   seedCustomShopProducts,
   getOnboardingTypeInfo,
 } from "@/lib/onboardingData";
-
-/** Categories shown before the "more categories" button; only their products start ticked. */
-const VISIBLE_CATEGORIES = 5;
-
-function defaultSelectedIds(type: ShopType): Set<string> {
-  const items = SHOP_TYPE_PRODUCTS[type] || [];
-  const firstCategories = new Set(Array.from(new Set(items.map((p) => p.category))).slice(0, VISIBLE_CATEGORIES));
-  return new Set(items.filter((p) => firstCategories.has(p.category)).map((p) => p.id));
-}
 
 const PHONE_DOMAIN = "hisabnikash.com";
 const authEmailFor = (phone: string) => `${phone.replace(/\D/g, "")}@${PHONE_DOMAIN}`;
@@ -68,15 +59,15 @@ type FieldErrors = {
   form?: string;
 };
 
-// 4 Steps:
+// 3 Steps:
 // 0) "step-0-mother": Mother Type Selection (New splash screen onboarding: Dokan, Samity, Personal, Education, Salon, Other)
 // 1) "step-1-shop": Shop Type Selection (under "দোকানের হিসাব", which was previously the 1st step)
-// 2) "step-2-products": Product / Item Selection checklist
+//    No product picking: a new account starts with 12 items (4 categories x 3) for its type (starterItems).
 // 3) "step-3-phone": Mobile number + PIN on one screen, no primary button.
 //    11 valid digits -> the number is looked up (new vs existing) automatically,
 //    PIN boxes appear underneath; a complete PIN (confirmed PIN for a new
 //    account) logs in / creates the account and lands on the homepage.
-type Step = "step-0-mother" | "step-1-shop" | "step-2-products" | "step-3-phone";
+type Step = "step-0-mother" | "step-1-shop" | "step-3-phone";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -120,39 +111,6 @@ const Login = () => {
   // Nothing is highlighted until the user has actually picked a type (the values above are only working defaults).
   const [pickedMother, setPickedMother] = useState(false);
   const [pickedShop, setPickedShop] = useState(false);
-  const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(() => defaultSelectedIds("grocery"));
-
-  // Step 2: only the first 5 categories are listed until "more" is pressed
-  const [showAllCategories, setShowAllCategories] = useState(false);
-
-  // Opening the full list scrolls to the very bottom of the page, closing it back to the top. Done
-  // after the list has re-rendered (the page height changes), with an instant fallback in case
-  // the browser dropped the smooth scroll while the page was shrinking.
-  const categoriesToggled = useRef(false);
-  useEffect(() => {
-    if (!categoriesToggled.current) {
-      categoriesToggled.current = true;
-      return;
-    }
-    const toTop = !showAllCategories;
-    const go = (behavior: ScrollBehavior) =>
-      window.scrollTo({ top: toTop ? 0 : document.documentElement.scrollHeight, behavior });
-    const raf = requestAnimationFrame(() => go("smooth"));
-    const fallback = window.setTimeout(() => {
-      const target = toTop ? 0 : document.documentElement.scrollHeight - window.innerHeight;
-      if (Math.abs(window.scrollY - target) > 2) go("auto");
-    }, 700);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(fallback);
-    };
-  }, [showAllCategories]);
-
-  // Step 2: which categories are expanded
-  const [openCategories, setOpenCategories] = useState<Set<string>>(new Set());
-
-  // Product names the user edited in step 2 (id -> name)
-  const [productNames, setProductNames] = useState<Record<string, string>>({});
 
   // User credentials state
   const [phone, setPhone] = useState("");
@@ -175,65 +133,20 @@ const Login = () => {
   const handleSelectMotherType = (motherId: MotherType) => {
     setSelectedMotherType(motherId);
     setPickedMother(true);
-    setOpenCategories(new Set());
-    setShowAllCategories(false);
 
     if (motherId === "dokan") {
       setStep("step-1-shop");
     } else {
       setSelectedShopType(motherId as ShopType);
-      setSelectedProductIds(defaultSelectedIds(motherId as ShopType));
-      setStep("step-2-products");
+      setStep("step-3-phone");
     }
   };
 
-  // When user selects a shop type in Step 1 (under "দোকানের হিসাব"), immediately proceed to Step 2
+  // When user selects a shop type in Step 1 (under "দোকানের হিসাব"), go straight to the phone step
   const handleSelectShopType = (type: ShopType) => {
     setSelectedShopType(type);
     setPickedShop(true);
-    setOpenCategories(new Set());
-    setShowAllCategories(false);
-    setSelectedProductIds(defaultSelectedIds(type));
-    setStep("step-2-products");
-  };
-
-  // Toggle individual product selection in Step 2
-  const toggleProduct = (id: string) => {
-    setSelectedProductIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
-
-  const toggleCategory = (items: { id: string }[], on: boolean) => {
-    setSelectedProductIds((prev) => {
-      const next = new Set(prev);
-      items.forEach((p) => (on ? next.add(p.id) : next.delete(p.id)));
-      return next;
-    });
-  };
-
-  const toggleCategoryOpen = (category: string) => {
-    setOpenCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
-  };
-
-  const selectAllProducts = () => {
-    const all = new Set(SHOP_TYPE_PRODUCTS[selectedShopType].map((p) => p.id));
-    setSelectedProductIds(all);
-  };
-
-  const deselectAllProducts = () => {
-    setSelectedProductIds(new Set());
+    setStep("step-3-phone");
   };
 
   const mapAuthError = (msg: string): string => {
@@ -328,9 +241,8 @@ const Login = () => {
         }
       } else {
         // New user signup
-        const chosenTemplates = (SHOP_TYPE_PRODUCTS[selectedShopType] || [])
-          .filter((p) => selectedProductIds.has(p.id))
-          .map((p) => ({ ...p, name: (productNames[p.id] ?? p.name).trim() || p.name }));
+        // A new account starts with the 12 items (4 categories x 3) of its type.
+        const chosenTemplates = starterItems(selectedShopType);
 
         // Phone + PIN only: the account is created already-confirmed on the
         // server (no email is ever sent), then we sign in with it.
@@ -400,21 +312,7 @@ const Login = () => {
       hasError && "border-destructive text-destructive"
     );
 
-  const currentProductsList = SHOP_TYPE_PRODUCTS[selectedShopType] || [];
-  const productCategories = Array.from(
-    currentProductsList.reduce((m, p) => m.set(p.category, [...(m.get(p.category) ?? []), p]), new Map<string, typeof currentProductsList>()),
-  ).map(([category, items]) => ({ category, items }));
-  const visibleCategories = showAllCategories ? productCategories : productCategories.slice(0, VISIBLE_CATEGORIES);
-  const hiddenCategoryCount = Math.max(0, productCategories.length - VISIBLE_CATEGORIES);
   const currentShopInfo = getOnboardingTypeInfo(selectedShopType);
-
-  const getProductHeaderTitle = () => {
-    if (selectedShopType === "salon") return "সেলুন / পার্লারের সেবা";
-    if (selectedShopType === "samity") return "সঞ্চয় ও সমিতির এন্ট্রি";
-    if (selectedShopType === "personal") return "ব্যক্তিগত / পারিবারিক তালিকা";
-    if (selectedShopType === "education") return "শিক্ষা প্রতিষ্ঠানের ফি তালিকা";
-    return `${currentShopInfo.shortTitle}র পণ্য`;
-  };
 
   return (
     <main className="min-h-[100svh] w-full bg-background flex flex-col items-center justify-start p-3 sm:p-4 pt-[max(20px,env(safe-area-inset-top))] pb-10 overflow-y-auto">
@@ -561,197 +459,6 @@ const Login = () => {
             </div>
           )}
 
-          {/* ================= STEP 2: PRODUCT / ENTRY SELECTION ================= */}
-          {step === "step-2-products" && (
-            <div className="space-y-3.5">
-              <div className="flex items-center justify-between gap-2 border-b border-brand-200/60 pb-2.5 dark:border-brand-800/40">
-                <h2 className="text-sm sm:text-[15px] font-bold text-foreground flex items-center gap-1.5">
-                  <span>{currentShopInfo.emoji}</span>
-                  <span>{getProductHeaderTitle()}</span>
-                </h2>
-
-                <span
-                  className={cn(
-                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold",
-                    selectedProductIds.size >= 1
-                      ? "bg-brand-600 text-white"
-                      : "bg-rose-600 text-white animate-pulse"
-                  )}
-                >
-                  {selectedProductIds.size}টি নির্বাচিত
-                </span>
-              </div>
-
-              {/* Quick Select All / Deselect All */}
-              <div className="flex items-center justify-between text-xs px-0.5">
-                <span className="text-muted-foreground text-[11px]">
-                  {productCategories.length}টি ক্যাটাগরি · মোট {currentProductsList.length}টি এন্ট্রি/পণ্য
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={selectAllProducts}
-                    className="text-[11px] font-semibold text-brand-700 dark:text-brand-300 hover:underline"
-                  >
-                    সব নির্বাচন
-                  </button>
-                  <span className="text-muted-foreground/40">•</span>
-                  <button
-                    type="button"
-                    onClick={deselectAllProducts}
-                    className="text-[11px] font-semibold text-rose-600 hover:underline"
-                  >
-                    সব মুছুন
-                  </button>
-                </div>
-              </div>
-
-              {/* Categories: tick a category to include all its products, open it to pick/rename products */}
-              <div className="grid grid-cols-1 gap-2">
-                {visibleCategories.map(({ category, items }) => {
-                  const selectedCount = items.filter((p) => selectedProductIds.has(p.id)).length;
-                  const allOn = selectedCount === items.length;
-                  const someOn = selectedCount > 0 && !allOn;
-                  const open = openCategories.has(category);
-                  return (
-                    <div key={category} className="rounded-xl border border-brand-200/60 bg-white/80 dark:border-white/10 dark:bg-white/5">
-                      <div className="flex items-center gap-2 px-2 py-1.5">
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={allOn ? true : someOn ? "mixed" : false}
-                          aria-label={`${category} ক্যাটাগরি নির্বাচন`}
-                          onClick={() => toggleCategory(items, !allOn)}
-                          className={cn(
-                            "h-6 w-6 shrink-0 rounded-md flex items-center justify-center border transition-colors active:scale-95",
-                            allOn || someOn
-                              ? "bg-brand-600 border-brand-600 text-white"
-                              : "border-muted-foreground/40 bg-white dark:bg-white/10"
-                          )}
-                        >
-                          {allOn && <span className="text-xs font-bold leading-none">✓</span>}
-                          {someOn && <span className="text-xs font-bold leading-none">–</span>}
-                        </button>
-                        <button
-                          type="button"
-                          aria-expanded={open}
-                          onClick={() => toggleCategoryOpen(category)}
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1.5 text-left"
-                        >
-                          <span className="truncate text-sm font-semibold text-foreground">{category}</span>
-                          <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-                            {selectedCount}/{items.length}টি
-                            <span aria-hidden="true" className={cn("transition-transform", open && "rotate-180")}>▾</span>
-                          </span>
-                        </button>
-                      </div>
-                      {open && (
-                        <div className="space-y-1.5 border-t border-brand-200/50 px-2 py-2 dark:border-white/10">
-                          {items.map((product) => {
-                            const isChecked = selectedProductIds.has(product.id);
-                            return (
-                              <div key={product.id} className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  role="checkbox"
-                                  aria-checked={isChecked}
-                                  aria-label={`${productNames[product.id] ?? product.name} নির্বাচন`}
-                                  onClick={() => toggleProduct(product.id)}
-                                  className={cn(
-                                    "h-6 w-6 shrink-0 rounded-md flex items-center justify-center border transition-colors active:scale-95",
-                                    isChecked
-                                      ? "bg-brand-600 border-brand-600 text-white"
-                                      : "border-muted-foreground/40 bg-white dark:bg-white/10"
-                                  )}
-                                >
-                                  {isChecked && <span className="text-xs font-bold leading-none">✓</span>}
-                                </button>
-                                <Input
-                                  value={productNames[product.id] ?? product.name}
-                                  onChange={(e) => setProductNames((prev) => ({ ...prev, [product.id]: e.target.value }))}
-                                  onBlur={(e) => {
-                                    if (!e.target.value.trim()) {
-                                      setProductNames((prev) => {
-                                        const { [product.id]: _drop, ...rest } = prev;
-                                        return rest;
-                                      });
-                                    }
-                                  }}
-                                  maxLength={60}
-                                  aria-label="পণ্যের নাম"
-                                  className={cn(
-                                    "h-10 rounded-lg bg-white text-sm dark:bg-white/10",
-                                    !isChecked && "text-muted-foreground"
-                                  )}
-                                />
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {hiddenCategoryCount > 0 || showAllCategories ? (
-                <div className="flex justify-end">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-expanded={showAllCategories}
-                    onClick={() => setShowAllCategories((v) => !v)}
-                    className="h-8 rounded-full px-3 text-xs font-semibold text-brand-700 hover:bg-brand-100/70 dark:text-brand-300"
-                  >
-                    {showAllCategories ? "কম দেখান ▴" : `আরও ${hiddenCategoryCount}টি ক্যাটাগরি ▾`}
-                  </Button>
-                </div>
-              ) : null}
-
-              {selectedProductIds.size === 0 && (
-                <p role="alert" className="text-xs text-rose-600 font-medium text-center bg-rose-50 dark:bg-rose-950/30 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/40">
-                  ⚠️ কমপক্ষে ১টি এন্ট্রি বা পণ্য নির্বাচন করুন।
-                </p>
-              )}
-
-              {/* Action Buttons: Primary CTA for multi-select + Center-aligned Ghost Back Button */}
-              <div className="pt-2 space-y-2">
-                <Button
-                  type="button"
-                  size="lg"
-                  disabled={selectedProductIds.size === 0}
-                  onClick={() => {
-                    if (selectedProductIds.size >= 1) {
-                      setStep("step-3-phone");
-                    }
-                  }}
-                  className="w-full rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 font-semibold text-white shadow-md shadow-brand-700/20 hover:from-brand-600 hover:via-brand-500 hover:to-brand-400 active:scale-[0.98]"
-                >
-                  পরবর্তী ধাপ ➔
-                </Button>
-
-                <div className="flex justify-center">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      if (selectedMotherType === "dokan") {
-                        setStep("step-1-shop");
-                      } else {
-                        setStep("step-0-mother");
-                      }
-                    }}
-                    className="text-xs text-muted-foreground hover:text-foreground hover:bg-transparent"
-                  >
-                    ← পূর্ববর্তী ধাপে যান
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* ================= STEP 3: PHONE NUMBER ================= */}
           {step === "step-3-phone" && (
             <div className="space-y-4">
@@ -764,14 +471,11 @@ const Login = () => {
                     <p className="text-xs font-bold text-foreground leading-tight">
                       {currentShopInfo.title}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {`${selectedProductIds.size}টি প্রারম্ভিক হিসাব/পণ্য নির্বাচিত`}
-                    </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setStep("step-2-products")}
+                  onClick={() => setStep(selectedMotherType === "dokan" ? "step-1-shop" : "step-0-mother")}
                   className="text-xs font-semibold text-brand-700 dark:text-brand-300 hover:underline px-2 py-1"
                 >
                   পরিবর্তন ✏️
@@ -913,7 +617,7 @@ const Login = () => {
                     variant="ghost"
                     size="sm"
                     disabled={submitting}
-                    onClick={() => setStep("step-2-products")}
+                    onClick={() => setStep(selectedMotherType === "dokan" ? "step-1-shop" : "step-0-mother")}
                     className="text-xs text-muted-foreground hover:text-foreground hover:bg-transparent"
                   >
                     ← পূর্ববর্তী ধাপে যান

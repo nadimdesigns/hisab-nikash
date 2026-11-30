@@ -66,6 +66,12 @@ Server changes go in `supabase/migrations/` (prefix `hisab_nikash_`) and must be
 the same user ids and password hashes. Sessions issued by another project are dropped on start (`issuedByThisProject`, `auth.ts`).
 The local sync marks ("already uploaded", pull cursor) are tied to the project host (`SyncMeta.project`, `adoptMeta` in `cloudSync.ts`); on another project, or when it is missing, every record is uploaded again. Without this a device whose data was uploaded to the old project showed nothing on a second device after the move.
 
+## Onboarding has no product picking
+
+Onboarding is: type (and the shop type under "দোকানের হিসাব") -> phone + PIN. A **new** account starts with 12 items, 4 categories x 3
+items, for its type (`starterItems` / `STARTER_ITEMS` in `src/lib/onboardingData.ts`, covered by `onboardingStarter.test.ts`). Do not
+add a product-selection step back; change the starter lists instead.
+
 ## What the account is for: words, icons and stock (`src/lib/businessProfile.ts`)
 
 The onboarding choice (`ShopType`, stored per account in `hisab-nikash-shop-type`) picks a profile: **shop** (all five shop
