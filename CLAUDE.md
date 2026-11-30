@@ -102,6 +102,9 @@ version while a newer build is on its way or something went wrong. This is what 
 stuck on an old build because the in-app updater was holding off on a form screen is no longer possible at start-up). The
 in-app updater (`useAppUpdater`) still covers a long-running session. Note `NODE_ENV=production` is needed for the updater code to
 be in a build (CI and Vercel set it; a local `vite build` in a `NODE_ENV=development` shell leaves it out).
+**The manifest request must stay a plain GET** (no custom request headers such as `Cache-Control`): a CORS preflight the server does not
+answer fails exactly like "offline", and the app then silently never sees a newer build (this once kept every installed APK on an old
+UI). `vercel.json` also answers preflights for `/apk/*`, so older APKs that still send the header work.
 
 ## Auto-updater must never interrupt the user
 
