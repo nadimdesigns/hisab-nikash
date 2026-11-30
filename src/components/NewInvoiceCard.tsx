@@ -266,9 +266,6 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
           <div
             className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-white/70 p-8 transition-colors ${tone.emptyHover}`}
           >
-            <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-[100px] bg-white/60 dark:bg-white/10">
-              <span aria-hidden="true" className="text-xl leading-none select-none">➕</span>
-            </div>
             <p className="text-xs font-medium text-muted-foreground">এখনো কোনো আইটেম যোগ হয়নি</p>
           </div>
         ) : (

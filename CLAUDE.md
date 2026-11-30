@@ -68,8 +68,9 @@ The local sync marks ("already uploaded", pull cursor) are tied to the project h
 
 ## What the account is for: words, icons and stock (`src/lib/businessProfile.ts`)
 
-The onboarding choice (`ShopType`, stored per account in `hisab-nikash-shop-type`) picks a profile: shop (grocery, pharmacy,
-tea, market, other), service, salon, samity, personal, education. The data model is the same for all; the profile changes the
+The onboarding choice (`ShopType`, stored per account in `hisab-nikash-shop-type`) picks a profile: **shop** (all five shop
+types of "দোকানের হিসাব" share the plain mudi-shop words and icons; only their starting items differ), service, salon, samity,
+personal, education. The data model is the same for all; the profile changes the
 bottom-nav / sidebar labels and icons, the page titles, the shop words, and whether stock is counted (`tracksStock`).
 **Write screen text in the shop's own words (পণ্য, কাস্টমার, বিক্রি, ক্রয়, পাইকার, বাকি, স্টক) and pass it through `v()` from
 `useBusinessProfile()`; never hard-code a nav label/icon.** New words: add a term to `PROFILES` and cover it in
