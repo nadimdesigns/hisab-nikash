@@ -106,6 +106,13 @@ be in a build (CI and Vercel set it; a local `vite build` in a `NODE_ENV=develop
 answer fails exactly like "offline", and the app then silently never sees a newer build (this once kept every installed APK on an old
 UI). `vercel.json` also answers preflights for `/apk/*`, so older APKs that still send the header work.
 
+## Personal / family accounts: income entry is name + amount (`SimpleEntryCard`)
+
+For the personal profile the "আয়" screen (`/new-sale`) is `SimpleEntryCard`: only খাতের নাম and টাকার পরিমাণ (plus the person for a
+due entry), green for cash and rose for due. It is stored as a normal sale (one item, quantity 1, `productId` `entry:<name>` when no
+product matches); accounts that do not count stock may record such free-text entries (`recordSale` in `store/shop.ts`). The style guide
+shows the card ("Simple income entry"). Other types keep the item-picker card (`NewInvoiceCard`).
+
 ## Auto-updater must never interrupt the user
 
 `useAppUpdater` (`src/lib/appUpdate.ts`) reloads the page / switches the APK bundle after a deploy. It only
