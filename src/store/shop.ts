@@ -346,7 +346,8 @@ export const useShop = create<ShopState>()(
         // Validate stock
         for (const it of sale.items) {
           const m = items.find((x) => x.id === it.productId);
-          if (!m || (tracksStock && m.stock < it.qty)) return null;
+          // Accounts that do not count stock may record free-text entries that have no product behind them.
+          if (tracksStock && (!m || m.stock < it.qty)) return null;
         }
         const total = roundQty(sale.items.reduce((s, it) => s + it.qty * it.unitPrice, 0));
         const cost = roundQty(sale.items.reduce((s, it) => s + it.qty * it.unitCost, 0));

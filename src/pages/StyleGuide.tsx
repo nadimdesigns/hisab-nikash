@@ -33,6 +33,7 @@ import { APP_NAME } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 import { ONBOARDING_MOTHER_TYPES, ONBOARDING_SHOP_TYPES } from "@/lib/onboardingData";
 import { PROFILES } from "@/lib/businessProfile";
+import SimpleEntryCard from "@/components/SimpleEntryCard";
 
 /* ----------------------------------------------------------------------------
  * Helpers
@@ -602,6 +603,13 @@ export default function StyleGuide() {
                   </p>
                 </div>
               ))}
+            </div>
+          </Block>
+
+          <Block title="Simple income entry (ব্যক্তিগত / পারিবারিক)" note="Name + amount only · cash = green card and green gradient button · due = rose, with the person to pick (preview: does not save)">
+            <div className="grid gap-4 md:grid-cols-2">
+              <SimpleEntryCard mode="cash" preview />
+              <SimpleEntryCard mode="credit" preview />
             </div>
           </Block>
 
