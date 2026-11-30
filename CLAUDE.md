@@ -66,6 +66,17 @@ Server changes go in `supabase/migrations/` (prefix `hisab_nikash_`) and must be
 the same user ids and password hashes. Sessions issued by another project are dropped on start (`issuedByThisProject`, `auth.ts`).
 The local sync marks ("already uploaded", pull cursor) are tied to the project host (`SyncMeta.project`, `adoptMeta` in `cloudSync.ts`); on another project, or when it is missing, every record is uploaded again. Without this a device whose data was uploaded to the old project showed nothing on a second device after the move.
 
+## What the account is for: words, icons and stock (`src/lib/businessProfile.ts`)
+
+The onboarding choice (`ShopType`, stored per account in `hisab-nikash-shop-type`) picks a profile: shop (grocery, pharmacy,
+tea, market, other), service, salon, samity, personal, education. The data model is the same for all; the profile changes the
+bottom-nav / sidebar labels and icons, the page titles, the shop words, and whether stock is counted (`tracksStock`).
+**Write screen text in the shop's own words (পণ্য, কাস্টমার, বিক্রি, ক্রয়, পাইকার, বাকি, স্টক) and pass it through `v()` from
+`useBusinessProfile()`; never hard-code a nav label/icon.** New words: add a term to `PROFILES` and cover it in
+`__tests__/businessProfile.test.ts`. `/style-guide` shows every profile ("Account type words and icons"). Where a screen needs
+a stock-only part (stock fields, filters, low-stock cards), gate it on `profile.tracksStock`; the shop store skips stock
+bookkeeping for accounts that do not track stock (`currentProfile()` in `store/shop.ts`).
+
 ## Auto-updater must never interrupt the user
 
 `useAppUpdater` (`src/lib/appUpdate.ts`) reloads the page / switches the APK bundle after a deploy. It only

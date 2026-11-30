@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { unitLabel } from "@/lib/copy";
 import { BalanceCard } from "@/components/BalanceCard";
 import { HomePeriod, periodStart, useHomePeriod } from "@/store/homePeriod";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 const SalesChart = lazy(() => import("@/components/SalesChart"));
 
@@ -24,6 +25,7 @@ const PERIOD_PREFIX: Record<HomePeriod, string> = {
 };
 
 const Index = () => {
+  const { p, v } = useBusinessProfile();
   const { products, sales, purchases } = useShop();
   const hydrated = useShopHydrated();
   // Shared across pages in this app session (see src/store/homePeriod.ts); defaults to "এই মাস".
@@ -41,6 +43,7 @@ const Index = () => {
     const periodSales = sales.filter((s) => inPeriod(s.date));
     const periodRevenue = periodSales.reduce((s, x) => s + x.total, 0);
     const periodProfit = periodSales.reduce((s, x) => s + (x.total - x.cost), 0);
+    const periodDue = periodSales.reduce((s, x) => s + (x.saleType === "credit" ? x.total - (x.amountPaid ?? 0) : 0), 0);
 
     // Period income/expense/net for the balance card (Hisab-Kitab style).
     const periodIncome = periodSales.reduce(
@@ -71,7 +74,7 @@ const Index = () => {
       .sort((a, b) => b.qty - a.qty)
       .slice(0, 5);
 
-    return { inventoryValue, lowStock, bestSelling, periodRevenue, periodProfit, periodIncome, periodExpense, periodNet, recent };
+    return { inventoryValue, lowStock, bestSelling, periodRevenue, periodProfit, periodDue, periodCount: periodSales.length, periodIncome, periodExpense, periodNet, recent };
   }, [products, sales, purchases, period]);
 
   // Sales chart: one bar per day of the period ("এই বছর" and "সকল হিসাব": one bar per month), up to today.
@@ -103,7 +106,7 @@ const Index = () => {
   }, [sales, period]);
 
   return (
-    <AppLayout title="হোম">
+    <AppLayout title={p.nav.home}>
       <div className="space-y-4">
         {/* Time period filter pills (Hisab-Kitab style) */}
         <div className="flex gap-2 overflow-x-auto pb-0.5">
@@ -142,12 +145,12 @@ const Index = () => {
 
           <div className="lg:col-span-7">
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:gap-4 h-full">
-              <QuickAction emoji="🛒" label="নতুন বিক্রি" to="/new-sale" tint="brand" delay={100} />
-              <QuickAction emoji="👤" label="নতুন কাস্টমার" to="/customers?new=1" tint="brand" delay={150} />
+              <QuickAction emoji={p.icons.sale ?? "🛒"} label={v("নতুন বিক্রি")} to="/new-sale" tint="brand" delay={100} />
+              <QuickAction emoji="👤" label={v("নতুন কাস্টমার")} to="/customers?new=1" tint="brand" delay={150} />
               <QuickAction emoji="🧾" label="খরচ যোগ করুন" to="/accounting?new=1" tint="rose" delay={200} />
-              <QuickAction emoji="⏳" label="বাকি বিক্রি" to="/new-sale?mode=credit" tint="rose" delay={250} />
+              <QuickAction emoji="⏳" label={v("বাকি বিক্রি")} to="/new-sale?mode=credit" tint="rose" delay={250} />
               <QuickAction emoji="💰" label="টাকা জমা" to="/accounting?tab=payment" tint="brand" delay={300} />
-              <QuickAction emoji="📦" label="পণ্য যোগ" to="/stocks?new=1" tint="brand" delay={350} />
+              <QuickAction emoji={p.icons.items} label={v("পণ্য যোগ")} to="/stocks?new=1" tint="brand" delay={350} />
             </div>
           </div>
         </div>
@@ -187,7 +190,7 @@ const Index = () => {
                       {emoji}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{s.customer || "নগদ বিক্রি"}</p>
+                      <p className="truncate text-sm font-semibold">{s.customer || v("নগদ বিক্রি")}</p>
                       <p className="text-xs text-muted-foreground">{formatDate(new Date(s.date), "MMM d")} · {s.items.reduce((n, it) => n + it.qty, 0)}টি আইটেম</p>
                     </div>
                     <span
@@ -210,10 +213,19 @@ const Index = () => {
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 lg:grid-cols-4">
           {hydrated ? (
             <>
-              <StatCard emoji="💵" gradient="brand" label={`${PERIOD_PREFIX[period]} বিক্রি`} value={currencyCompact(stats.periodRevenue)} delay={340} />
-              <StatCard emoji="📈" gradient="brand" label={`${PERIOD_PREFIX[period]} লাভ`} value={currencyCompact(stats.periodProfit)} delay={400} />
-              <StatCard emoji="📦" gradient="brand" label="স্টকের মূল্য" value={currencyCompact(stats.inventoryValue)} delay={460} />
-              <StatCard emoji="⚠️" gradient="rose" label="কম স্টক" value={bnNumber(stats.lowStock.length)} tone={stats.lowStock.length > 0 ? "warn" : "ok"} delay={520} />
+              <StatCard emoji="💵" gradient="brand" label={`${PERIOD_PREFIX[period]} ${v("বিক্রি")}`} value={currencyCompact(stats.periodRevenue)} delay={340} />
+              <StatCard emoji="📈" gradient="brand" label={`${PERIOD_PREFIX[period]} ${p.profit}`} value={currencyCompact(stats.periodProfit)} delay={400} />
+              {p.tracksStock ? (
+                <>
+                  <StatCard emoji="📦" gradient="brand" label="স্টকের মূল্য" value={currencyCompact(stats.inventoryValue)} delay={460} />
+                  <StatCard emoji="⚠️" gradient="rose" label="কম স্টক" value={bnNumber(stats.lowStock.length)} tone={stats.lowStock.length > 0 ? "warn" : "ok"} delay={520} />
+                </>
+              ) : (
+                <>
+                  <StatCard emoji="⏳" gradient="rose" label={`${PERIOD_PREFIX[period]} ${v("বাকি")}`} value={currencyCompact(stats.periodDue)} tone={stats.periodDue > 0 ? "warn" : "ok"} delay={460} />
+                  <StatCard emoji="🧾" gradient="brand" label={`${PERIOD_PREFIX[period]} এন্ট্রি`} value={bnNumber(stats.periodCount)} delay={520} />
+                </>
+              )}
             </>
           ) : (
             Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
@@ -227,7 +239,7 @@ const Index = () => {
           className="home-card-appear lg:col-span-2 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 transition-transform duration-200 hover:-translate-y-0.5 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
         >
           <CardHeader>
-            <CardTitle>{period === "all" ? "সকল সময়ের মাসিক বিক্রি" : period === "year" ? "এই বছরের মাসিক বিক্রি" : `${PERIOD_PREFIX[period]} দৈনিক বিক্রি`}</CardTitle>
+            <CardTitle>{v(period === "all" ? "সকল সময়ের মাসিক বিক্রি" : period === "year" ? "এই বছরের মাসিক বিক্রি" : `${PERIOD_PREFIX[period]} দৈনিক বিক্রি`)}</CardTitle>
           </CardHeader>
           <CardContent className="h-[280px]">
             {hydrated ? (
@@ -243,7 +255,7 @@ const Index = () => {
         <Card className="rounded-2xl border-0 bg-transparent">
           <CardHeader className="px-0 pt-0">
             <CardTitle className="text-base font-bold">
-              সবচেয়ে বেশি বিক্রি
+              {v("সবচেয়ে বেশি বিক্রি")}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-0 pb-0">
@@ -261,7 +273,7 @@ const Index = () => {
                 ))}
               </ul>
             ) : stats.bestSelling.length === 0 ? (
-              <p className={typography("body-muted")}>এই সময়ে কোনো বিক্রি হয়নি।</p>
+              <p className={typography("body-muted")}>{v("এই সময়ে কোনো বিক্রি হয়নি।")}</p>
             ) : (
               <ul className="space-y-2">
                 {stats.bestSelling.map((p, idx) => (
@@ -275,9 +287,9 @@ const Index = () => {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className={typography("body-strong", "truncate")}>{p.name}</p>
-                      <p className={typography("body-muted")}>{currency(p.revenue)} বিক্রি</p>
+                      <p className={typography("body-muted")}>{currency(p.revenue)} {v("বিক্রি")}</p>
                     </div>
-                    <Badge variant="secondary" className="bg-white text-brand-700 dark:bg-white/10 dark:text-brand-300">{bnNumber(p.qty)} বিক্রি</Badge>
+                    <Badge variant="secondary" className="bg-white text-brand-700 dark:bg-white/10 dark:text-brand-300">{bnNumber(p.qty)} {v("বিক্রি")}</Badge>
                   </li>
                 ))}
               </ul>
@@ -286,11 +298,11 @@ const Index = () => {
         </Card>
       </div>
 
-      {stats.lowStock.length > 0 && (
+      {p.tracksStock && stats.lowStock.length > 0 && (
         <Card className="mt-6 rounded-2xl border-0 bg-transparent">
           <CardHeader className="px-0 pt-0">
             <CardTitle className="text-base font-bold">
-              কম স্টকের পণ্য
+              {v("কম স্টকের পণ্য")}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-0 pb-0">

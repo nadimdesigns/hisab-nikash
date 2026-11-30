@@ -1,6 +1,7 @@
 import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
-import { APP_NAME, APP_TAGLINE, NAV } from "@/lib/copy";
+import { APP_NAME, NAV } from "@/lib/copy";
+import { useBusinessProfile } from "@/lib/businessProfile";
 import {
   Sidebar,
   SidebarContent,
@@ -16,17 +17,17 @@ import {
 import { typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
-const items = [
-  { title: NAV.dashboard, url: "/", emoji: "🏠", end: true },
-  { title: NAV.stocks, url: "/stocks", emoji: "📦" },
-  { title: NAV.customers, url: "/customers", emoji: "👥" },
-  { title: NAV.purchases, url: "/accounting?tab=purchase", emoji: "🚚" },
-  { title: NAV.expenses, url: "/accounting?tab=payment", emoji: "💰" },
-  { title: NAV.accounting, url: "/accounting", emoji: "📊" },
-];
-
 export function AppSidebar() {
   const { state } = useSidebar();
+  const { p, v } = useBusinessProfile();
+  const items = [
+    { title: p.nav.home, url: "/", emoji: p.icons.home, end: true },
+    { title: p.nav.items, url: "/stocks", emoji: p.icons.items },
+    { title: p.nav.people, url: "/customers", emoji: p.icons.people },
+    { title: v(NAV.purchases), url: "/accounting?tab=purchase", emoji: p.icons.purchases },
+    { title: NAV.expenses, url: "/accounting?tab=payment", emoji: p.icons.expenses },
+    { title: p.nav.accounting, url: "/accounting", emoji: p.icons.accounting },
+  ];
   const collapsed = state === "collapsed";
   const location = useLocation();
   // Force the design-system Body token on every nav row so the sidebar
@@ -41,7 +42,7 @@ export function AppSidebar() {
           {!collapsed && (
             <div className="flex flex-col leading-tight">
               <span className={typography("body-strong", "text-sidebar-foreground")}>{APP_NAME}</span>
-              <span className={typography("body-muted", "text-sidebar-foreground/60")}>{APP_TAGLINE}</span>
+              <span className={typography("body-muted", "text-sidebar-foreground/60")}>{p.tagline}</span>
             </div>
           )}
         </div>

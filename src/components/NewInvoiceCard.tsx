@@ -18,9 +18,11 @@ import { ProductPickerSheet } from "@/components/ProductPickerSheet";
 import { QtyStepper } from "@/components/QtyStepper";
 import { loadProfiles, PROFILES_KEY } from "@/lib/customerProfiles";
 import { unitLabel } from "@/lib/copy";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 export default function NewInvoiceCard({ className, title = "Cash Sale" }: { className?: string; title?: string }) {
   const { products, recordSale, sales } = useShop();
+  const { p: profile, v } = useBusinessProfile();
   const invoiceSaleType: "cash" | "credit" = title === "Due Sale" || title === "বাকি বিক্রি" ? "credit" : "cash";
   const initialDrafts = useMemo(() => loadDrafts(), []);
   const [customer, setCustomer] = useState(initialDrafts.cash?.customer ?? "");
@@ -58,7 +60,7 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
     const m = products.find((x) => x.id === productId);
     if (!m) return;
     if (quantity <= 0) return;
-    if (m.stock < quantity) {
+    if (profile.tracksStock && m.stock < quantity) {
       toast({ title: `স্টকে আছে মাত্র ${m.stock}`, variant: "destructive" });
       return;
     }
@@ -100,7 +102,7 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
       return;
     }
     if (invoiceSaleType === "credit" && !customer.trim()) {
-      toast({ title: "একটি কাস্টমার নির্বাচন করুন", variant: "destructive" });
+      toast({ title: v("একটি কাস্টমার নির্বাচন করুন"), variant: "destructive" });
       return;
     }
     const sale = recordSale({
@@ -109,13 +111,13 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
       saleType: invoiceSaleType,
     });
     if (!sale) {
-      toast({ title: "এক বা একাধিক পণ্যের স্টক অপ্রতুল", variant: "destructive" });
+      toast({ title: v("এক বা একাধিক পণ্যের স্টক অপ্রতুল"), variant: "destructive" });
       return;
     }
     setItems([]);
     setCustomer("");
     clearDraft("cash");
-    toast({ title: "বিক্রি সংরক্ষিত হয়েছে", description: `চালানের মোট ${currency(sale.total)}` });
+    toast({ title: v("বিক্রি সংরক্ষিত হয়েছে"), description: `চালানের মোট ${currency(sale.total)}` });
   };
 
   // Existing customer names derived from past sales AND saved customer
@@ -158,7 +160,7 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
         pillBg: "bg-rose-50 border-rose-100 dark:bg-rose-950/40 dark:border-rose-500/20",
         pillText: "text-rose-600 dark:text-rose-300",
         pillDot: "bg-rose-500",
-        pillLabel: "বাকি বিক্রি",
+        pillLabel: v("বাকি বিক্রি"),
         focus: "focus-visible:ring-rose-500/20 focus-visible:border-rose-500",
         emptyHover: "hover:border-rose-300 dark:hover:border-rose-500/40",
         gradient: "from-rose-500 to-red-600",
@@ -205,16 +207,16 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
         {isCredit && (
           <div>
             <label className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-              কাস্টমারের নাম
+              {v("কাস্টমারের নাম")}
             </label>
             <Select value={customer} onValueChange={setCustomer}>
               <SelectTrigger className={`h-[46px] rounded-xl bg-white dark:bg-white/10 ${tone.focus}`}>
-                <SelectValue placeholder="কাস্টমার বাছাই করুন..." />
+                <SelectValue placeholder={v("কাস্টমার বাছাই করুন...")} />
               </SelectTrigger>
               <SelectContent>
                 {customerOptions.length === 0 ? (
                   <div className={typography("body-muted", "px-3 py-2")}>
-                    এখনো কোনো কাস্টমার নেই। নতুন কাস্টমার থেকে যোগ করুন।
+                    {v("এখনো কোনো কাস্টমার নেই। নতুন কাস্টমার থেকে যোগ করুন।")}
                   </div>
                 ) : (
                   customerOptions.map((name) => (
@@ -231,13 +233,13 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
         <div className="grid grid-cols-12 gap-3">
           <div className="col-span-6 min-w-0">
             <label className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-              পণ্যের নাম
+              {v("পণ্যের নাম")}
             </label>
             <ProductPickerSheet
               products={products}
               value={pickId}
               onChange={handleSelectProduct}
-              placeholder="পণ্য বাছাই করুন..."
+              placeholder={v("পণ্য বাছাই করুন...")}
               disableOutOfStock
               showSaleInfo
               className={`h-[46px] rounded-xl bg-white hover:bg-white dark:bg-white/10 dark:hover:bg-white/10 ${tone.focus}`}
@@ -328,7 +330,7 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
           className={`w-full rounded-2xl bg-gradient-to-r ${tone.gradient} ${tone.gradientHover} py-4 font-bold tracking-wide text-white transition-all active:scale-[0.98]`}
         >
           <span aria-hidden="true" className="text-base leading-none select-none">💾</span>
-          {isCredit ? "বাকি বিক্রি সংরক্ষণ" : "নগদ বিক্রি সংরক্ষণ"}
+          {v(isCredit ? "বাকি বিক্রি সংরক্ষণ" : "নগদ বিক্রি সংরক্ষণ")}
         </Button>
       </div>
     </div>

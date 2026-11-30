@@ -188,6 +188,7 @@ function writeBack(changed: Set<Coll>, live: Live, meta: SyncMeta): void {
     if (shopType) {
       try {
         localStorage.setItem(scopedKey(SHOP_TYPE_KEY), shopType);
+        notifyStorage(scopedKey(SHOP_TYPE_KEY), shopType);
       } catch {
         /* ignore */
       }

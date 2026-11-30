@@ -28,6 +28,7 @@ import { dataKey } from "@/lib/demoMode";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { typography, BODY_TEXT } from "@/lib/typography";
 import { cn } from "@/lib/utils";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 const STOCK_VALUES: StockFilter[] = ["all", "low", "out", "in"];
 const EXPIRY_VALUES: ExpiryFilter[] = ["all", "expired", "3", "7", "30"];
@@ -54,6 +55,7 @@ const isSort = (v: unknown): v is SortKey =>
   typeof v === "string" && (SORT_VALUES as string[]).includes(v);
 
 export default function Inventory() {
+  const { p: profile, v } = useBusinessProfile();
   const [query, setQuery] = usePersistentState<string>(dataKey("inv.query"), "", isString);
   // Not persisted: the stock page always opens on "সব ক্যাটাগরি" (a remembered category from another
   // shop used to make a new account's stock page look empty).
@@ -217,7 +219,7 @@ export default function Inventory() {
     if (filteredForExport.length === 0) {
       toast({
         title: "এক্সপোর্ট করার মতো কিছু নেই",
-        description: "বর্তমান ফিল্টারের সাথে কোনো পণ্য মেলে না।",
+        description: v("বর্তমান ফিল্টারের সাথে কোনো পণ্য মেলে না।"),
         variant: "destructive",
       });
       return;
@@ -239,7 +241,7 @@ export default function Inventory() {
   };
 
   return (
-    <AppLayout title="স্টক">
+    <AppLayout title={profile.nav.items}>
       <div className="mb-4">
         <Dialog open={filterSheetOpen} onOpenChange={handleSheetOpenChange}>
           <div className="flex items-center gap-2">
@@ -307,10 +309,11 @@ export default function Inventory() {
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
             <DialogHeader className="px-6 pt-6 text-left">
-              <DialogTitle>স্টক আইটেম ফিল্টার করুন</DialogTitle>
+              <DialogTitle>{"স্টক আইটেম ফিল্টার করুন"}</DialogTitle>
             </DialogHeader>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-6 pb-6 pt-3">
+              {profile.tracksStock && (
               <FilterRadioGroup
                 title="স্টক অবস্থা"
                 value={draftStock}
@@ -322,7 +325,9 @@ export default function Inventory() {
                   { value: "in", label: "স্টকে আছে" },
                 ]}
               />
+              )}
 
+              {profile.tracksStock && (
               <FilterRadioGroup
                 title="মেয়াদ"
                 value={draftExpiry}
@@ -335,6 +340,7 @@ export default function Inventory() {
                   { value: "30", label: "৩০ দিনের মধ্যে মেয়াদ শেষ" },
                 ]}
               />
+              )}
 
               <FilterRadioGroup
                 title="সাজান"
@@ -345,9 +351,13 @@ export default function Inventory() {
                   { value: "name-desc", label: "নাম · Z → A" },
                   { value: "price-asc", label: "দাম · কম থেকে বেশি" },
                   { value: "price-desc", label: "দাম · বেশি থেকে কম" },
-                  { value: "stock-asc", label: "স্টক · কম থেকে বেশি" },
-                  { value: "stock-desc", label: "স্টক · বেশি থেকে কম" },
-                  { value: "expiry-asc", label: "মেয়াদ · আগে যেটি শেষ হবে" },
+                  ...(profile.tracksStock
+                    ? [
+                        { value: "stock-asc", label: "স্টক · কম থেকে বেশি" },
+                        { value: "stock-desc", label: "স্টক · বেশি থেকে কম" },
+                        { value: "expiry-asc", label: "মেয়াদ · আগে যেটি শেষ হবে" },
+                      ]
+                    : []),
                   { value: "newest", label: "নতুন আগে" },
                   { value: "oldest", label: "পুরোনো আগে" },
                 ]}
@@ -408,7 +418,7 @@ export default function Inventory() {
             <path d="M5 12h14" />
             <path d="M12 5v14" />
           </svg>
-          <span className="truncate">পণ্য যোগ করুন</span>
+          <span className="truncate">{v("পণ্য যোগ করুন")}</span>
         </Button>
 
         <DropdownMenu>

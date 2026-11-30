@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { currency } from "@/lib/format";
 import type { Product } from "@/store/shop";
 import { typography } from "@/lib/typography";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 type Props = {
   products: Product[];
@@ -34,6 +35,7 @@ export function ProductPickerSheet({
   showSaleInfo = false,
   className,
 }: Props) {
+  const { p: profile, v } = useBusinessProfile();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -93,12 +95,12 @@ export function ProductPickerSheet({
         <div className="-mt-1 flex-1 overflow-y-auto px-3 pb-6">
           {filtered.length === 0 ? (
             <p className={typography("body-muted", "py-6 text-center")}>
-              No products found.
+              {v("কোনো পণ্য পাওয়া যায়নি।")}
             </p>
           ) : (
             <ul className="space-y-1">
               {filtered.map((m) => {
-                const disabled = disableOutOfStock && m.stock === 0;
+                const disabled = profile.tracksStock && disableOutOfStock && m.stock === 0;
                 const isSelected = m.id === value;
                 return (
                   <li key={m.id}>
@@ -117,7 +119,7 @@ export function ProductPickerSheet({
                       </span>
                       {showSaleInfo && (
                         <span className={typography("body-muted", "shrink-0 tabular-nums")}>
-                          {currency(m.sellPrice)} · {m.stock} left
+                          {currency(m.sellPrice)}{profile.tracksStock ? ` · ${m.stock} left` : ""}
                         </span>
                       )}
                     </button>

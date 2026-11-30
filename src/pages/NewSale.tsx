@@ -2,8 +2,10 @@ import AppLayout from "@/components/AppLayout";
 import NewInvoiceCard from "@/components/NewInvoiceCard";
 import { useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 export default function NewSale() {
+  const { v } = useBusinessProfile();
   const [params, setParams] = useSearchParams();
   const isCredit = params.get("mode") === "credit";
 
@@ -14,12 +16,12 @@ export default function NewSale() {
   };
 
   return (
-    <AppLayout title={isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি"}>
+    <AppLayout title={v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি")}>
       <div className="space-y-4">
         {/* Pill Tab Switcher: নগদ বিক্রি | বাকি বিক্রি */}
         <div
           role="tablist"
-          aria-label="বিক্রির ধরন"
+          aria-label={v("বিক্রির ধরন")}
           className={cn(
             "home-card-appear grid grid-cols-2 gap-2 rounded-full p-1 transition-colors",
             isCredit
@@ -39,7 +41,7 @@ export default function NewSale() {
                 : "text-foreground/75 hover:text-foreground",
             )}
           >
-            <span>নগদ বিক্রি</span>
+            <span>{v("নগদ বিক্রি")}</span>
           </button>
           <button
             type="button"
@@ -53,7 +55,7 @@ export default function NewSale() {
                 : "text-foreground/75 hover:text-foreground",
             )}
           >
-            <span>বাকি বিক্রি</span>
+            <span>{v("বাকি বিক্রি")}</span>
           </button>
         </div>
 

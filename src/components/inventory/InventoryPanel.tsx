@@ -32,6 +32,7 @@ import { filterAndSortProducts, type ExpiryFilter, type SortKey } from "@/lib/in
 import { findDraftReferences, removeProductFromDrafts, type DraftReference } from "@/lib/drafts";
 import { useDraftsListener } from "@/hooks/use-drafts-listener";
 import { typography } from "@/lib/typography";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 const empty: Omit<Product, "id"> = {
   name: "",
@@ -75,6 +76,7 @@ export default function InventoryPanel({
   editOnFocus?: boolean;
 }) {
   const { products, sales, purchases, addProduct, updateProduct, deleteProduct, restoreProduct } = useShop();
+  const { p: profile, v } = useBusinessProfile();
   const hydrated = useShopHydrated();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = addOpen ?? internalOpen;
@@ -239,19 +241,23 @@ export default function InventoryPanel({
   };
 
   const submit = () => {
-    if (!form.name.trim() || !form.sku.trim()) {
-      toast({ title: "নাম এবং SKU প্রয়োজন", variant: "destructive" });
+    // Accounts that do not count stock (services, samity, personal, school) have no SKU field: make one up.
+    const data = profile.tracksStock
+      ? form
+      : { ...form, sku: form.sku.trim() || `ITM-${Date.now().toString(36).toUpperCase()}`, stock: editing ? form.stock : 999, expiry: "" };
+    if (!data.name.trim() || !data.sku.trim()) {
+      toast({ title: profile.tracksStock ? "নাম এবং SKU প্রয়োজন" : "নাম প্রয়োজন", variant: "destructive" });
       return;
     }
     if (form.sellPrice < form.costPrice) {
-      toast({ title: "বিক্রয় মূল্য মূল্যের চেয়ে কম", description: "সংরক্ষণের আগে দাম আবার যাচাই করুন।" });
+      toast({ title: v("বিক্রয় মূল্য মূল্যের চেয়ে কম"), description: "সংরক্ষণের আগে দাম আবার যাচাই করুন।" });
     }
     if (editing) {
-      updateProduct(editing.id, form);
-      toast({ title: "পণ্য আপডেট হয়েছে" });
+      updateProduct(editing.id, data);
+      toast({ title: v("পণ্য আপডেট হয়েছে") });
     } else {
-      addProduct(form);
-      toast({ title: "পণ্য যোগ করা হয়েছে" });
+      addProduct(data);
+      toast({ title: v("পণ্য যোগ করা হয়েছে") });
     }
     setOpen(false);
   };
@@ -298,15 +304,17 @@ export default function InventoryPanel({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="form-surface max-h-[85svh] max-w-lg flex-col gap-0 overflow-hidden rounded-3xl border-0 p-0">
           <DialogHeader className="shrink-0 px-6 pb-2 pt-6 text-left">
-            <DialogTitle>{editing ? "পণ্য সম্পাদনা" : "পণ্য যোগ করুন"}</DialogTitle>
+            <DialogTitle>{v(editing ? "পণ্য সম্পাদনা" : "পণ্য যোগ করুন")}</DialogTitle>
           </DialogHeader>
           <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto overscroll-contain px-6 pb-4">
-            <Field label="পণ্যের নাম" className="col-span-2">
+            <Field label={v("পণ্যের নাম")} className="col-span-2">
               <Input className="h-[46px] rounded-xl bg-white dark:bg-white/10" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </Field>
+            {profile.tracksStock && (
             <Field label="SKU">
               <Input className="h-[46px] rounded-xl bg-white dark:bg-white/10" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
             </Field>
+            )}
             <Field label="ক্যাটাগরি">
               <Select
                 value={form.category}
@@ -348,14 +356,16 @@ export default function InventoryPanel({
               </Select>
             </Field>
 
+            {profile.tracksStock && (
             <Field label="স্টক পরিমাণ">
               <Input className="h-[46px] rounded-xl bg-white dark:bg-white/10" type="number" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: +e.target.value })} />
             </Field>
+            )}
 
-            <Field label="মূল্য (ক্রয়)">
+            <Field label={v("মূল্য (ক্রয়)")}>
               <Input className="h-[46px] rounded-xl bg-white dark:bg-white/10" type="number" min={0} step="0.01" value={form.costPrice} onChange={(e) => setForm({ ...form, costPrice: +e.target.value })} />
             </Field>
-            <Field label="বিক্রয় মূল্য">
+            <Field label={v("বিক্রয় মূল্য")}>
               <Input className="h-[46px] rounded-xl bg-white dark:bg-white/10" type="number" min={0} step="0.01" value={form.sellPrice} onChange={(e) => setForm({ ...form, sellPrice: +e.target.value })} />
             </Field>
           </div>
@@ -399,14 +409,14 @@ export default function InventoryPanel({
             "rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
           )}
         >
-          No products found.
+          {v("কোনো পণ্য পাওয়া যায়নি।")}
         </div>
       ) : (
         <ul className="space-y-2">
           {filtered.map((m, idx) => {
             // Permanent branding rule:
             // Healthy stock = Tint Green, Low/Out of stock = Tint Red
-            const low = m.stock <= m.reorderLevel;
+            const low = profile.tracksStock && m.stock <= m.reorderLevel;
             const days = daysUntil(m.expiry);
             return (
               <li
@@ -434,7 +444,7 @@ export default function InventoryPanel({
                           : "text-brand-700 dark:text-brand-300",
                       )}
                     >
-                      {bnNumber(m.stock)} {unitLabel(m.unit)}
+                      {profile.tracksStock ? `${bnNumber(m.stock)} ${unitLabel(m.unit)}` : currency(m.sellPrice)}
                     </span>
                   </div>
 
@@ -489,7 +499,7 @@ export default function InventoryPanel({
       <AlertDialog open={!!pendingDelete} onOpenChange={(v) => !v && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>এই পণ্যটি মুছবেন?</AlertDialogTitle>
+            <AlertDialogTitle>{v("এই পণ্যটি মুছবেন?")}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               {pendingDelete ? (
                 <div className="space-y-3">
