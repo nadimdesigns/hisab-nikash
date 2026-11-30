@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { IS_APK, LIVE_ORIGIN } from "@/lib/appTarget";
 import { updatesHeld } from "@/lib/updateGate";
-import { logOta } from "@/lib/otaLog";
+import { errorText, logOta } from "@/lib/otaLog";
 import { runStartupUpdate } from "@/lib/startupUpdate";
 
 /**
@@ -44,10 +44,10 @@ async function fetchLatest(): Promise<LatestBuild | null> {
   // The APK is served from the device, so it has to ask the live site (absolute URL).
   const url = IS_APK ? `${LIVE_ORIGIN}/apk/version.json` : "/version.json";
   try {
-    const res = await fetch(`${url}?t=${Date.now()}`, {
-      cache: "no-store",
-      headers: { "Cache-Control": "no-cache" },
-    });
+    // A plain GET: a custom request header (like Cache-Control) would make the browser send a CORS preflight,
+    // and a failed preflight looked exactly like "offline" (the app then never saw a newer build).
+    // `cache: "no-store"` and the ?t= suffix already keep the answer fresh.
+    const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) {
       if (IS_APK) logOta(`manifest request failed: HTTP ${res.status}`);
       return null;
@@ -55,7 +55,9 @@ async function fetchLatest(): Promise<LatestBuild | null> {
     const data = await res.json();
     if (typeof data?.version !== "string") return null;
     return { version: data.version, url: data.url, minNative: data.minNative, checksum: data.checksum };
-  } catch {
+  } catch (e) {
+    // Offline is normal; but a failed request while the phone says it is online is worth knowing about.
+    if (IS_APK && typeof navigator !== "undefined" && navigator.onLine) logOta(`manifest request failed: ${errorText(e)}`);
     return null; // offline or blocked: stay on the current build
   }
 }
