@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { IS_APK, LIVE_ORIGIN } from "@/lib/appTarget";
 import { updatesHeld } from "@/lib/updateGate";
 import { logOta } from "@/lib/otaLog";
+import { runStartupUpdate } from "@/lib/startupUpdate";
 
 /**
  * Keeps every open tab / installed app on the latest deployment without a manual refresh.
@@ -106,6 +107,14 @@ async function apply(latest: LatestBuild) {
     return;
   }
   await clearCachesAndReload(latest);
+}
+
+// ---- update before the app starts (APK) -------------------------------------------------------
+
+/** APK start-up: a phone that is online always opens on the newest UI (see main.tsx). */
+export function updateBeforeStart(timeoutMs = 6000): Promise<boolean> {
+  if (!__IS_APK__ || import.meta.env.DEV || __APP_VERSION__ === "dev") return Promise.resolve(false);
+  return runStartupUpdate({ fetchLatest, prepare, apply, current: __APP_VERSION__, timeoutMs });
 }
 
 /** A reload now would lose something the user is doing (login form, focused field, request in flight). */

@@ -92,6 +92,15 @@ existing account**: a phone number that already has an account is only logged in
 type and starting items are used only when the account is created (`Login.tsx`, `!alreadyRegistered`). Accounts from before this have
 no server type: their local type is stored there once. A sync never replaces a type the device already has.
 
+## The Android app updates itself before it opens (`src/main.tsx`, `src/lib/startupUpdate.ts`)
+
+On start the APK first asks `/apk/version.json`; if a newer build exists it downloads it and switches to it **before the first
+screen** (a short "নতুন সংস্করণ দেখা হচ্ছে…" splash shows only if this takes >0.4 s). It gives up after 6 s, and instantly when
+offline, so it can never stop the app from opening. This is what makes an online phone always open on the newest UI (a phone
+stuck on an old build because the in-app updater was holding off on a form screen is no longer possible at start-up). The
+in-app updater (`useAppUpdater`) still covers a long-running session. Note `NODE_ENV=production` is needed for the updater code to
+be in a build (CI and Vercel set it; a local `vite build` in a `NODE_ENV=development` shell leaves it out).
+
 ## Auto-updater must never interrupt the user
 
 `useAppUpdater` (`src/lib/appUpdate.ts`) reloads the page / switches the APK bundle after a deploy. It only
