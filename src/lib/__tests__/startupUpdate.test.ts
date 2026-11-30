@@ -40,6 +40,21 @@ describe("update before the app starts", () => {
     expect(await runStartupUpdate(boom)).toBe(false);
   });
 
+  it("gives a newer build time to download, but not forever", async () => {
+    const onNewer = vi.fn();
+    // Known to be newer at once, the download takes 80 ms: longer than the answer limit (30 ms), shorter than the download limit.
+    const ok = deps({ timeoutMs: 30, downloadTimeoutMs: 400, onNewer, prepare: vi.fn(() => new Promise<boolean>((r) => setTimeout(() => r(true), 80))) });
+    expect(await runStartupUpdate(ok)).toBe(true);
+    expect(onNewer).toHaveBeenCalledWith(newer);
+    expect(ok.apply).toHaveBeenCalledWith(newer);
+
+    const stuck = deps({ timeoutMs: 30, downloadTimeoutMs: 120, prepare: vi.fn(() => new Promise<boolean>(() => {})) });
+    const t0 = Date.now();
+    expect(await runStartupUpdate(stuck)).toBe(false);
+    expect(Date.now() - t0).toBeLessThan(600);
+    expect(stuck.apply).not.toHaveBeenCalled();
+  });
+
   it("gives up on a slow network instead of blocking the app", async () => {
     const slow = deps({ fetchLatest: vi.fn(() => new Promise<LatestBuild | null>(() => {})) });
     const t0 = Date.now();

@@ -112,9 +112,17 @@ async function apply(latest: LatestBuild) {
 // ---- update before the app starts (APK) -------------------------------------------------------
 
 /** APK start-up: a phone that is online always opens on the newest UI (see main.tsx). */
-export function updateBeforeStart(timeoutMs = 6000): Promise<boolean> {
+export function updateBeforeStart(onNewer?: () => void): Promise<boolean> {
   if (!__IS_APK__ || import.meta.env.DEV || __APP_VERSION__ === "dev") return Promise.resolve(false);
-  return runStartupUpdate({ fetchLatest, prepare, apply, current: __APP_VERSION__, timeoutMs });
+  return runStartupUpdate({
+    fetchLatest,
+    prepare,
+    apply,
+    current: __APP_VERSION__,
+    timeoutMs: 4000, // no answer from the server in 4 s (offline / very slow): start as installed
+    downloadTimeoutMs: 25_000, // a newer build exists: give the download time (the bundle is ~2.5 MB)
+    onNewer,
+  });
 }
 
 /** A reload now would lose something the user is doing (login form, focused field, request in flight). */
