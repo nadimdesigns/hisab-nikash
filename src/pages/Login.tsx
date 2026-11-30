@@ -90,6 +90,13 @@ const Login = () => {
       return "step-0-mother";
     }
   });
+
+  // The first two onboarding choices lose nothing on a reload, so a phone left here still gets the newest UI;
+  // from the products / phone steps on (typed numbers, picked products) updates wait (see appUpdate.ts).
+  useEffect(() => {
+    if (step === "step-0-mother" || step === "step-1-shop") return;
+    return holdUpdates();
+  }, [step]);
   useEffect(() => {
     try {
       sessionStorage.removeItem(SKIP_ONBOARDING_KEY);
@@ -902,6 +909,8 @@ const Login = () => {
           )}
         </CardContent>
       </Card>
+      {/* So it is easy to tell which build a phone is running (the over-the-air update is applied here too). */}
+      <p className="mt-3 text-center text-[11px] text-muted-foreground">সংস্করণ {String(__APP_VERSION__).slice(0, 7)}</p>
     </main>
   );
 };

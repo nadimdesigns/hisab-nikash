@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { ProductPickerSheet } from "@/components/ProductPickerSheet";
 import { QtyStepper } from "@/components/QtyStepper";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 type AllTxnType = "Cash Sale" | "Due Sale" | "New Payment" | "Purchase" | "Expense";
 type AllTxn = {
@@ -68,6 +69,7 @@ const EXPENSE_ALIASES: AllTxnType[] = ["Purchase", "Expense"];
 type AccountingTab = "list" | "payment" | "purchase";
 
 export default function Accounting() {
+  const { p: profile, v } = useBusinessProfile();
   const { sales, purchases, products, recordPurchase, updateSale } = useShop();
   const hydrated = useShopHydrated();
 
@@ -167,7 +169,7 @@ export default function Accounting() {
 
     if (hasCustomer) {
       if (selectedCustomerDue <= 0) {
-        return toast({ title: "এই কাস্টমারের কোনো বকেয়া নেই", variant: "destructive" });
+        return toast({ title: v("এই কাস্টমারের কোনো বকেয়া নেই"), variant: "destructive" });
       }
       if (amount > selectedCustomerDue + 0.005) {
         return toast({
@@ -240,7 +242,7 @@ export default function Accounting() {
   };
 
   const submitPurchase = () => {
-    if (!supplier.trim()) return toast({ title: "পাইকারের নাম প্রয়োজন", variant: "destructive" });
+    if (!supplier.trim()) return toast({ title: v("পাইকারের নাম প্রয়োজন"), variant: "destructive" });
     if (items.length === 0) return toast({ title: "অন্তত একটি আইটেম যোগ করুন", variant: "destructive" });
     recordPurchase({
       supplier,
@@ -252,7 +254,7 @@ export default function Accounting() {
     setSupplier("");
     setSupplierCompany("");
     setSupplierPhone("");
-    toast({ title: "ক্রয় সংরক্ষিত হয়েছে — স্টক হালনাগাদ হয়েছে" });
+    toast({ title: v("ক্রয় সংরক্ষিত হয়েছে — স্টক হালনাগাদ হয়েছে") });
     setTab("list");
   };
 
@@ -362,7 +364,7 @@ export default function Accounting() {
   };
 
   return (
-    <AppLayout title={tab === "payment" ? "টাকা জমা" : tab === "purchase" ? "ক্রয় / খরচ" : "হিসাব"}>
+    <AppLayout title={tab === "payment" ? "টাকা জমা" : tab === "purchase" ? v("ক্রয় / খরচ") : profile.nav.accounting}>
       <div className="space-y-4">
         <div className="home-card-appear flex items-center gap-2">
           {/* Pill Tab Switcher: সব হিসাব | টাকা জমা | ক্রয় / খরচ */}
@@ -426,7 +428,7 @@ export default function Accounting() {
                   : "flex-1 text-foreground/75 hover:text-foreground",
               )}
             >
-              <span className="whitespace-nowrap">ক্রয় / খরচ</span>
+              <span className="whitespace-nowrap">{v("ক্রয় / খরচ")}</span>
               {tab === "purchase" && (
                 <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[11px] font-bold leading-none tabular-nums">
                   {purchases.length}
@@ -466,7 +468,7 @@ export default function Accounting() {
               </SelectItem>
               <SelectItem value="Purchase" className="cursor-pointer py-2.5">
                 <span className="flex w-full items-center justify-between gap-3">
-                  <span>ক্রয়</span>
+                  <span>{v("ক্রয়")}</span>
                   {getFilterAmountNode("Purchase")}
                 </span>
               </SelectItem>
@@ -478,13 +480,13 @@ export default function Accounting() {
               </SelectItem>
               <SelectItem value="Cash Sale" className="cursor-pointer py-2.5">
                 <span className="flex w-full items-center justify-between gap-3">
-                  <span>নগদ বিক্রি</span>
+                  <span>{v("নগদ বিক্রি")}</span>
                   {getFilterAmountNode("Cash Sale")}
                 </span>
               </SelectItem>
               <SelectItem value="Due Sale" className="cursor-pointer py-2.5">
                 <span className="flex w-full items-center justify-between gap-3">
-                  <span>বাকি বিক্রি</span>
+                  <span>{v("বাকি বিক্রি")}</span>
                   {getFilterAmountNode("Due Sale")}
                 </span>
               </SelectItem>
@@ -527,18 +529,18 @@ export default function Accounting() {
             <div className="space-y-4 px-5 pb-6 sm:px-6">
               <div>
                 <Label className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-                  কাস্টমার নির্বাচন (ঐচ্ছিক)
+                  {v("কাস্টমার নির্বাচন (ঐচ্ছিক)")}
                 </Label>
                 <Select value={payCustomer} onValueChange={setPayCustomer}>
                   <SelectTrigger className="h-12 rounded-2xl bg-white dark:bg-white/10">
-                    <SelectValue placeholder="কাস্টমার বাছাই করুন (ঐচ্ছিক)..." />
+                    <SelectValue placeholder={v("কাস্টমার বাছাই করুন (ঐচ্ছিক)...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">অন্যান্য (নির্দিষ্ট কাস্টমার ছাড়া)</SelectItem>
+                    <SelectItem value="none">{v("অন্যান্য (নির্দিষ্ট কাস্টমার ছাড়া)")}</SelectItem>
                     {customerDueOptions.length > 0 &&
                       customerDueOptions.map((c) => (
                         <SelectItem key={c.name} value={c.name}>
-                          {c.name} {c.due > 0 ? `(বাকি ${currency(c.due)})` : "(পরিশোধিত)"}
+                          {c.name} {c.due > 0 ? `(${v("বাকি")} ${currency(c.due)})` : "(পরিশোধিত)"}
                         </SelectItem>
                       ))}
                   </SelectContent>
@@ -630,7 +632,7 @@ export default function Accounting() {
                 <div className="flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-3 py-1.5 dark:border-rose-500/20 dark:bg-white/10">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
                   <span className="text-xs font-bold uppercase tracking-tight text-rose-600 dark:text-rose-300">
-                    ক্রয় / খরচ
+                    {v("ক্রয় / খরচ")}
                   </span>
                 </div>
               </div>
@@ -638,25 +640,25 @@ export default function Accounting() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <Label htmlFor="acc-supplier" className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-                    পাইকার বা খাতের নাম
+                    {v("পাইকার বা খাতের নাম")}
                   </Label>
                   <Input
                     id="acc-supplier"
-                    placeholder="পাইকারের নাম"
+                    placeholder={v("পাইকারের নাম")}
                     value={supplier}
                     onChange={(e) => setSupplier(e.target.value)}
                     className="h-12 rounded-2xl bg-white dark:bg-white/10"
                   />
                 </div>
                 <Input
-                  placeholder="পাইকারের কোম্পানির নাম"
+                  placeholder={v("পাইকারের কোম্পানির নাম")}
                   value={supplierCompany}
                   onChange={(e) => setSupplierCompany(e.target.value)}
                   className="h-12 rounded-2xl bg-white dark:bg-white/10"
                 />
                 <Input
                   type="tel"
-                  placeholder="পাইকারের ফোন নম্বর"
+                  placeholder={v("পাইকারের ফোন নম্বর")}
                   value={supplierPhone}
                   onChange={(e) => setSupplierPhone(e.target.value)}
                   className="h-12 rounded-2xl bg-white dark:bg-white/10"
@@ -669,7 +671,7 @@ export default function Accounting() {
                     products={products}
                     value={pickId}
                     onChange={handlePick}
-                    placeholder="পণ্য নির্বাচন করুন..."
+                    placeholder={v("পণ্য নির্বাচন করুন...")}
                     className="h-12 rounded-2xl bg-white hover:bg-white dark:bg-white/10 dark:hover:bg-white/10"
                   />
                 </div>
@@ -735,7 +737,7 @@ export default function Accounting() {
                 disabled={items.length === 0}
               >
                 <span aria-hidden="true" className="text-base leading-none select-none">💾</span>
-                ক্রয় সংরক্ষণ করুন
+                {v("ক্রয় সংরক্ষণ করুন")}
               </Button>
             </div>
           </div>
@@ -818,7 +820,7 @@ export default function Accounting() {
                                     : "bg-rose-600",
                                 )}
                               >
-                                {TXN_TYPE_LABEL[t.type]}
+                                {v(TXN_TYPE_LABEL[t.type])}
                               </span>
                             </div>
                             <span

@@ -26,6 +26,7 @@ import { useShop, type SaleItem } from "@/store/shop";
 import { loadProfiles, upsertProfile } from "@/lib/customerProfiles";
 import { dataKey, isReadOnly, notifyReadOnlyBlocked } from "@/lib/demoMode";
 import { useToast } from "@/hooks/use-toast";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 const customerSchema = z.object({
   name: z
@@ -105,6 +106,7 @@ type CustSortKey =
   | "recent";
 
 export default function CustomersPanel() {
+  const { v } = useBusinessProfile();
   const { sales } = useShop();
   const fmtMoney = useResponsiveCurrency();
 
@@ -254,7 +256,7 @@ export default function CustomersPanel() {
       notes: result.data.notes || undefined,
     });
     setProfileNames(Object.keys(loadProfiles()));
-    toast({ title: "কাস্টমার সংরক্ষিত হয়েছে", description: `${cleanName} যোগ করা হয়েছে।` });
+    toast({ title: v("কাস্টমার সংরক্ষিত হয়েছে"), description: `${cleanName} যোগ করা হয়েছে।` });
     setName("");
     setPhone("");
     setEmail("");
@@ -402,7 +404,7 @@ export default function CustomersPanel() {
         <div className="home-card-appear flex items-center gap-2">
           <div
             role="tablist"
-            aria-label="কাস্টমার ট্যাব"
+            aria-label={v("কাস্টমার ট্যাব")}
             className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 rounded-full bg-brand-100/60 p-1 dark:bg-brand-500/15"
           >
             <button
@@ -417,7 +419,7 @@ export default function CustomersPanel() {
                   : "text-foreground/75 hover:text-foreground",
               )}
             >
-              <span className="truncate">সকল কাস্টমার</span>
+              <span className="truncate">{v("সকল কাস্টমার")}</span>
             </button>
             <button
               type="button"
@@ -431,7 +433,7 @@ export default function CustomersPanel() {
                   : "text-foreground/75 hover:text-foreground",
               )}
             >
-              <span className="truncate">নতুন কাস্টমার</span>
+              <span className="truncate">{v("নতুন কাস্টমার")}</span>
             </button>
           </div>
 
@@ -440,7 +442,7 @@ export default function CustomersPanel() {
               variant="outline"
               size="icon"
               className="relative h-11 w-11 shrink-0 rounded-full border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
-              aria-label="কাস্টমার ফিল্টার খুলুন"
+              aria-label={v("কাস্টমার ফিল্টার খুলুন")}
             >
               <span aria-hidden="true" className="text-base leading-none select-none">⚙️</span>
               {custAdvancedFilterCount > 0 && (
@@ -473,7 +475,7 @@ export default function CustomersPanel() {
               <div className="flex items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3 py-1.5 dark:border-brand-500/20 dark:bg-white/10">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-brand-500" />
                 <span className="text-xs font-bold uppercase tracking-tight text-brand-700 dark:text-brand-300">
-                  নতুন কাস্টমার
+                  {v("নতুন কাস্টমার")}
                 </span>
               </div>
             </div>
@@ -493,13 +495,13 @@ export default function CustomersPanel() {
                   id="new-cust-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="কাস্টমারের নাম"
+                  placeholder={v("কাস্টমারের নাম")}
                   maxLength={100}
                   aria-invalid={Boolean(errors.name)}
                   className="h-12 rounded-2xl bg-white dark:bg-white/10"
                 />
                 {errors.name && (
-                  <p className={typography("body-muted", "mt-1 text-destructive")}>{errors.name}</p>
+                  <p className={typography("body-muted", "mt-1 text-destructive")}>{v(errors.name)}</p>
                 )}
               </div>
 
@@ -587,7 +589,7 @@ export default function CustomersPanel() {
                 className="w-full gap-2 rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 font-bold text-white transition-transform hover:from-brand-600 hover:via-brand-500 hover:to-brand-400 active:scale-[0.98]"
               >
                 <span aria-hidden="true" className="text-base leading-none select-none">💾</span>
-                কাস্টমার সংরক্ষণ করুন
+                {v("কাস্টমার সংরক্ষণ করুন")}
               </Button>
             </form>
           </div>
@@ -598,7 +600,7 @@ export default function CustomersPanel() {
               <div
                 className="mb-4 grid w-full grid-cols-2 gap-1.5 overflow-hidden sm:gap-3"
                 role="group"
-                aria-label="কাস্টমারের মোট"
+                aria-label={v("কাস্টমারের মোট")}
               >
                 <div
                   style={{ animationDelay: "60ms" }}
@@ -620,7 +622,7 @@ export default function CustomersPanel() {
                   aria-label={`মোট বাকি: ${currency(customers.reduce((s, c) => s + c.due, 0))}`}
                 >
                   <p aria-hidden="true" className={typography("body-muted", "truncate leading-tight")}>
-                    মোট বাকি
+                    {v("মোট বাকি")}
                   </p>
                   <p
                     aria-hidden="true"
@@ -637,7 +639,7 @@ export default function CustomersPanel() {
                 onOpenAutoFocus={(e) => e.preventDefault()}
               >
                 <DialogHeader className="px-6 pt-6 text-left">
-                  <DialogTitle>কাস্টমার ফিল্টার</DialogTitle>
+                  <DialogTitle>{v("কাস্টমার ফিল্টার")}</DialogTitle>
                 </DialogHeader>
 
                 <div className="flex-1 space-y-6 overflow-y-auto px-6 pb-6 pt-3">
@@ -647,17 +649,17 @@ export default function CustomersPanel() {
                     onValueChange={(v) => setDraftCustStatus(v as typeof custStatus)}
                     options={[
                       { value: "all", label: "সব স্ট্যাটাস" },
-                      { value: "due", label: "বাকি আছে" },
+                      { value: "due", label: v("বাকি আছে") },
                       { value: "cleared", label: "পরিশোধিত" },
                     ]}
                   />
 
                   <CustFilterRadioGroup
-                    title="বাকির পরিমাণ"
+                    title={v("বাকির পরিমাণ")}
                     value={draftCustDueRange}
                     onValueChange={(v) => setDraftCustDueRange(v as typeof custDueRange)}
                     options={[
-                      { value: "any", label: "যেকোনো বাকির পরিমাণ" },
+                      { value: "any", label: v("যেকোনো বাকির পরিমাণ") },
                       { value: "gt0", label: `বাকি > ${currency(0)}` },
                       { value: "gt500", label: `বাকি > ${currency(500)}` },
                       { value: "gt2000", label: `বাকি > ${currency(2000)}` },
@@ -671,8 +673,8 @@ export default function CustomersPanel() {
                     options={[
                       { value: "billed-desc", label: "মোট বিল · বেশি থেকে কম" },
                       { value: "billed-asc", label: "মোট বিল · কম থেকে বেশি" },
-                      { value: "due-desc", label: "বাকি · বেশি থেকে কম" },
-                      { value: "due-asc", label: "বাকি · কম থেকে বেশি" },
+                      { value: "due-desc", label: v("বাকি · বেশি থেকে কম") },
+                      { value: "due-asc", label: v("বাকি · কম থেকে বেশি") },
                       { value: "name-asc", label: "নাম · A → Z" },
                       { value: "name-desc", label: "নাম · Z → A" },
                       { value: "purchases-desc", label: "সবচেয়ে বেশি কেনাকাটা" },
@@ -754,14 +756,14 @@ export default function CustomersPanel() {
               </DialogContent>
 
               <p className={typography("body-muted", "mb-2")}>
-                {filteredCustomers.length} এর মধ্যে {customers.length} জন কাস্টমার দেখানো হচ্ছে
+                {filteredCustomers.length} এর মধ্যে {customers.length} জন {v("কাস্টমার")} দেখানো হচ্ছে
               </p>
 
               {filteredCustomers.length === 0 ? (
                 <div className={typography("body-muted", "rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5")}>
                   {customers.length === 0
-                    ? "এখনো কোনো কাস্টমার নেই।"
-                    : "কোনো কাস্টমার ফিল্টারের সাথে মিলছে না।"}
+                    ? v("এখনো কোনো কাস্টমার নেই।")
+                    : v("কোনো কাস্টমার ফিল্টারের সাথে মিলছে না।")}
                 </div>
               ) : (
                 <ul className="space-y-2">
@@ -797,7 +799,7 @@ export default function CustomersPanel() {
                             <span className="shrink-0 text-xs tabular-nums">
                               {c.due > 0 ? (
                                 <span className="font-medium text-destructive">
-                                  বাকি {fmtMoney(c.due)}
+                                  {v("বাকি")} {fmtMoney(c.due)}
                                 </span>
                               ) : (
                                 <span className="text-muted-foreground">পরিশোধিত</span>

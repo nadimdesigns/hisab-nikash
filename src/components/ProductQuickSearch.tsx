@@ -13,12 +13,14 @@ import { cn } from "@/lib/utils";
 import { loadDrafts, saveDraft } from "@/lib/drafts";
 import { loadProfiles } from "@/lib/customerProfiles";
 import { OPEN_QUICK_SEARCH_EVENT as OPEN_EVENT } from "@/lib/quickSearchEvents";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 const ANEK_FONT = { fontFamily: "'Anek Bangla', sans-serif" };
 
 type QuickCustomer = { name: string; tx: number };
 
 export function ProductQuickSearch() {
+  const { p: profile, v } = useBusinessProfile();
   const { products, sales } = useShop();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -133,7 +135,7 @@ export function ProductQuickSearch() {
         ];
     saveDraft("cash", { customer: current?.customer ?? "", items });
     setOpen(false);
-    toast.success(`${m.name} বিক্রিতে যোগ হয়েছে`);
+    toast.success(`${m.name} ${v("বিক্রিতে যোগ হয়েছে")}`);
     navigate("/new-sale");
   };
 
@@ -156,14 +158,14 @@ export function ProductQuickSearch() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent style={ANEK_FONT} className="max-w-2xl gap-0 overflow-hidden rounded-3xl p-0">
         <DialogHeader className="border-b p-4 text-left">
-          <DialogTitle className={BODY_TEXT}>পণ্য ও কাস্টমার খুঁজুন</DialogTitle>
+          <DialogTitle className={BODY_TEXT}>{v("পণ্য ও কাস্টমার খুঁজুন")}</DialogTitle>
           <div className="relative mt-2">
             <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm leading-none select-none">🔍</span>
             <Input
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="পণ্যের নাম, SKU, বারকোড বা কাস্টমারের নাম লিখুন..."
+              placeholder={v("পণ্যের নাম, SKU, বারকোড বা কাস্টমারের নাম লিখুন...")}
               className="pl-9 pr-8"
             />
             {query && (
@@ -190,11 +192,11 @@ export function ProductQuickSearch() {
                 <ul className="flex flex-col gap-2">
                   {q && customerResults.length > 0 && (
                     <li className={typography("small", "px-1 font-semibold text-muted-foreground")}>
-                      পণ্য ({productResults.length})
+                      {v("পণ্য")} ({productResults.length})
                     </li>
                   )}
                   {productResults.map((m) => {
-                    const low = m.stock <= m.reorderLevel;
+                    const low = profile.tracksStock && m.stock <= m.reorderLevel;
                     const days = daysUntil(m.expiry);
                     return (
                       <li key={m.id}>
@@ -222,15 +224,17 @@ export function ProductQuickSearch() {
                                 {m.aliases && m.aliases.length > 0 && ` · ওরফে ${m.aliases.slice(0, 3).join(", ")}`}
                               </p>
                               <div className={cn(BODY_TEXT, "mt-1 flex flex-wrap items-center gap-2")}>
-                                <Badge variant={low ? "destructive" : "secondary"} className="px-1.5">
-                                  {bnNumber(m.stock)} স্টকে আছে
-                                </Badge>
+                                {profile.tracksStock && (
+                                  <Badge variant={low ? "destructive" : "secondary"} className="px-1.5">
+                                    {bnNumber(m.stock)} স্টকে আছে
+                                  </Badge>
+                                )}
                                 {m.barcode && (
                                   <span className={cn("truncate font-mono text-muted-foreground", BODY_TEXT)}>
                                     {m.barcode}
                                   </span>
                                 )}
-                                {days >= 0 && days <= 60 && (
+                                {profile.tracksStock && days >= 0 && days <= 60 && (
                                   <span className={cn(BODY_TEXT, "truncate text-warning")}>
                                     {bnNumber(days)} দিনের মধ্যে মেয়াদ শেষ
                                   </span>
@@ -245,12 +249,12 @@ export function ProductQuickSearch() {
                               e.stopPropagation();
                               addToSale(m);
                             }}
-                            disabled={m.stock <= 0}
+                            disabled={profile.tracksStock && m.stock <= 0}
                             className="shrink-0 gap-1 rounded-lg bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 text-white transition-colors hover:from-brand-600 hover:via-brand-500 hover:to-brand-400"
                             aria-label={`${m.name} বিক্রিতে যোগ করুন`}
                           >
                             <span aria-hidden="true" className="text-xs leading-none select-none">➕</span>
-                            বিক্রিতে যোগ
+                            {v("বিক্রিতে যোগ")}
                           </Button>
                         </div>
                       </li>
@@ -262,7 +266,7 @@ export function ProductQuickSearch() {
               {customerResults.length > 0 && (
                 <ul className="flex flex-col gap-2">
                   <li className={typography("small", "px-1 font-semibold text-muted-foreground")}>
-                    কাস্টমার ({customerResults.length})
+                    {v("কাস্টমার")} ({customerResults.length})
                   </li>
                   {customerResults.map((c) => (
                     <li key={c.name}>
@@ -291,7 +295,7 @@ export function ProductQuickSearch() {
           <span>
             {q
               ? `${bnNumber(productResults.length + customerResults.length)} টি ফলাফল`
-              : bnNumber(productResults.length) + " টি পণ্য"}
+              : bnNumber(productResults.length) + " টি " + v("পণ্য")}
             {q && productResults.length === 60 && " (প্রথম ৬০টি দেখানো হচ্ছে)"}
           </span>
           <span className="hidden sm:inline">

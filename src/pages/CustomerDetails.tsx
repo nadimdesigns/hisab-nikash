@@ -23,6 +23,7 @@ import {
   saveProfiles,
   type CustomerProfile,
 } from "@/lib/customerProfiles";
+import { useBusinessProfile } from "@/lib/businessProfile";
 
 const profileSchema = z.object({
   phone: z
@@ -71,6 +72,7 @@ type HistoryEntry = {
 };
 
 export default function CustomerDetails() {
+  const { v } = useBusinessProfile();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const customerName = decodeURIComponent(id ?? "");
@@ -210,7 +212,7 @@ export default function CustomerDetails() {
     saveProfiles(next);
     setErrors({});
     setIsEditing(false);
-    toast({ title: "কাস্টমারের তথ্য সংরক্ষিত হয়েছে" });
+    toast({ title: v("কাস্টমারের তথ্য সংরক্ষিত হয়েছে") });
   };
 
   const updateDraft = <K extends keyof CustomerProfile>(key: K, value: string) => {
@@ -291,7 +293,7 @@ export default function CustomerDetails() {
   const hasDue = stats.due > 0;
 
   return (
-    <AppLayout title="কাস্টমার বিবরণ">
+    <AppLayout title={v("কাস্টমার বিবরণ")}>
       <div
         className="mx-auto max-w-3xl space-y-4"
         style={{ fontFamily: "'Anek Bangla', sans-serif" }}
@@ -306,7 +308,7 @@ export default function CustomerDetails() {
             className="h-10 gap-1.5 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-3.5 font-semibold hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
           >
             <span aria-hidden="true" className="text-sm leading-none select-none">⬅️</span>
-            <span>সকল কাস্টমার</span>
+            <span>{v("সকল কাস্টমার")}</span>
           </Button>
 
           <div className="flex items-center gap-2">
@@ -351,7 +353,7 @@ export default function CustomerDetails() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className={typography("h3", "m-0 truncate leading-tight")}>
-                    {customerName || "কাস্টমার"}
+                    {customerName || v("কাস্টমার")}
                   </h1>
                   <span
                     className={cn(
@@ -367,7 +369,7 @@ export default function CustomerDetails() {
                         hasDue ? "bg-rose-500" : "bg-brand-500",
                       )}
                     />
-                    {hasDue ? `বাকি ${currency(stats.due)}` : "পরিশোধিত"}
+                    {hasDue ? `${v("বাকি")} ${currency(stats.due)}` : "পরিশোধিত"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -564,7 +566,7 @@ export default function CustomerDetails() {
                   : h.items.slice(0, 2).map((it) => it.name).join(", ");
                 const more = !isPayment && h.items.length > 2 ? ` +${h.items.length - 2} আরও` : "";
                 const badgeLabel =
-                  isDue ? "বাকি বিক্রি" : isPayment ? "টাকা জমা" : "নগদ বিক্রি";
+                  isDue ? v("বাকি বিক্রি") : isPayment ? "টাকা জমা" : v("নগদ বিক্রি");
                 const cardTint = isDue
                   ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
                   : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5";

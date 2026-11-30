@@ -32,6 +32,7 @@ import { typography, TYPOGRAPHY, type TypographyVariant } from "@/lib/typography
 import { APP_NAME } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 import { ONBOARDING_MOTHER_TYPES, ONBOARDING_SHOP_TYPES } from "@/lib/onboardingData";
+import { PROFILES } from "@/lib/businessProfile";
 
 /* ----------------------------------------------------------------------------
  * Helpers
@@ -573,6 +574,34 @@ export default function StyleGuide() {
                   </button>
                 );
               })}
+            </div>
+          </Block>
+
+          <Block title="Account type words and icons" note="What the account is for (onboarding) sets the bottom-nav labels/icons and the words on every screen (src/lib/businessProfile.ts)">
+            <div className="grid gap-3">
+              {Object.values(PROFILES).map((profile) => (
+                <div key={profile.key} className="rounded-2xl border border-brand-200 bg-white/70 p-3 dark:border-brand-500/25 dark:bg-white/5">
+                  <p className="mb-2 text-sm font-bold text-foreground">{profile.label}</p>
+                  <div className="grid grid-cols-5 gap-1 rounded-xl bg-brand-950 p-2 text-center text-[11px] text-white">
+                    {[
+                      [profile.icons.home, profile.nav.home],
+                      [profile.icons.items, profile.nav.items],
+                      [profile.icons.sale ?? "৳", profile.nav.sale],
+                      [profile.icons.accounting, profile.nav.accounting],
+                      [profile.icons.people, profile.nav.people],
+                    ].map(([icon, label]) => (
+                      <div key={label} className="flex flex-col items-center gap-1">
+                        <span className="text-lg leading-none">{icon}</span>
+                        <span>{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {profile.terms.customer} · {profile.terms.item} · {profile.terms.sale} · {profile.terms.purchase} · {profile.terms.supplier} · {profile.terms.due}
+                    {profile.tracksStock ? " · স্টক গোনা হয়" : " · স্টক গোনা হয় না"}
+                  </p>
+                </div>
+              ))}
             </div>
           </Block>
 

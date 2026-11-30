@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 
 import { DEFAULT_UNIT, type UnitCode } from "@/lib/copy";
 import { dataKey, isReadOnly, notifyReadOnlyBlocked } from "@/lib/demoMode";
+import { currentProfile } from "@/lib/businessProfile";
 
 export type Product = {
   id: string;
@@ -340,10 +341,12 @@ export const useShop = create<ShopState>()(
       recordSale: (sale) => {
         if (blockedByDemo()) return null;
         const items = get().products;
+        // Services, samity, personal and school accounts do not count stock (see businessProfile.ts).
+        const tracksStock = currentProfile().tracksStock;
         // Validate stock
         for (const it of sale.items) {
           const m = items.find((x) => x.id === it.productId);
-          if (!m || m.stock < it.qty) return null;
+          if (!m || (tracksStock && m.stock < it.qty)) return null;
         }
         const total = roundQty(sale.items.reduce((s, it) => s + it.qty * it.unitPrice, 0));
         const cost = roundQty(sale.items.reduce((s, it) => s + it.qty * it.unitCost, 0));
@@ -360,7 +363,7 @@ export const useShop = create<ShopState>()(
           sales: [newSale, ...s.sales],
           products: s.products.map((m) => {
             const it = sale.items.find((i) => i.productId === m.id);
-            return it ? { ...m, stock: roundQty(m.stock - it.qty) } : m;
+            return it && tracksStock ? { ...m, stock: roundQty(m.stock - it.qty) } : m;
           }),
         }));
         return newSale;
@@ -411,7 +414,7 @@ export const useShop = create<ShopState>()(
           purchases: [newP, ...s.purchases],
           products: s.products.map((m) => {
             const it = p.items.find((i) => i.productId === m.id);
-            return it ? { ...m, stock: roundQty(m.stock + it.qty) } : m;
+            return it && currentProfile().tracksStock ? { ...m, stock: roundQty(m.stock + it.qty) } : m;
           }),
         }));
         return newP;

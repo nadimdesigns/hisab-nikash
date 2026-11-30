@@ -21,15 +21,19 @@ import { logOta } from "@/lib/otaLog";
  *
  * To avoid wiping a half-filled form or a request in flight, an update is only applied:
  *  - right at start-up (the page has just loaded, nothing typed yet),
+ *  - when the app comes back to the foreground and the user has not touched anything yet,
  *  - when the user navigates to another screen (except straight out of /login),
  *  - when the app is in the background or has been idle for 20 s,
- * and never on /login, while a field is focused, or while a screen holds updates (updateGate.ts,
- * e.g. during signup). Coming back to the foreground only checks; it never reloads by itself.
- * A one-minute guard prevents reload loops.
+ * and never while a field is focused or while a screen holds updates (updateGate.ts). The login
+ * screen holds updates from the phone step on (and during signup), but not on the first two
+ * onboarding choices: nothing can be lost there, and a phone left on that screen must still
+ * get the newest UI. A one-minute guard prevents reload loops.
  */
 
 const POLL_MS = 30_000;
 const IDLE_MS = 20_000;
+/** After coming back to the app, a build that finishes downloading is only shown at once if the user has been quiet this long. */
+const RESUME_QUIET_MS = 3_000;
 const LOOP_GUARD_KEY = "hisab-nikash-update-reload";
 const LOOP_GUARD_MS = 60_000;
 
@@ -106,7 +110,7 @@ async function apply(latest: LatestBuild) {
 
 /** A reload now would lose something the user is doing (login form, focused field, request in flight). */
 function mustNotInterrupt(): boolean {
-  return window.location.pathname === "/login" || updatesHeld() || isEditing();
+  return updatesHeld() || isEditing();
 }
 
 function isEditing(): boolean {
@@ -153,6 +157,12 @@ export function useAppUpdater() {
       }
     };
 
+    // Just back in the foreground: if nothing was touched since, show the new build right away.
+    const maybeApplyOnResume = () => {
+      if (!pending.current || mustNotInterrupt() || document.hidden) return;
+      if (Date.now() - lastActive.current > RESUME_QUIET_MS) void apply(pending.current);
+    };
+
     void check(true);
     const poll = window.setInterval(() => {
       void check().then(maybeApplyWhenIdle);
@@ -161,7 +171,7 @@ export function useAppUpdater() {
     // it is applied at the next safe moment, never by interrupting what the user is doing.
     const onVisible = () => {
       if (document.hidden) maybeApplyWhenIdle();
-      else void check();
+      else void check().then(maybeApplyOnResume);
     };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", onVisible);
