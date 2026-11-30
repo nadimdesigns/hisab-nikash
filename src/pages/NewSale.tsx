@@ -7,7 +7,7 @@ import { useBusinessProfile } from "@/lib/businessProfile";
 
 export default function NewSale() {
   const { p: profile, v } = useBusinessProfile();
-  // Personal / family accounts record income with just a name and an amount (green for cash, rose for due).
+  // Personal / family accounts record income with just a name and an amount (green for income, rose for expenses).
   const simple = profile.key === "personal";
   const [params, setParams] = useSearchParams();
   const isCredit = params.get("mode") === "credit";
@@ -19,7 +19,7 @@ export default function NewSale() {
   };
 
   return (
-    <AppLayout title={v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি")}>
+    <AppLayout title={simple ? (isCredit ? "খরচ" : "নগদ আয়") : v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি")}>
       <div className="space-y-4">
         {/* Pill Tab Switcher: নগদ বিক্রি | বাকি বিক্রি */}
         <div
@@ -62,12 +62,12 @@ export default function NewSale() {
                 : "text-foreground/75 hover:text-foreground",
             )}
           >
-            <span>{v("বাকি বিক্রি")}</span>
+            <span>{simple ? "খরচ" : v("বাকি বিক্রি")}</span>
           </button>
         </div>
 
         {simple ? (
-          <SimpleEntryCard mode={isCredit ? "credit" : "cash"} />
+          <SimpleEntryCard mode={isCredit ? "expense" : "cash"} />
         ) : (
           <NewInvoiceCard title={isCredit ? "Due Sale" : "Cash Sale"} />
         )}

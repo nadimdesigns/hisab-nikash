@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import { ONBOARDING_MOTHER_TYPES, ONBOARDING_SHOP_TYPES } from "@/lib/onboardingData";
 import { PROFILES } from "@/lib/businessProfile";
 import SimpleEntryCard from "@/components/SimpleEntryCard";
+import SavingsPanel from "@/components/SavingsPanel";
 
 /* ----------------------------------------------------------------------------
  * Helpers
@@ -606,11 +607,15 @@ export default function StyleGuide() {
             </div>
           </Block>
 
-          <Block title="Simple income entry (ব্যক্তিগত / পারিবারিক)" note="Name + amount only · cash = green card and green gradient button · due = rose, with the person to pick (preview: does not save)">
+          <Block title="Simple entries (ব্যক্তিগত / পারিবারিক)" note="খাতের নাম + টাকার পরিমাণ · আয় = green card and green gradient button · খরচ = rose, with ব্যক্তির নাম as a text field (preview: does not save)">
             <div className="grid gap-4 md:grid-cols-2">
               <SimpleEntryCard mode="cash" preview />
-              <SimpleEntryCard mode="credit" preview />
+              <SimpleEntryCard mode="expense" preview />
             </div>
+          </Block>
+
+          <Block title="Savings (ব্যক্তিগত / পারিবারিক — সঞ্চয় nav)" note="মোট আয় − মোট খরচ = সঞ্চয়; green when 0 or more, rose when negative">
+            <SavingsPanel />
           </Block>
 
           <Block title="Table" note=".table-global · dark blue header row">
