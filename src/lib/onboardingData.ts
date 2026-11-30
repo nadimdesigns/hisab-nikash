@@ -125,251 +125,96 @@ export const ONBOARDING_SHOP_TYPES: readonly ShopTypeInfo[] = [
   },
 ] as const;
 
-export type ServiceBusinessType = {
-  id: string;
-  title: string;
-  emoji: string;
-  defaultItems: OnboardingProductTemplate[];
-};
+/**
+ * What a new account starts with: 4 main categories x 3 items = 12 items, by what the account is for
+ * (the onboarding no longer asks the user to tick products). Shops count stock; the other types are
+ * services / entries with an "unlimited" stock of 999 and, where there is no cost, a cost of 0.
+ */
+type Row = [name: string, unit: UnitCode, cost: number, sell: number, stock: number, reorder: number];
 
-export const SERVICE_BUSINESS_TYPES: readonly ServiceBusinessType[] = [
-  {
-    id: "srv-dental",
-    title: "ডেন্টাল / স্বাস্থ্যসেবা",
-    emoji: "🩺",
-    defaultItems: [
-      { id: "srv-d-consult", name: "ডাক্তার কনসালটেশন / ভিজিট", category: "স্বাস্থ্যসেবা", unit: "piece", costPrice: 100, sellPrice: 500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-d-scale", name: "ডেন্টাল স্কেলিং ও ক্লিনিং", category: "ডেন্টাল", unit: "piece", costPrice: 300, sellPrice: 1200, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-d-fill", name: "দাঁত ফিলিং ও ট্রিটমেন্ট", category: "ডেন্টাল", unit: "piece", costPrice: 400, sellPrice: 1500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-d-extract", name: "দাঁত তোলা / এক্সট্রাকশন", category: "ডেন্টাল", unit: "piece", costPrice: 200, sellPrice: 800, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-  {
-    id: "srv-salon",
-    title: "সেলুন / পার্লার",
-    emoji: "✂️",
-    defaultItems: [
-      { id: "srv-s-haircut", name: "চুল কাটা / হেয়ারকাট", category: "হেয়ারকেয়ার", unit: "piece", costPrice: 20, sellPrice: 120, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-s-shave", name: "দাড়ি কাটা / শেভিং", category: "শেভিং", unit: "piece", costPrice: 15, sellPrice: 60, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-s-facial", name: "ফেসিয়াল / স্কিন ট্রিটমেন্ট", category: "স্কিনকেয়ার", unit: "piece", costPrice: 150, sellPrice: 500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-s-spa", name: "হেয়ার স্পা ও কালার", category: "স্পা", unit: "piece", costPrice: 200, sellPrice: 700, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-  {
-    id: "srv-electric",
-    title: "ইলেকট্রিক সার্ভিস",
-    emoji: "⚡",
-    defaultItems: [
-      { id: "srv-e-fan", name: "ফ্যান সার্ভিসিং ও ওয়্যারিং", category: "ইলেকট্রিক", unit: "piece", costPrice: 50, sellPrice: 300, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-e-switch", name: "সুইচ ও বোর্ড মেরামত", category: "ইলেকট্রিক", unit: "piece", costPrice: 40, sellPrice: 200, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-e-motor", name: "পানির মোটর মেরামত ও সার্ভিস", category: "মোটর", unit: "piece", costPrice: 200, sellPrice: 800, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-e-light", name: "লাইট ফিটিং ও মেরামত", category: "ইলেকট্রিক", unit: "piece", costPrice: 50, sellPrice: 250, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-  {
-    id: "srv-ac",
-    title: "এসি সার্ভিস",
-    emoji: "❄️",
-    defaultItems: [
-      { id: "srv-ac-wash", name: "এসি বেসিক ওয়াশ / সার্ভিস", category: "এসি সার্ভিস", unit: "piece", costPrice: 200, sellPrice: 800, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-ac-master", name: "এসি মাস্টার সার্ভিসিং", category: "এসি সার্ভিস", unit: "piece", costPrice: 350, sellPrice: 1500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-ac-gas", name: "এসি গ্যাস রিফিলিং", category: "এসি মেরামত", unit: "piece", costPrice: 1000, sellPrice: 2500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-ac-install", name: "এসি ইনস্টলেশন / শিফটিং", category: "এসি ইনস্টলেশন", unit: "piece", costPrice: 500, sellPrice: 2000, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-  {
-    id: "srv-transport",
-    title: "পরিবহন সেবা",
-    emoji: "🚗",
-    defaultItems: [
-      { id: "srv-t-trip", name: "লোকাল ট্রিপ ভাড়া", category: "ট্রান্সপোর্ট", unit: "piece", costPrice: 500, sellPrice: 1200, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-t-day", name: "দিনব্যাপী গাড়ি রিজার্ভ", category: "রিজার্ভ", unit: "piece", costPrice: 1500, sellPrice: 3500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-t-goods", name: "পণ্য পরিবহন সেবা", category: "পরিবহন", unit: "piece", costPrice: 800, sellPrice: 2000, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-t-parcel", name: "পার্সেল পিক অ্যান্ড ড্রপ", category: "ডেলিভারি", unit: "piece", costPrice: 50, sellPrice: 150, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-  {
-    id: "srv-digital",
-    title: "ডিজিটাল সেবা",
-    emoji: "💻",
-    defaultItems: [
-      { id: "srv-dig-form", name: "অনলাইন আবেদন ও ফরম পূরণ", category: "ডিজিটাল", unit: "piece", costPrice: 15, sellPrice: 100, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-dig-print", name: "কম্পিউটার প্রিন্ট ও ফটোকপি", category: "প্রিন্টিং", unit: "piece", costPrice: 5, sellPrice: 20, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-dig-photo", name: "পাসপোর্ট সাইজ ছবি প্রিন্ট", category: "ছবি", unit: "piece", costPrice: 20, sellPrice: 80, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-dig-type", name: "টাইপিং ও ডকুমেন্ট কম্পোজ", category: "কম্পোজ", unit: "piece", costPrice: 30, sellPrice: 150, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-  {
-    id: "srv-consult",
-    title: "কন্সালটেন্সি",
-    emoji: "📋",
-    defaultItems: [
-      { id: "srv-c-initial", name: "প্রাথমিক পরামর্শ ও অডিট", category: "পরামর্শ", unit: "piece", costPrice: 200, sellPrice: 1000, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-c-doc", name: "কাগজপত্র যাচাই ও ফাইল তৈরি", category: "ডকুমেন্টেশন", unit: "piece", costPrice: 500, sellPrice: 2500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-c-full", name: "ফুল প্রজেক্ট কনসালটেশন ফি", category: "কনসালটেশন", unit: "piece", costPrice: 1500, sellPrice: 5000, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-  {
-    id: "srv-other",
-    title: "অন্যান্য",
-    emoji: "🤝",
-    defaultItems: [
-      { id: "srv-o-charge", name: "সাধারণ সেবা ফি", category: "সেবা চার্জ", unit: "piece", costPrice: 100, sellPrice: 500, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-o-visit", name: "ভিজিট ও পরিদর্শন চার্জ", category: "পরিদর্শন", unit: "piece", costPrice: 80, sellPrice: 300, initialStock: 999, reorderLevel: 5 },
-      { id: "srv-o-repair", name: "মেরামত ও টেকনিক্যাল সার্ভিস", category: "মেরামত", unit: "piece", costPrice: 250, sellPrice: 1000, initialStock: 999, reorderLevel: 5 },
-    ],
-  },
-] as const;
+const group = (type: string, category: string, rows: Row[]): OnboardingProductTemplate[] =>
+  rows.map(([name, unit, costPrice, sellPrice, initialStock, reorderLevel], i) => ({
+    id: `${type}-${category}-${i + 1}`,
+    name,
+    category,
+    unit,
+    costPrice,
+    sellPrice,
+    initialStock,
+    reorderLevel,
+  }));
 
-export const SHOP_TYPE_PRODUCTS: Record<ShopType, OnboardingProductTemplate[]> = {
+/** Entries / services: no stock to count. */
+const svc = (name: string, cost: number, sell: number): Row => [name, "piece", cost, sell, 999, 5];
+
+export const STARTER_ITEMS: Record<ShopType, OnboardingProductTemplate[]> = {
   grocery: [
-    { id: "g-chal-mini", name: "মিনিকেট চাল", category: "চাল", unit: "kg", costPrice: 68, sellPrice: 76, initialStock: 250, reorderLevel: 50 },
-    { id: "g-chal-nazir", name: "নাজিরশাইল চাল", category: "চাল", unit: "kg", costPrice: 78, sellPrice: 88, initialStock: 150, reorderLevel: 30 },
-    { id: "g-dal-mosur", name: "মসুর ডাল", category: "ডাল", unit: "kg", costPrice: 105, sellPrice: 120, initialStock: 80, reorderLevel: 20 },
-    { id: "g-dal-mug", name: "মুগ ডাল", category: "ডাল", unit: "kg", costPrice: 132, sellPrice: 150, initialStock: 45, reorderLevel: 15 },
-    { id: "g-tel-soya", name: "সয়াবিন তেল ১ লিটার", category: "তেল", unit: "litre", costPrice: 165, sellPrice: 178, initialStock: 60, reorderLevel: 20 },
-    { id: "g-tel-shor", name: "সরিষার তেল ৫০০ মিলি", category: "তেল", unit: "packet", costPrice: 145, sellPrice: 165, initialStock: 30, reorderLevel: 10 },
-    { id: "g-chini", name: "চিনি", category: "চিনি ও লবণ", unit: "kg", costPrice: 115, sellPrice: 128, initialStock: 100, reorderLevel: 25 },
-    { id: "g-lobon", name: "লবণ ১ কেজি", category: "চিনি ও লবণ", unit: "packet", costPrice: 36, sellPrice: 42, initialStock: 80, reorderLevel: 25 },
-    { id: "g-ata", name: "আটা", category: "আটা ও ময়দা", unit: "kg", costPrice: 45, sellPrice: 53, initialStock: 120, reorderLevel: 30 },
-    { id: "g-moyda", name: "ময়দা", category: "আটা ও ময়দা", unit: "kg", costPrice: 55, sellPrice: 64, initialStock: 60, reorderLevel: 20 },
-    { id: "g-dim", name: "ডিম (১ হালি)", category: "দুগ্ধ ও ডিম", unit: "hali", costPrice: 42, sellPrice: 50, initialStock: 50, reorderLevel: 15 },
-    { id: "g-dudh", name: "তরল দুধ ১ লিটার", category: "দুগ্ধ ও ডিম", unit: "packet", costPrice: 90, sellPrice: 105, initialStock: 25, reorderLevel: 10 },
-    { id: "g-cha", name: "চা পাতা ৪০০ গ্রাম", category: "পানীয়", unit: "packet", costPrice: 195, sellPrice: 225, initialStock: 30, reorderLevel: 10 },
-    { id: "g-peaj", name: "পেঁয়াজ", category: "সবজি", unit: "kg", costPrice: 55, sellPrice: 68, initialStock: 75, reorderLevel: 20 },
-    { id: "g-alu", name: "আলু", category: "সবজি", unit: "kg", costPrice: 45, sellPrice: 55, initialStock: 150, reorderLevel: 40 },
-    { id: "g-rosun", name: "রসুন", category: "সবজি", unit: "kg", costPrice: 180, sellPrice: 210, initialStock: 25, reorderLevel: 10 },
-    { id: "g-mos-holud", name: "হলুদ গুঁড়া ২০০ গ্রাম", category: "মসলা", unit: "packet", costPrice: 62, sellPrice: 75, initialStock: 40, reorderLevel: 15 },
-    { id: "g-saban", name: "সাবান", category: "প্রসাধন", unit: "piece", costPrice: 42, sellPrice: 52, initialStock: 60, reorderLevel: 20 },
+    ...group("g", "চাল", [["মিনিকেট চাল", "kg", 68, 76, 250, 50], ["নাজিরশাইল চাল", "kg", 78, 88, 150, 30], ["আতপ চাল", "kg", 55, 63, 180, 40]]),
+    ...group("g", "ডাল", [["মসুর ডাল", "kg", 105, 120, 80, 20], ["মুগ ডাল", "kg", 132, 150, 45, 15], ["ছোলা", "kg", 85, 98, 60, 20]]),
+    ...group("g", "তেল", [["সয়াবিন তেল ১ লিটার", "litre", 165, 178, 60, 20], ["সরিষার তেল ৫০০ মিলি", "packet", 145, 165, 30, 10], ["পাম তেল", "litre", 138, 152, 40, 15]]),
+    ...group("g", "চিনি ও লবণ", [["চিনি", "kg", 115, 128, 100, 25], ["লবণ ১ কেজি", "packet", 36, 42, 80, 25], ["গুড়", "kg", 150, 175, 22, 10]]),
   ],
-
   pharmacy: [
-    { id: "p-napa", name: "নাপা ৫০০ মিগ্রা (পাতা)", category: "প্যারাসিটামল", unit: "packet", costPrice: 8, sellPrice: 12, initialStock: 120, reorderLevel: 30 },
-    { id: "p-napa-extra", name: "নাপা এক্সট্রা (পাতা)", category: "প্যারাসিটামল", unit: "packet", costPrice: 20, sellPrice: 25, initialStock: 90, reorderLevel: 25 },
-    { id: "p-sergel-20", name: "সারজেল ২০ মিগ্রা (পাতা)", category: "গ্যাস্ট্রিক", unit: "packet", costPrice: 58, sellPrice: 70, initialStock: 80, reorderLevel: 20 },
-    { id: "p-seclo-20", name: "সেকলো ২০ মিগ্রা (পাতা)", category: "গ্যাস্ট্রিক", unit: "packet", costPrice: 50, sellPrice: 60, initialStock: 85, reorderLevel: 20 },
-    { id: "p-antacid", name: "এন্টাসিড প্লাস (পাতা)", category: "গ্যাস্ট্রিক", unit: "packet", costPrice: 15, sellPrice: 20, initialStock: 70, reorderLevel: 15 },
-    { id: "p-ceevit", name: "সিভিট ৫০০ মিগ্রা (পাতা)", category: "ভিটামিন", unit: "packet", costPrice: 20, sellPrice: 25, initialStock: 100, reorderLevel: 25 },
-    { id: "p-flexi", name: "ফ্লেক্সি ৫০ মিগ্রা (পাতা)", category: "ব্যথানাশক", unit: "packet", costPrice: 65, sellPrice: 80, initialStock: 60, reorderLevel: 15 },
-    { id: "p-histasin", name: "হিস্টাসিন (পাতা)", category: "অ্যালার্জি", unit: "packet", costPrice: 4, sellPrice: 6, initialStock: 90, reorderLevel: 20 },
-    { id: "p-ors", name: "ওআরএস স্যালাইন", category: "স্যালাইন", unit: "packet", costPrice: 5, sellPrice: 6, initialStock: 200, reorderLevel: 50 },
-    { id: "p-savlon", name: "স্যাভলন লিকুইড ১০০ মিলি", category: "অ্যান্টিসেপটিক", unit: "piece", costPrice: 48, sellPrice: 58, initialStock: 40, reorderLevel: 10 },
-    { id: "p-bandage", name: "ব্যান্ডেজ ও তুলা প্যাক", category: "ফার্স্ট এইড", unit: "piece", costPrice: 15, sellPrice: 25, initialStock: 50, reorderLevel: 15 },
-    { id: "p-syrup", name: "প্যারাসিটামল সিরাপ ৬০ মিলি", category: "সিরাপ", unit: "piece", costPrice: 28, sellPrice: 35, initialStock: 35, reorderLevel: 10 },
-    { id: "p-sanitizer", name: "হ্যান্ড স্যানিটাইজার ৫০ মিলি", category: "সুরক্ষা", unit: "piece", costPrice: 38, sellPrice: 50, initialStock: 45, reorderLevel: 12 },
-    { id: "p-mask", name: "সার্জিক্যাল মাস্ক (পিস)", category: "সুরক্ষা", unit: "piece", costPrice: 3, sellPrice: 5, initialStock: 300, reorderLevel: 50 },
-    { id: "p-thermometer", name: "ডিজিটাল থার্মোমিটার", category: "যন্ত্রপাতি", unit: "piece", costPrice: 110, sellPrice: 140, initialStock: 15, reorderLevel: 5 },
+    ...group("p", "ব্যথা ও জ্বর", [["প্যারাসিটামল ৫০০ মিগ্রা (পাতা)", "packet", 12, 15, 120, 30], ["নাপা এক্সট্রা (পাতা)", "packet", 20, 25, 100, 25], ["ইবুপ্রোফেন ৪০০ মিগ্রা (পাতা)", "packet", 18, 22, 80, 20]]),
+    ...group("p", "গ্যাস্ট্রিক", [["ওমিপ্রাজল ২০ মিগ্রা (পাতা)", "packet", 35, 42, 100, 25], ["এসোমিপ্রাজল ২০ মিগ্রা (পাতা)", "packet", 55, 65, 80, 20], ["অ্যান্টাসিড সিরাপ", "piece", 60, 75, 40, 10]]),
+    ...group("p", "স্যালাইন ও ভিটামিন", [["ওরস্যালাইন", "packet", 4, 5, 300, 60], ["ভিটামিন সি (পাতা)", "packet", 30, 40, 60, 15], ["মাল্টিভিটামিন (বোতল)", "piece", 180, 220, 25, 8]]),
+    ...group("p", "ফার্স্ট এইড", [["ব্যান্ডেজ", "piece", 10, 15, 100, 25], ["স্যাভলন ১০০ মিলি", "piece", 70, 90, 30, 10], ["তুলা", "packet", 25, 35, 50, 15]]),
   ],
-
   tea_stall: [
-    { id: "t-dudh-cha", name: "দুধ চা (প্রতি কাপ)", category: "চা", unit: "piece", costPrice: 6, sellPrice: 10, initialStock: 200, reorderLevel: 30 },
-    { id: "t-lal-cha", name: "লাল চা / রঙ চা (কাপ)", category: "চা", unit: "piece", costPrice: 3, sellPrice: 6, initialStock: 250, reorderLevel: 30 },
-    { id: "t-lebu-cha", name: "লেবু চা (প্রতি কাপ)", category: "চা", unit: "piece", costPrice: 4, sellPrice: 8, initialStock: 150, reorderLevel: 25 },
-    { id: "t-malai-cha", name: "স্পেশাল মালাই চা (কাপ)", category: "চা", unit: "piece", costPrice: 15, sellPrice: 25, initialStock: 80, reorderLevel: 15 },
-    { id: "t-coffee", name: "হট কফি (প্রতি কাপ)", category: "কফি", unit: "piece", costPrice: 12, sellPrice: 20, initialStock: 100, reorderLevel: 20 },
-    { id: "t-green-tea", name: "গ্রিন টি (প্রতি কাপ)", category: "চা", unit: "piece", costPrice: 8, sellPrice: 15, initialStock: 60, reorderLevel: 15 },
-    { id: "t-toast", name: "টোস্ট বিস্কুট (পিস)", category: "বিস্কুট", unit: "piece", costPrice: 3, sellPrice: 5, initialStock: 120, reorderLevel: 20 },
-    { id: "t-cream-bis", name: "ক্রিম বিস্কুট প্যাকেট", category: "বিস্কুট", unit: "packet", costPrice: 8, sellPrice: 10, initialStock: 80, reorderLevel: 15 },
-    { id: "t-bonruti", name: "বনরুটি / মিষ্টি বান", category: "রুটি ও কেক", unit: "piece", costPrice: 10, sellPrice: 15, initialStock: 50, reorderLevel: 10 },
-    { id: "t-cake", name: "পাউন্ড কেক স্লাইস", category: "রুটি ও কেক", unit: "piece", costPrice: 14, sellPrice: 20, initialStock: 40, reorderLevel: 10 },
-    { id: "t-kola", name: "সাগর কলা (পিস)", category: "ফল", unit: "piece", costPrice: 7, sellPrice: 10, initialStock: 60, reorderLevel: 12 },
-    { id: "t-dim-boiled", name: "সেদ্ধ ডিম (পিস)", category: "ডিম", unit: "piece", costPrice: 11, sellPrice: 15, initialStock: 50, reorderLevel: 15 },
-    { id: "t-water", name: "মিনারেল ওয়াটার ৫০০ মিলি", category: "পানীয়", unit: "piece", costPrice: 12, sellPrice: 15, initialStock: 48, reorderLevel: 12 },
-    { id: "t-paan", name: "মিষ্টি পান (খিলি)", category: "পান", unit: "piece", costPrice: 6, sellPrice: 10, initialStock: 100, reorderLevel: 20 },
-    { id: "t-cigarette", name: "সিগারেট (প্রতি শলা)", category: "ধূমপান", unit: "piece", costPrice: 13, sellPrice: 15, initialStock: 150, reorderLevel: 30 },
+    ...group("t", "চা", [["দুধ চা", "piece", 6, 15, 300, 60], ["লাল চা", "piece", 3, 10, 300, 60], ["আদা চা", "piece", 7, 20, 200, 50]]),
+    ...group("t", "কফি ও পানীয়", [["কফি", "piece", 12, 30, 150, 40], ["লেবুর শরবত", "piece", 8, 20, 100, 30], ["বোতলের পানি ৫০০ মিলি", "piece", 12, 20, 80, 20]]),
+    ...group("t", "বিস্কুট ও কেক", [["বিস্কুট", "piece", 3, 5, 300, 80], ["কেক", "piece", 10, 15, 100, 25], ["বনরুটি", "piece", 8, 12, 100, 25]]),
+    ...group("t", "নাশতা", [["সিঙ্গারা", "piece", 6, 10, 100, 30], ["পুরি", "piece", 5, 8, 100, 30], ["সেদ্ধ ডিম", "piece", 10, 15, 60, 20]]),
   ],
-
   raw_market: [
-    { id: "r-alu", name: "আলু (প্রতি কেজি)", category: "সবজি", unit: "kg", costPrice: 45, sellPrice: 55, initialStock: 250, reorderLevel: 50 },
-    { id: "r-peaj", name: "পেঁয়াজ (প্রতি কেজি)", category: "সবজি", unit: "kg", costPrice: 55, sellPrice: 68, initialStock: 150, reorderLevel: 30 },
-    { id: "r-rosun", name: "রসুন (প্রতি কেজি)", category: "সবজি", unit: "kg", costPrice: 180, sellPrice: 210, initialStock: 40, reorderLevel: 15 },
-    { id: "r-ada", name: "আদা (প্রতি কেজি)", category: "সবজি", unit: "kg", costPrice: 190, sellPrice: 225, initialStock: 30, reorderLevel: 10 },
-    { id: "r-morich", name: "কাঁচা মরিচ (কেজি)", category: "সবজি", unit: "kg", costPrice: 100, sellPrice: 120, initialStock: 25, reorderLevel: 8 },
-    { id: "r-tomato", name: "টমেটো (প্রতি কেজি)", category: "সবজি", unit: "kg", costPrice: 65, sellPrice: 80, initialStock: 50, reorderLevel: 15 },
-    { id: "r-begun", name: "বেগুন (প্রতি কেজি)", category: "সবজি", unit: "kg", costPrice: 48, sellPrice: 60, initialStock: 40, reorderLevel: 12 },
-    { id: "r-shosha", name: "শসা (প্রতি কেজি)", category: "সবজি", unit: "kg", costPrice: 38, sellPrice: 50, initialStock: 45, reorderLevel: 12 },
-    { id: "r-fulkopi", name: "ফুলকপি (পিস)", category: "সবজি", unit: "piece", costPrice: 30, sellPrice: 40, initialStock: 35, reorderLevel: 10 },
-    { id: "r-lau", name: "লাউ (পিস)", category: "সবজি", unit: "piece", costPrice: 38, sellPrice: 50, initialStock: 20, reorderLevel: 5 },
-    { id: "r-mach-rui", name: "রুই মাছ (প্রতি কেজি)", category: "মাছ", unit: "kg", costPrice: 280, sellPrice: 320, initialStock: 35, reorderLevel: 10 },
-    { id: "r-mach-katla", name: "কাতল মাছ (প্রতি কেজি)", category: "মাছ", unit: "kg", costPrice: 300, sellPrice: 350, initialStock: 30, reorderLevel: 8 },
-    { id: "r-mach-tila", name: "তেলাপিয়া মাছ (কেজি)", category: "মাছ", unit: "kg", costPrice: 150, sellPrice: 180, initialStock: 45, reorderLevel: 12 },
-    { id: "r-chicken-broiler", name: "ব্রয়লার মুরগি (কেজি)", category: "মাংস", unit: "kg", costPrice: 170, sellPrice: 190, initialStock: 50, reorderLevel: 15 },
-    { id: "r-dim", name: "ডিম (১ হালি)", category: "ডিম", unit: "hali", costPrice: 42, sellPrice: 50, initialStock: 60, reorderLevel: 15 },
+    ...group("r", "সবজি", [["আলু", "kg", 32, 40, 150, 40], ["পেঁয়াজ", "kg", 55, 68, 120, 30], ["টমেটো", "kg", 60, 80, 60, 20]]),
+    ...group("r", "মাছ", [["রুই মাছ", "kg", 280, 330, 40, 10], ["তেলাপিয়া", "kg", 180, 220, 40, 10], ["পাঙ্গাশ", "kg", 150, 190, 40, 10]]),
+    ...group("r", "মাংস ও ডিম", [["ব্রয়লার মুরগি", "kg", 170, 200, 50, 15], ["দেশি মুরগি", "kg", 380, 450, 20, 6], ["ডিম", "hali", 42, 50, 60, 20]]),
+    ...group("r", "শাক ও মসলা", [["কাঁচা মরিচ", "kg", 90, 120, 15, 5], ["ধনেপাতা", "kg", 70, 100, 10, 4], ["লেবু", "hali", 25, 40, 40, 12]]),
   ],
-
-  service: SERVICE_BUSINESS_TYPES.flatMap((s) => s.defaultItems),
-
-  salon: [
-    { id: "sln-haircut", name: "চুল কাটা / হেয়ারকাট", category: "হেয়ারকেয়ার", unit: "piece", costPrice: 20, sellPrice: 120, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-shave", name: "দাড়ি কাটা / শেভিং", category: "শেভিং", unit: "piece", costPrice: 15, sellPrice: 60, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-beard-trim", name: "দাড়ি ট্রিম ও স্টাইলিশ শেপ", category: "শেভিং", unit: "piece", costPrice: 20, sellPrice: 80, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-haircut-child", name: "বাচ্চাদের চুল কাটা", category: "হেয়ারকেয়ার", unit: "piece", costPrice: 20, sellPrice: 100, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-facial", name: "ফেসিয়াল / স্কিন ক্লিনআপ", category: "স্কিনকেয়ার", unit: "piece", costPrice: 150, sellPrice: 500, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-gold-facial", name: "গোল্ড ফেসিয়াল ও স্ক্রাব", category: "স্কিনকেয়ার", unit: "piece", costPrice: 250, sellPrice: 800, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-hair-spa", name: "হেয়ার স্পা ও ডিপ কন্ডিশনিং", category: "স্পা", unit: "piece", costPrice: 200, sellPrice: 700, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-hair-color", name: "চুল কালার / হেয়ার ডাই", category: "কালার", unit: "piece", costPrice: 150, sellPrice: 400, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-head-massage", name: "হেড ও শোল্ডার ম্যাসাজ", category: "ম্যাসাজ", unit: "piece", costPrice: 30, sellPrice: 200, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-bleach", name: "ফেস ব্লিচ ও গ্লো প্যাক", category: "স্কিনকেয়ার", unit: "piece", costPrice: 100, sellPrice: 350, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-shampoo", name: "হেয়ার ওয়াশ ও শ্যাম্পু", category: "হেয়ারকেয়ার", unit: "piece", costPrice: 30, sellPrice: 100, initialStock: 999, reorderLevel: 5 },
-    { id: "sln-pedicure", name: "ম্যানিকিওর ও পেডিকিওর", category: "স্কিনকেয়ার", unit: "piece", costPrice: 120, sellPrice: 450, initialStock: 999, reorderLevel: 5 },
-  ],
-
-  samity: [
-    { id: "smt-month-save", name: "মাসিক সঞ্চয় কিস্তি", category: "সঞ্চয়", unit: "piece", costPrice: 0, sellPrice: 1000, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-week-save", name: "সাপ্তাহিক সঞ্চয় কিস্তি", category: "সঞ্চয়", unit: "piece", costPrice: 0, sellPrice: 250, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-daily-save", name: "দৈনিক ক্ষুদ্র সঞ্চয়", category: "সঞ্চয়", unit: "piece", costPrice: 0, sellPrice: 50, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-member-fee", name: "সদস্য ভর্তি ফি", category: "ফি", unit: "piece", costPrice: 0, sellPrice: 200, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-loan-issue", name: "ঋণ বিতরণ / লোন", category: "ঋণ", unit: "piece", costPrice: 0, sellPrice: 10000, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-loan-kisti-m", name: "ঋণের মাসিক কিস্তি আদায়", category: "কিস্তি", unit: "piece", costPrice: 0, sellPrice: 1200, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-loan-kisti-w", name: "ঋণের সাপ্তাহিক কিস্তি আদায়", category: "কিস্তি", unit: "piece", costPrice: 0, sellPrice: 300, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-welfare-fund", name: "জরুরি কল্যাণ তহবিল অনুদান", category: "তহবিল", unit: "piece", costPrice: 0, sellPrice: 100, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-share-cap", name: "শেয়ার মূলধন ক্রয়", category: "মূলধন", unit: "piece", costPrice: 0, sellPrice: 500, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-passbook", name: "পাসবই ও আবেদন ফরম ফি", category: "ডকুমেন্ট", unit: "piece", costPrice: 15, sellPrice: 50, initialStock: 999, reorderLevel: 5 },
-    { id: "smt-late-fine", name: "বিলম্ব কিস্তি জরিমানা", category: "চার্জ", unit: "piece", costPrice: 0, sellPrice: 50, initialStock: 999, reorderLevel: 5 },
-  ],
-
-  personal: [
-    { id: "prs-grocery", name: "দৈনন্দিন বাজার খরচ", category: "বাজার", unit: "piece", costPrice: 0, sellPrice: 600, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-bazar-fish", name: "মাছ, মাংস ও ডিম কেনা", category: "বাজার", unit: "piece", costPrice: 0, sellPrice: 1200, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-house-rent", name: "মাসিক বাসা ভাড়া", category: "আবাসন", unit: "piece", costPrice: 0, sellPrice: 12000, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-electric-bill", name: "বিদ্যুৎ ও গ্যাস বিল", category: "ইউটিলিটি", unit: "piece", costPrice: 0, sellPrice: 1800, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-water-waste", name: "পানি ও ময়লা বিল", category: "ইউটিলিটি", unit: "piece", costPrice: 0, sellPrice: 400, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-medical", name: "ডাক্তার ভিজিট ও ওষুধ খরচ", category: "স্বাস্থ্য", unit: "piece", costPrice: 0, sellPrice: 1000, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-commute", name: "রিকশা, বাস ও যাতায়াত", category: "যাতায়াত", unit: "piece", costPrice: 0, sellPrice: 200, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-child-edu", name: "সন্তানদের পড়াশোনা ও বেতন", category: "শিক্ষা", unit: "piece", costPrice: 0, sellPrice: 2500, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-mobile-net", name: "মোবাইল রিচার্জ ও ইন্টারনেট", category: "যোগাযোগ", unit: "piece", costPrice: 0, sellPrice: 600, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-household", name: "গৃহস্থালি ও তৈজসপত্র কেনাকাটা", category: "গৃহস্থালি", unit: "piece", costPrice: 0, sellPrice: 800, initialStock: 999, reorderLevel: 5 },
-    { id: "prs-gift-event", name: "পারিবারিক অনুষ্ঠান ও উপহার", category: "উপহার", unit: "piece", costPrice: 0, sellPrice: 1500, initialStock: 999, reorderLevel: 5 },
-  ],
-
-  education: [
-    { id: "edu-tuition-fee", name: "মাসিক টিউশন ফি", category: "টিউশন", unit: "piece", costPrice: 0, sellPrice: 1500, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-admission-fee", name: "নতুন শিক্ষার্থী ভর্তি ফি", category: "ভর্তি", unit: "piece", costPrice: 0, sellPrice: 3000, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-session-charge", name: "বাৎসরিক সেশন চার্জ", category: "সেশন", unit: "piece", costPrice: 0, sellPrice: 2000, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-exam-fee", name: "সেমিস্টার / টার্ম পরীক্ষার ফি", category: "পরীক্ষা", unit: "piece", costPrice: 0, sellPrice: 500, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-books-stationery", name: "পাঠ্যবই, খাতা ও ডায়েরি সেট", category: "উপকরণ", unit: "piece", costPrice: 500, sellPrice: 850, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-uniform-badge", name: "স্কুল ড্রেস ও ব্যাজ ফি", category: "উপকরণ", unit: "piece", costPrice: 400, sellPrice: 650, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-coaching-fee", name: "কোচিং ও স্পেশাল ক্লাস ফি", category: "কোচিং", unit: "piece", costPrice: 0, sellPrice: 1200, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-transport-fee", name: "পরিবহন / স্কুল বাস ভাড়া", category: "পরিবহন", unit: "piece", costPrice: 0, sellPrice: 1000, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-lab-fee", name: "ল্যাব ও কম্পিউটার চার্জ", category: "ল্যাব", unit: "piece", costPrice: 0, sellPrice: 300, initialStock: 999, reorderLevel: 5 },
-    { id: "edu-certificate-fee", name: "সনদপত্র ও প্রশংসাপত্র ফি", category: "সনদ", unit: "piece", costPrice: 50, sellPrice: 200, initialStock: 999, reorderLevel: 5 },
-  ],
-
   other: [
-    { id: "o-khata", name: "খাতা / নোটবুক", category: "স্টেশনারি", unit: "piece", costPrice: 35, sellPrice: 45, initialStock: 60, reorderLevel: 15 },
-    { id: "o-pen", name: "বলপেন কলম (পিস)", category: "স্টেশনারি", unit: "piece", costPrice: 3.5, sellPrice: 5, initialStock: 200, reorderLevel: 50 },
-    { id: "o-pencil", name: "পেন্সিল ও ইরেজার সেট", category: "স্টেশনারি", unit: "piece", costPrice: 10, sellPrice: 15, initialStock: 80, reorderLevel: 20 },
-    { id: "o-calculator", name: "হিসাবের ক্যালকুলেটর", category: "ইলেকট্রনিক্স", unit: "piece", costPrice: 200, sellPrice: 260, initialStock: 15, reorderLevel: 5 },
-    { id: "o-battery", name: "পেন্সিল ব্যাটারি (জোড়া)", category: "ইলেকট্রনিক্স", unit: "piece", costPrice: 14, sellPrice: 20, initialStock: 70, reorderLevel: 20 },
-    { id: "o-bulb", name: "এলইডি বাল্ব ১২ ওয়াট", category: "ইলেকট্রনিক্স", unit: "piece", costPrice: 95, sellPrice: 125, initialStock: 30, reorderLevel: 10 },
-    { id: "o-tissue", name: "টিস্যু বক্স / প্যাকেট", category: "প্রসাধন", unit: "packet", costPrice: 28, sellPrice: 38, initialStock: 50, reorderLevel: 15 },
-    { id: "o-chata", name: "ছাতা (মাঝারি সাইজ)", category: "উপহার", unit: "piece", costPrice: 280, sellPrice: 350, initialStock: 18, reorderLevel: 5 },
-    { id: "o-coil", name: "মশার কয়েল প্যাকেট", category: "গৃহস্থালি", unit: "packet", costPrice: 55, sellPrice: 70, initialStock: 40, reorderLevel: 12 },
-    { id: "o-tape", name: "স্কচটেপ রুল", category: "গৃহস্থালি", unit: "piece", costPrice: 18, sellPrice: 25, initialStock: 50, reorderLevel: 15 },
-    { id: "o-keyring", name: "চাবির রিং", category: "উপহার", unit: "piece", costPrice: 20, sellPrice: 35, initialStock: 40, reorderLevel: 10 },
-    { id: "o-match", name: "দিয়াশলাই বক্স (ডজন)", category: "গৃহস্থালি", unit: "dozen", costPrice: 22, sellPrice: 30, initialStock: 30, reorderLevel: 10 },
+    ...group("o", "স্টেশনারি", [["খাতা / নোটবুক", "piece", 35, 45, 60, 15], ["বলপেন কলম", "piece", 3.5, 5, 200, 50], ["পেন্সিল ও ইরেজার সেট", "piece", 10, 15, 80, 20]]),
+    ...group("o", "ইলেকট্রনিক্স", [["ক্যালকুলেটর", "piece", 200, 260, 15, 5], ["পেন্সিল ব্যাটারি (জোড়া)", "packet", 14, 20, 100, 25], ["এলইডি বাল্ব ১২ ওয়াট", "piece", 95, 125, 30, 10]]),
+    ...group("o", "গৃহস্থালি", [["মশার কয়েল প্যাকেট", "packet", 55, 70, 40, 12], ["স্কচটেপ রুল", "piece", 18, 25, 50, 15], ["দিয়াশলাই বক্স (ডজন)", "dozen", 22, 30, 30, 10]]),
+    ...group("o", "উপহার", [["ছাতা", "piece", 280, 350, 18, 5], ["চাবির রিং", "piece", 20, 35, 40, 10], ["উপহারের মোড়ক", "piece", 10, 20, 60, 15]]),
+  ],
+  salon: [
+    ...group("s", "হেয়ারকেয়ার", [svc("চুল কাটা / হেয়ারকাট", 20, 120), svc("বাচ্চাদের চুল কাটা", 20, 100), svc("হেয়ার ওয়াশ ও শ্যাম্পু", 30, 100)]),
+    ...group("s", "শেভিং ও গ্রুমিং", [svc("দাড়ি কাটা / শেভিং", 15, 60), svc("দাড়ি ট্রিম ও স্টাইলিশ শেপ", 20, 80), svc("হেড ও শোল্ডার ম্যাসাজ", 30, 200)]),
+    ...group("s", "স্কিনকেয়ার", [svc("ফেসিয়াল / স্কিন ক্লিনআপ", 150, 500), svc("গোল্ড ফেসিয়াল ও স্ক্রাব", 250, 800), svc("ফেস ব্লিচ ও গ্লো প্যাক", 100, 350)]),
+    ...group("s", "স্পা ও কালার", [svc("হেয়ার স্পা ও ডিপ কন্ডিশনিং", 200, 700), svc("চুল কালার / হেয়ার ডাই", 150, 400), svc("ম্যানিকিওর ও পেডিকিওর", 120, 450)]),
+  ],
+  samity: [
+    ...group("m", "সঞ্চয়", [svc("মাসিক সঞ্চয় কিস্তি", 0, 1000), svc("সাপ্তাহিক সঞ্চয় কিস্তি", 0, 250), svc("দৈনিক ক্ষুদ্র সঞ্চয়", 0, 50)]),
+    ...group("m", "ঋণ ও কিস্তি", [svc("ঋণ বিতরণ / লোন", 0, 10000), svc("ঋণের মাসিক কিস্তি আদায়", 0, 1200), svc("ঋণের সাপ্তাহিক কিস্তি আদায়", 0, 300)]),
+    ...group("m", "ফি ও জরিমানা", [svc("সদস্য ভর্তি ফি", 0, 200), svc("পাসবই ও আবেদন ফরম ফি", 15, 50), svc("বিলম্ব কিস্তি জরিমানা", 0, 50)]),
+    ...group("m", "তহবিল ও মূলধন", [svc("জরুরি কল্যাণ তহবিল অনুদান", 0, 100), svc("শেয়ার মূলধন ক্রয়", 0, 500), svc("মাসিক ডিপিএস জমা", 0, 500)]),
+  ],
+  personal: [
+    ...group("n", "বাজার", [svc("দৈনন্দিন বাজার খরচ", 0, 600), svc("মাছ, মাংস ও ডিম কেনা", 0, 1200), svc("ফল ও সবজি", 0, 400)]),
+    ...group("n", "বিল ও ভাড়া", [svc("মাসিক বাসা ভাড়া", 0, 12000), svc("বিদ্যুৎ ও গ্যাস বিল", 0, 1800), svc("পানি ও ময়লা বিল", 0, 400)]),
+    ...group("n", "স্বাস্থ্য ও শিক্ষা", [svc("ডাক্তার ভিজিট ও ওষুধ খরচ", 0, 1000), svc("সন্তানদের পড়াশোনা ও বেতন", 0, 2500), svc("প্রাইভেট টিউটর খরচ", 0, 1500)]),
+    ...group("n", "যাতায়াত ও অন্যান্য", [svc("রিকশা, বাস ও যাতায়াত", 0, 200), svc("মোবাইল রিচার্জ ও ইন্টারনেট", 0, 600), svc("পারিবারিক অনুষ্ঠান ও উপহার", 0, 1500)]),
+  ],
+  education: [
+    ...group("e", "টিউশন ও ভর্তি", [svc("মাসিক টিউশন ফি", 0, 1500), svc("নতুন শিক্ষার্থী ভর্তি ফি", 0, 3000), svc("বাৎসরিক সেশন চার্জ", 0, 2000)]),
+    ...group("e", "পরীক্ষা ও সনদ", [svc("সেমিস্টার / টার্ম পরীক্ষার ফি", 0, 500), svc("সনদপত্র ও প্রশংসাপত্র ফি", 50, 200), svc("ল্যাব ও কম্পিউটার চার্জ", 0, 300)]),
+    ...group("e", "কোচিং ও পরিবহন", [svc("কোচিং ও স্পেশাল ক্লাস ফি", 0, 1200), svc("পরিবহন / স্কুল বাস ভাড়া", 0, 1000), svc("হোস্টেল / মেস ফি", 0, 3000)]),
+    ...group("e", "উপকরণ", [svc("পাঠ্যবই, খাতা ও ডায়েরি সেট", 500, 850), svc("স্কুল ড্রেস ও ব্যাজ ফি", 400, 650), svc("আইডি কার্ড ও ডায়েরি ফি", 30, 100)]),
+  ],
+  // Not offered in the onboarding (the old "service" type); kept so older accounts of this type still resolve.
+  service: [
+    ...group("v", "সেবা", [svc("সেবা চার্জ", 0, 500), svc("ভিজিট ও পরিদর্শন চার্জ", 80, 300), svc("মেরামত ও টেকনিক্যাল সার্ভিস", 250, 1000)]),
+    ...group("v", "পরামর্শ", [svc("পরামর্শ ফি", 0, 300), svc("ইনস্টলেশন চার্জ", 100, 600), svc("সার্ভিসিং চার্জ", 100, 400)]),
+    ...group("v", "ডেলিভারি", [svc("হোম ডেলিভারি", 30, 80), svc("পিক অ্যান্ড ড্রপ", 50, 150), svc("পণ্য পরিবহন", 300, 800)]),
+    ...group("v", "অন্যান্য", [svc("জরুরি সেবা চার্জ", 100, 500), svc("অতিরিক্ত কাজের চার্জ", 0, 200), svc("সেবা প্যাকেজ", 300, 1200)]),
   ],
 };
+
+/** The 12 items (4 categories x 3) a new account of this type starts with. */
+export function starterItems(type: ShopType): OnboardingProductTemplate[] {
+  return STARTER_ITEMS[type] ?? STARTER_ITEMS.other;
+}
 
 /**
  * Persists the user-selected products into the shop store so when the app
