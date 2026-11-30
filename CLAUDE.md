@@ -108,10 +108,13 @@ UI). `vercel.json` also answers preflights for `/apk/*`, so older APKs that stil
 
 ## Personal / family accounts: income entry is name + amount (`SimpleEntryCard`)
 
-For the personal profile the "আয়" screen (`/new-sale`) is `SimpleEntryCard`: only খাতের নাম and টাকার পরিমাণ (plus the person for a
-due entry), green for cash and rose for due. It is stored as a normal sale (one item, quantity 1, `productId` `entry:<name>` when no
-product matches); accounts that do not count stock may record such free-text entries (`recordSale` in `store/shop.ts`). The style guide
-shows the card ("Simple income entry"). Other types keep the item-picker card (`NewInvoiceCard`).
+For the personal profile the "আয়" screen (`/new-sale`) is `SimpleEntryCard` with two tabs: **নগদ আয়** (green; stored as a sale of one
+item) and **খরচ** (rose; stored as a purchase of one item, the person goes in `supplier`), each with খাতের নাম and টাকার পরিমাণ; খরচ also has
+ব্যক্তির নাম as a plain text field (never a dropdown). A free-text entry has
+`productId` `entry:<name>` when no product matches; accounts that do not count stock may record such entries (`recordSale` /
+`recordPurchase` in `store/shop.ts`). The "সঞ্চয়" bottom-nav item (`/customers`) is `SavingsPanel`: মোট আয় − মোট খরচ = সঞ্চয়
+(income counts what was received). The style guide shows both. Other types keep the item-picker card (`NewInvoiceCard`) and the
+customers page.
 
 ## Auto-updater must never interrupt the user
 

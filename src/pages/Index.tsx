@@ -26,6 +26,7 @@ const PERIOD_PREFIX: Record<HomePeriod, string> = {
 
 const Index = () => {
   const { p, v } = useBusinessProfile();
+  const personal = p.key === "personal"; // savings = income - expenses
   const { products, sales, purchases } = useShop();
   const hydrated = useShopHydrated();
   // Shared across pages in this app session (see src/store/homePeriod.ts); defaults to "এই মাস".
@@ -146,9 +147,19 @@ const Index = () => {
           <div className="lg:col-span-7">
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:gap-4 h-full">
               <QuickAction emoji={p.icons.sale ?? "🛒"} label={v("নতুন বিক্রি")} to="/new-sale" tint="brand" delay={100} />
-              <QuickAction emoji="👤" label={v("নতুন কাস্টমার")} to="/customers?new=1" tint="brand" delay={150} />
-              <QuickAction emoji="🧾" label="খরচ যোগ করুন" to="/accounting?new=1" tint="rose" delay={200} />
-              <QuickAction emoji="⏳" label={v("বাকি বিক্রি")} to="/new-sale?mode=credit" tint="rose" delay={250} />
+              {personal ? (
+                <>
+                  <QuickAction emoji="🐷" label="সঞ্চয়" to="/customers" tint="brand" delay={150} />
+                  <QuickAction emoji="🧾" label="খরচ যোগ করুন" to="/new-sale?mode=credit" tint="rose" delay={200} />
+                  <QuickAction emoji="📒" label="হিসাব" to="/accounting" tint="brand" delay={250} />
+                </>
+              ) : (
+                <>
+                  <QuickAction emoji="👤" label={v("নতুন কাস্টমার")} to="/customers?new=1" tint="brand" delay={150} />
+                  <QuickAction emoji="🧾" label="খরচ যোগ করুন" to="/accounting?new=1" tint="rose" delay={200} />
+                  <QuickAction emoji="⏳" label={v("বাকি বিক্রি")} to="/new-sale?mode=credit" tint="rose" delay={250} />
+                </>
+              )}
               <QuickAction emoji="💰" label="টাকা জমা" to="/accounting?tab=payment" tint="brand" delay={300} />
               <QuickAction emoji={p.icons.items} label={v("পণ্য যোগ")} to="/stocks?new=1" tint="brand" delay={350} />
             </div>
@@ -214,7 +225,7 @@ const Index = () => {
           {hydrated ? (
             <>
               <StatCard emoji="💵" gradient="brand" label={`${PERIOD_PREFIX[period]} ${v("বিক্রি")}`} value={currencyCompact(stats.periodRevenue)} delay={340} />
-              <StatCard emoji="📈" gradient="brand" label={`${PERIOD_PREFIX[period]} ${p.profit}`} value={currencyCompact(stats.periodProfit)} delay={400} />
+              <StatCard emoji="📈" gradient="brand" label={`${PERIOD_PREFIX[period]} ${p.profit}`} value={currencyCompact(personal ? stats.periodNet : stats.periodProfit)} delay={400} />
               {p.tracksStock ? (
                 <>
                   <StatCard emoji="📦" gradient="brand" label="স্টকের মূল্য" value={currencyCompact(stats.inventoryValue)} delay={460} />

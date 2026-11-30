@@ -137,8 +137,8 @@ export const PROFILES: Record<ProfileKey, BusinessProfile> = {
     profit: "সঞ্চয়",
     sellPrice: "টাকার পরিমাণ",
     costPrice: "খরচ (যদি থাকে)",
-    nav: { home: "হোম", items: "খাত", accounting: "হিসাব", people: "ব্যক্তি", sale: "আয়" },
-    icons: { home: "🏠", items: "🗂️", accounting: "📒", people: "👤", sale: "💵", purchases: "🧾", expenses: "💸" },
+    nav: { home: "হোম", items: "খাত", accounting: "হিসাব", people: "সঞ্চয়", sale: "আয়" },
+    icons: { home: "🏠", items: "🗂️", accounting: "📒", people: "🐷", sale: "💵", purchases: "🧾", expenses: "💸" },
     tracksStock: false,
   },
   education: {
