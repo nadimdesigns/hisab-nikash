@@ -358,7 +358,7 @@ const Login = () => {
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/50 text-3xl group-hover:scale-105 transition-transform">
                         <span aria-hidden="true">{mother.emoji}</span>
                       </div>
-                      <span className="block font-bold text-sm sm:text-base text-foreground leading-snug">
+                      <span className="block text-[14px] font-medium text-foreground leading-snug">
                         {mother.title}
                       </span>
                     </button>
@@ -412,7 +412,7 @@ const Login = () => {
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/50 text-3xl">
                         <span aria-hidden="true">{shop.emoji}</span>
                       </div>
-                      <span className="block font-bold text-sm sm:text-base text-foreground leading-snug">
+                      <span className="block text-[14px] font-medium text-foreground leading-snug">
                         {shop.title}
                       </span>
 
