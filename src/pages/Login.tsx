@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useAuth, SKIP_ONBOARDING_KEY } from "@/lib/auth";
 import { holdUpdates } from "@/lib/updateGate";
+import { readOtaLog } from "@/lib/otaLog";
+import { IS_APK } from "@/lib/appTarget";
 import { activateAccount } from "@/lib/accountScope";
 import { saveAccountType } from "@/lib/accountType";
 import { supabase } from "@/integrations/supabase/client";
@@ -91,6 +93,14 @@ const Login = () => {
       return "step-0-mother";
     }
   });
+
+  // If the over-the-air update ran into trouble, say so under the version (so a phone stuck on an old build can be diagnosed).
+  const otaTrouble = (() => {
+    if (!IS_APK) return "";
+    const log = readOtaLog();
+    const last = log[log.length - 1]?.msg ?? "";
+    return /failed|needs a newer|no checksum|HTTP/i.test(last) ? last : "";
+  })();
 
   // The first two onboarding choices lose nothing on a reload, so a phone left here still gets the newest UI;
   // from the products / phone steps on (typed numbers, picked products) updates wait (see appUpdate.ts).
@@ -916,6 +926,7 @@ const Login = () => {
       </Card>
       {/* So it is easy to tell which build a phone is running (the over-the-air update is applied here too). */}
       <p className="mt-3 text-center text-[11px] text-muted-foreground">সংস্করণ {String(__APP_VERSION__).slice(0, 7)}</p>
+      {otaTrouble && <p className="mt-1 px-4 text-center text-[11px] text-rose-600 dark:text-rose-300">আপডেট: {otaTrouble}</p>}
     </main>
   );
 };
