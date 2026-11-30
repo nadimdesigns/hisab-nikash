@@ -13,10 +13,6 @@ import { scopedKey } from "@/lib/accountScope";
 
 export type ProfileKey =
   | "retail"
-  | "grocery"
-  | "pharmacy"
-  | "tea"
-  | "market"
   | "service"
   | "salon"
   | "samity"
@@ -59,8 +55,6 @@ export type BusinessProfile = {
   };
   /** Quantity on hand matters (shops). False for services, samity, personal and school accounts. */
   tracksStock: boolean;
-  /** Items expire (medicine, food). */
-  tracksExpiry: boolean;
 };
 
 const RETAIL_TERMS: Terms = {
@@ -79,7 +73,6 @@ const base = {
   purchaseExpense: "ক্রয় / খরচ",
   profit: "লাভ",
   tracksStock: true,
-  tracksExpiry: false,
 } as const;
 
 const RETAIL_ICONS = { home: "🏠", items: "📦", accounting: "📊", people: "👥", purchases: "🚚", expenses: "💰" } as const;
@@ -88,48 +81,11 @@ export const PROFILES: Record<ProfileKey, BusinessProfile> = {
   retail: {
     ...base,
     key: "retail",
-    label: "দোকান (সাধারণ)",
+    label: "দোকান (মুদি, ফার্মেসী, টি স্টোর, কাঁচা বাজার, অন্যান্য দোকান)",
     tagline: "দোকানের হিসাব",
     terms: RETAIL_TERMS,
     nav: { home: "হোম", items: "স্টক", accounting: "হিসাব", people: "কাস্টমার", sale: "বিক্রয়" },
     icons: { ...RETAIL_ICONS },
-  },
-  grocery: {
-    ...base,
-    key: "grocery",
-    label: "মুদি দোকান",
-    tagline: "মুদি দোকানের হিসাব",
-    terms: RETAIL_TERMS,
-    nav: { home: "হোম", items: "স্টক", accounting: "হিসাব", people: "কাস্টমার", sale: "বিক্রয়" },
-    icons: { ...RETAIL_ICONS, items: "🛒" },
-  },
-  pharmacy: {
-    ...base,
-    key: "pharmacy",
-    label: "ফার্মেসী",
-    tagline: "ফার্মেসীর হিসাব",
-    terms: { ...RETAIL_TERMS, item: "ওষুধ", supplier: "ডিস্ট্রিবিউটর" },
-    nav: { home: "হোম", items: "ওষুধ", accounting: "হিসাব", people: "কাস্টমার", sale: "বিক্রয়" },
-    icons: { ...RETAIL_ICONS, items: "💊" },
-    tracksExpiry: true,
-  },
-  tea: {
-    ...base,
-    key: "tea",
-    label: "টি স্টোর",
-    tagline: "টি স্টোরের হিসাব",
-    terms: { ...RETAIL_TERMS, item: "আইটেম", supplier: "সরবরাহকারী" },
-    nav: { home: "হোম", items: "আইটেম", accounting: "হিসাব", people: "কাস্টমার", sale: "বিক্রয়" },
-    icons: { ...RETAIL_ICONS, items: "☕" },
-  },
-  market: {
-    ...base,
-    key: "market",
-    label: "কাঁচা বাজার",
-    tagline: "কাঁচা বাজারের হিসাব",
-    terms: { ...RETAIL_TERMS, customer: "ক্রেতা", supplier: "আড়তদার" },
-    nav: { home: "হোম", items: "মাল", accounting: "হিসাব", people: "ক্রেতা", sale: "বিক্রয়" },
-    icons: { ...RETAIL_ICONS, items: "🥬" },
   },
   service: {
     ...base,
@@ -201,17 +157,13 @@ export const PROFILES: Record<ProfileKey, BusinessProfile> = {
   },
 };
 
-/** The stored onboarding choice (`ShopType`) -> which vocabulary. Unknown / missing = the plain shop one. */
+/**
+ * The stored onboarding choice (`ShopType`) -> which vocabulary. Every shop type (grocery, pharmacy, tea,
+ * raw market, other shop) uses the same shop words and icons (only the starting items differ); unknown /
+ * missing = the plain shop one too.
+ */
 export function profileKeyFor(shopType: string | null | undefined): ProfileKey {
   switch (shopType) {
-    case "grocery":
-      return "grocery";
-    case "pharmacy":
-      return "pharmacy";
-    case "tea_stall":
-      return "tea";
-    case "raw_market":
-      return "market";
     case "service":
       return "service";
     case "salon":

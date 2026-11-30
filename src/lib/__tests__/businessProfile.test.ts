@@ -5,8 +5,8 @@ const v = (key: keyof typeof PROFILES) => makeTranslator(PROFILES[key]);
 
 describe("business profile wording", () => {
   it("maps the onboarding choice to a vocabulary (unknown = plain shop)", () => {
-    expect(profileKeyFor("tea_stall")).toBe("tea");
-    expect(profileKeyFor("raw_market")).toBe("market");
+    // Every shop type has the same words and icons.
+    for (const t of ["grocery", "pharmacy", "tea_stall", "raw_market", "other"]) expect(profileKeyFor(t)).toBe("retail");
     expect(profileKeyFor("samity")).toBe("samity");
     expect(profileKeyFor("other")).toBe("retail");
     expect(profileKeyFor(null)).toBe("retail");
@@ -16,7 +16,7 @@ describe("business profile wording", () => {
   it("leaves a shop's own words untouched", () => {
     const t = v("retail");
     for (const s of ["নগদ বিক্রি", "কাস্টমারের নাম", "পণ্য যোগ করুন", "ক্রয় / খরচ", "বিক্রয় মূল্য", "মোট বাকি"]) expect(t(s)).toBe(s);
-    expect(v("grocery")("স্টকে আছে মাত্র")).toBe("স্টকে আছে মাত্র");
+    expect(v("retail")("স্টকে আছে মাত্র")).toBe("স্টকে আছে মাত্র");
   });
 
   it("speaks the school's words", () => {
