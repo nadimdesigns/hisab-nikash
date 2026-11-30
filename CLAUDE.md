@@ -86,6 +86,13 @@ screen that runs a multi-step async action a reload would half-finish (signup, p
 must wrap it in `const release = holdUpdates(); try { ... } finally { release(); }`.
 (A reload between "account created" and "signed in" once dropped new users back on onboarding step 1.)
 
+## Merging to main: always, no permission needed
+
+The owner's standing instruction: after the checks pass (type-check, tests, build, and a look at the real thing where it is
+UI), **merge the PR into `main` yourself** (squash) and then confirm the deploy (`/apk/version.json` shows the new version).
+Do not ask first. Say in the reply what was merged and which bundle is live. The Vercel status "Account is blocked" on PRs is an
+account-level notice, not a code failure; `main` still deploys.
+
 ## Every reply about a change must say whether a new APK/AAB is needed (and why)
 
 Never answer "tell me if you want an APK/AAB". After any change, state plainly in the reply which of
