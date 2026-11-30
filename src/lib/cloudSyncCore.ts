@@ -25,6 +25,12 @@ export type SyncMeta = {
   /** Latest server time (`synced_at`) seen when pulling; the next pull asks for newer rows. */
   cursor: string | null;
   records: Record<string, Tracked>;
+  /**
+   * Host of the Supabase project these marks belong to. "Already uploaded" and the cursor only mean
+   * something for the project that stored the records; after a move to another project (or when this
+   * is missing, i.e. written before it was recorded) everything is uploaded again.
+   */
+  project?: string;
 };
 
 /** A row as stored in the cloud. */

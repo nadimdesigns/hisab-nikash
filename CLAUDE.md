@@ -64,6 +64,7 @@ nothing about sync: `cloudSyncCore.stampLocal` finds edits by comparing records 
 Server changes go in `supabase/migrations/` (prefix `hisab_nikash_`) and must be applied to the Supabase project `UserHeaven`
 (`cjjlylmaekwluufsasea`, the one in `.env`); the app moved there from `team-schoolzee` (`rlehqzmsaxxaaruffnyq`) on 2026-11-22 with
 the same user ids and password hashes. Sessions issued by another project are dropped on start (`issuedByThisProject`, `auth.ts`).
+The local sync marks ("already uploaded", pull cursor) are tied to the project host (`SyncMeta.project`, `adoptMeta` in `cloudSync.ts`); on another project, or when it is missing, every record is uploaded again. Without this a device whose data was uploaded to the old project showed nothing on a second device after the move.
 
 ## Auto-updater must never interrupt the user
 
