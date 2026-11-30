@@ -95,8 +95,10 @@ no server type: their local type is stored there once. A sync never replaces a t
 ## The Android app updates itself before it opens (`src/main.tsx`, `src/lib/startupUpdate.ts`)
 
 On start the APK first asks `/apk/version.json`; if a newer build exists it downloads it and switches to it **before the first
-screen** (a short "নতুন সংস্করণ দেখা হচ্ছে…" splash shows only if this takes >0.4 s). It gives up after 6 s, and instantly when
-offline, so it can never stop the app from opening. This is what makes an online phone always open on the newest UI (a phone
+screen** (a short "নতুন সংস্করণ দেখা হচ্ছে…" splash shows only if this takes >0.4 s). Once a newer build is known the splash says
+"নতুন সংস্করণ নামছে…" and the download gets up to 25 s (an "এড়িয়ে যান" button appears after 6 s); with no answer from the server it gives
+up after 4 s, and instantly when offline, so it can never stop the app from opening. The login screen shows the update state under the
+version while a newer build is on its way or something went wrong. This is what makes an online phone always open on the newest UI (a phone
 stuck on an old build because the in-app updater was holding off on a form screen is no longer possible at start-up). The
 in-app updater (`useAppUpdater`) still covers a long-running session. Note `NODE_ENV=production` is needed for the updater code to
 be in a build (CI and Vercel set it; a local `vite build` in a `NODE_ENV=development` shell leaves it out).

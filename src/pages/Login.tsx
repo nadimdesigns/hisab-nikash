@@ -85,12 +85,13 @@ const Login = () => {
     }
   });
 
-  // If the over-the-air update ran into trouble, say so under the version (so a phone stuck on an old build can be diagnosed).
-  const otaTrouble = (() => {
-    if (!IS_APK) return "";
+  // The over-the-air update, shown under the version only while it matters: a problem, or a newer build on its way.
+  const otaNote = (() => {
+    if (!IS_APK) return null;
     const log = readOtaLog();
-    const last = log[log.length - 1]?.msg ?? "";
-    return /failed|needs a newer|no checksum|HTTP/i.test(last) ? last : "";
+    const last = log[log.length - 1];
+    if (!last || /started fine/.test(last.msg) || Date.now() - last.at > 10 * 60_000) return null;
+    return { text: last.msg, problem: /failed|needs a newer|no checksum|HTTP/i.test(last.msg) };
   })();
 
   // The first two onboarding choices lose nothing on a reload, so a phone left here still gets the newest UI;
@@ -630,7 +631,11 @@ const Login = () => {
       </Card>
       {/* So it is easy to tell which build a phone is running (the over-the-air update is applied here too). */}
       <p className="mt-3 text-center text-[11px] text-muted-foreground">সংস্করণ {String(__APP_VERSION__).slice(0, 7)}</p>
-      {otaTrouble && <p className="mt-1 px-4 text-center text-[11px] text-rose-600 dark:text-rose-300">আপডেট: {otaTrouble}</p>}
+      {otaNote && (
+        <p className={cn("mt-1 px-4 text-center text-[11px]", otaNote.problem ? "text-rose-600 dark:text-rose-300" : "text-muted-foreground")}>
+          আপডেট: {otaNote.text}
+        </p>
+      )}
     </main>
   );
 };

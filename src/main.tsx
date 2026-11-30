@@ -26,22 +26,38 @@ const rootEl = document.getElementById("root")!;
 async function start() {
   if (__IS_APK__) {
     let started = false;
-    // Only show something if the check takes noticeable time; an offline / up-to-date start has no flash.
-    window.setTimeout(() => {
+    let skip: () => void = () => {};
+    const skipped = new Promise<void>((resolve) => (skip = resolve));
+    const splash = (msg: string, withSkip: boolean) => {
       if (started) return;
       rootEl.innerHTML =
-        '<div style="min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#02102a;color:#fff;font-family:sans-serif">' +
+        '<div style="min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#02102a;color:#fff;font-family:sans-serif">' +
         '<div style="font-size:22px;font-weight:700">হিসাব নিকাশ</div>' +
-        '<div style="font-size:13px;opacity:.7">নতুন সংস্করণ দেখা হচ্ছে…</div></div>';
-    }, 400);
+        `<div style="font-size:13px;opacity:.75">${msg}</div>` +
+        (withSkip ? '<button id="skip-update" style="margin-top:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:13px">এড়িয়ে যান</button>' : "") +
+        "</div>";
+      document.getElementById("skip-update")?.addEventListener("click", () => skip());
+    };
+    // Only show something if the check takes noticeable time; an offline / up-to-date start has no flash.
+    const t1 = window.setTimeout(() => splash("নতুন সংস্করণ দেখা হচ্ছে…", false), 400);
+    let t2 = 0;
     try {
       // Confirms this bundle started (the updater rolls a bundle back if it never does).
       void import("@/targets/apk/otaUpdate").then((ota) => ota.markReady());
-      await updateBeforeStart();
+      await Promise.race([
+        updateBeforeStart(() => {
+          // A newer build exists: say it is coming, and offer to carry on without it after a while.
+          splash("নতুন সংস্করণ নামছে…", false);
+          t2 = window.setTimeout(() => splash("নতুন সংস্করণ নামছে…", true), 6000);
+        }),
+        skipped,
+      ]);
     } catch {
       /* start the installed build */
     }
     started = true;
+    window.clearTimeout(t1);
+    window.clearTimeout(t2);
   }
   createRoot(rootEl).render(<App />);
 }
