@@ -93,6 +93,35 @@ describe("cloud sync (two devices, one account)", () => {
     expect(JSON.stringify(cloud)).toBe(before);
   });
 
+  it("uploads everything again when the app moved to another Supabase project", async () => {
+    const { syncNow } = await import("../cloudSync");
+    const { useShop } = await import("@/store/shop");
+    const product = { id: "pm1", name: "ডাল", sku: "D", category: "ডাল", unit: "kg", batch: "", expiry: "", stock: 3, reorderLevel: 1, costPrice: 4, sellPrice: 6 };
+    useShop.setState({ products: [product] as never, sales: [], purchases: [] });
+    await syncNow();
+    expect(cloud.map((r) => `${r.coll}:${r.id}`)).toContain("products:pm1");
+
+    // The marks now say "uploaded", but they were made for the old project; the new one is empty.
+    const key = "acct:u1:hisab-nikash-sync-v1";
+    const stored = JSON.parse(localStorage.getItem(key) ?? "{}");
+    localStorage.setItem(key, JSON.stringify({ ...stored, project: "old-project.supabase.co" }));
+    cloud.length = 0;
+    await syncNow();
+    expect(cloud.map((r) => `${r.coll}:${r.id}`)).toContain("products:pm1");
+
+    // Marks written before the project was recorded count as foreign too.
+    delete stored.project;
+    localStorage.setItem(key, JSON.stringify(stored));
+    cloud.length = 0;
+    await syncNow();
+    expect(cloud.map((r) => `${r.coll}:${r.id}`)).toContain("products:pm1");
+
+    // Once adopted, an unchanged device pushes nothing again.
+    const before = JSON.stringify(cloud);
+    await syncNow();
+    expect(JSON.stringify(cloud)).toBe(before);
+  });
+
   it("a delete on one device removes the record on the other", async () => {
     const { syncNow } = await import("../cloudSync");
     const { useShop } = await import("@/store/shop");

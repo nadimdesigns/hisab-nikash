@@ -58,15 +58,40 @@ const setStatus = (patch: Partial<{ state: SyncState; lastSyncedAt: number | nul
 
 const metaKey = () => scopedKey(META_KEY);
 
+/** The Supabase project this build talks to. */
+function currentProject(): string {
+  try {
+    return new URL(import.meta.env.VITE_SUPABASE_URL).host;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Sync marks written for another Supabase project (or before the project was recorded) are not valid
+ * here: the records they call "uploaded" were uploaded to the old project, so the new one has nothing.
+ * Forget the cursor and mark every record as still to upload (an upload never overwrites a newer cloud
+ * edit, so this is safe to repeat).
+ */
+export function adoptMeta(meta: SyncMeta, project: string): SyncMeta {
+  if (meta.project === project) return meta;
+  const records: SyncMeta["records"] = {};
+  for (const [key, t] of Object.entries(meta.records)) records[key] = { ...t, dirty: true };
+  return { cursor: null, records, project };
+}
+
 function loadMeta(): SyncMeta {
+  const project = currentProject();
   try {
     const raw = localStorage.getItem(metaKey());
     const parsed = raw ? (JSON.parse(raw) as SyncMeta) : null;
-    if (parsed && typeof parsed === "object" && parsed.records) return { cursor: parsed.cursor ?? null, records: parsed.records };
+    if (parsed && typeof parsed === "object" && parsed.records) {
+      return adoptMeta({ cursor: parsed.cursor ?? null, records: parsed.records, project: parsed.project }, project);
+    }
   } catch {
     /* start fresh */
   }
-  return emptyMeta();
+  return { ...emptyMeta(), project };
 }
 
 function saveMeta(meta: SyncMeta): void {

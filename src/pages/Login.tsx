@@ -391,8 +391,8 @@ const Login = () => {
   return (
     <main className="min-h-[100svh] w-full bg-background flex flex-col items-center justify-start p-3 sm:p-4 pt-[max(20px,env(safe-area-inset-top))] pb-10 overflow-y-auto">
       <Card className="w-full max-w-lg rounded-[28px] border border-brand-200 dark:border-brand-800/30 overflow-hidden bg-card transition-all my-0">
-        {/* Top Header: icon + app name side by side (icon 1.3x, not clipped), tint blue */}
-        <div className="relative bg-gradient-to-br from-brand-100 to-brand-50 border-b border-brand-200 px-5 pt-5 pb-5 flex flex-row items-center justify-center gap-3 text-center dark:from-brand-950/50 dark:to-brand-900/20 dark:border-brand-800/40">
+        {/* Top Header: icon above the app name (stacked, centred), tint blue */}
+        <div className="relative bg-gradient-to-br from-brand-100 to-brand-50 border-b border-brand-200 px-5 pt-5 pb-5 flex flex-col items-center justify-center gap-3 text-center dark:from-brand-950/50 dark:to-brand-900/20 dark:border-brand-800/40">
           <img
             src="/logo.webp?v=7"
             alt={APP_NAME}
@@ -416,8 +416,8 @@ const Login = () => {
                 </p>
               </div>
 
-              {/* Mother type list: one full-width card per row, icon left, arrow right */}
-              <div className="grid grid-cols-1 gap-2.5 pt-1">
+              {/* Mother type grid: two tiles per row, icon above the title (odd last tile spans the row) */}
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
                 {ONBOARDING_MOTHER_TYPES.map((mother) => {
                   const isSelected = selectedMotherType === mother.id;
                   return (
@@ -426,29 +426,18 @@ const Login = () => {
                       type="button"
                       onClick={() => handleSelectMotherType(mother.id)}
                       className={cn(
-                        "group relative flex w-full items-center gap-3.5 p-3 rounded-2xl border text-left transition-all duration-200 active:scale-[0.98] min-h-[66px]",
+                        "group relative flex min-h-[116px] w-full flex-col items-center justify-center gap-2 rounded-2xl border p-3 text-center transition-all duration-200 active:scale-[0.98] [&:last-child:nth-child(odd)]:col-span-2",
                         isSelected
                           ? "border-brand-600 bg-brand-500/15 ring-2 ring-brand-600/60 dark:bg-brand-500/20"
                           : "border-border/80 bg-white/80 hover:bg-white hover:border-brand-300 dark:bg-white/5 dark:hover:bg-white/10"
                       )}
                     >
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/50 text-2xl group-hover:scale-105 transition-transform">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/50 text-3xl group-hover:scale-105 transition-transform">
                         <span aria-hidden="true">{mother.emoji}</span>
                       </div>
-
-                      <div className="min-w-0 flex-1">
-                        <span className="block font-bold text-sm sm:text-base text-foreground leading-snug">
-                          {mother.title}
-                        </span>
-                        <span className="block text-[11px] sm:text-xs text-muted-foreground leading-tight mt-0.5 line-clamp-1">
-                          {mother.description}
-                        </span>
-                      </div>
-
-                      {/* Right indicator arrow */}
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100/70 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300 group-hover:translate-x-0.5 transition-transform text-xs font-bold">
-                        ➔
-                      </div>
+                      <span className="block font-bold text-sm sm:text-base text-foreground leading-snug">
+                        {mother.title}
+                      </span>
                     </button>
                   );
                 })}
@@ -484,8 +473,8 @@ const Login = () => {
                 </p>
               </div>
 
-              {/* Shop type list */}
-              <div className="grid grid-cols-1 gap-2.5 pt-1">
+              {/* Shop type grid: two tiles per row, icon above the title, check circle top-right (odd last tile spans the row) */}
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
                 {ONBOARDING_SHOP_TYPES.map((shop) => {
                   const isSelected = selectedShopType === shop.id;
                   return (
@@ -494,29 +483,23 @@ const Login = () => {
                       type="button"
                       onClick={() => handleSelectShopType(shop.id)}
                       className={cn(
-                        "relative flex w-full items-center gap-3 p-3 rounded-2xl border text-left transition-all duration-200 active:scale-[0.98] min-h-[64px]",
+                        "relative flex min-h-[116px] w-full flex-col items-center justify-center gap-2 rounded-2xl border p-3 text-center transition-all duration-200 active:scale-[0.98] [&:last-child:nth-child(odd)]:col-span-2",
                         isSelected
                           ? "border-brand-600 bg-brand-500/15 ring-2 ring-brand-600/60 dark:bg-brand-500/20"
                           : "border-border/80 bg-white/80 hover:bg-white hover:border-brand-300 dark:bg-white/5 dark:hover:bg-white/10"
                       )}
                     >
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/50 text-2xl">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/50 text-3xl">
                         <span aria-hidden="true">{shop.emoji}</span>
                       </div>
+                      <span className="block font-bold text-sm sm:text-base text-foreground leading-snug">
+                        {shop.title}
+                      </span>
 
-                      <div className="min-w-0 flex-1">
-                        <span className="block font-bold text-sm sm:text-base text-foreground leading-snug">
-                          {shop.title}
-                        </span>
-                        <span className="block text-[11px] sm:text-xs text-muted-foreground leading-tight line-clamp-1 mt-0.5">
-                          {shop.description}
-                        </span>
-                      </div>
-
-                      {/* Radio / Check indicator, right middle */}
+                      {/* Check indicator, top right */}
                       <div
                         className={cn(
-                          "h-5 w-5 rounded-full border flex items-center justify-center transition-colors shrink-0",
+                          "absolute right-2 top-2 h-5 w-5 rounded-full border flex items-center justify-center transition-colors shrink-0",
                           isSelected
                             ? "border-brand-600 bg-brand-600 text-white"
                             : "border-muted-foreground/40 bg-transparent"
