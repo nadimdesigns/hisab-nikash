@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/AppLayout";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { typography } from "@/lib/typography";
@@ -33,6 +33,11 @@ const Account = () => {
             ? `সিঙ্ক হয়েছে · ${formatDate(sync.lastSyncedAt, "hh:mm a")}`
             : "সিঙ্ক শুরু হচ্ছে…";
 
+  // The updater's own log is only shown when its latest entry is a problem.
+  const otaLog = IS_APK ? readOtaLog() : [];
+  const lastOta = otaLog[otaLog.length - 1]?.msg ?? "";
+  const otaTrouble = /failed|needs a newer|no checksum|HTTP/i.test(lastOta) ? otaLog.slice(-3) : [];
+
   const handleLogout = async () => {
     await signOut();
     toast({ title: "সাইন আউট হয়েছে", description: "আপনি সাইন আউট হয়েছেন।" });
@@ -58,53 +63,43 @@ const Account = () => {
                 {initials}
               </AvatarFallback>
             </Avatar>
-            <div>
-              <CardTitle>{displayName}</CardTitle>
-              <CardDescription>হিসাব নিকাশ অ্যাকাউন্ট</CardDescription>
-            </div>
+            <CardTitle className="tabular-nums">{displayName}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-1">
-              <p className={typography("body-muted")}>মোবাইল নম্বর</p>
-              <p className={typography("body-strong", "tabular-nums")}>
-                📱 {user?.email?.split("@")[0] ?? "—"}
-              </p>
-            </div>
-
             {!isDemoMode() && (
-              <div className="space-y-1">
-                <p className={typography("body-muted")}>ক্লাউড সিঙ্ক</p>
-                <p className={typography("body")}>
-                  ☁️ {syncText}
-                </p>
-                <p className={typography("body-muted")}>
-                  ইন্টারনেট থাকলে নিজে থেকেই সিঙ্ক হয়, আলাদা করে কিছু করতে হয় না। একই মোবাইল নম্বর দিয়ে অন্য ফোনে লগইন করলে এই দোকানের হিসাব সেখানেও দেখা যাবে।
-                </p>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className={typography("body-muted")}>ক্লাউড সিঙ্ক</p>
+                  <p className={typography("body", "truncate")}>☁️ {syncText}</p>
+                </div>
                 <Button
                   variant="outline"
                   size="sm"
+                  className="shrink-0"
                   disabled={sync.state === "syncing"}
                   onClick={() => void syncNow()}
                 >
-                  এখনই সিঙ্ক করুন
+                  সিঙ্ক করুন
                 </Button>
               </div>
             )}
 
-            <div className="space-y-1">
+            <div className="flex items-center justify-between gap-3">
               <p className={typography("body-muted")}>অ্যাপ সংস্করণ</p>
-              <p className={typography("body", "tabular-nums")}>
-                {IS_APK ? "📱 অ্যান্ড্রয়েড অ্যাপ" : "🌐 ওয়েব"} · {String(__APP_VERSION__).slice(0, 7)}
-              </p>
-              {IS_APK &&
-                readOtaLog()
-                  .slice(-4)
-                  .map((e) => (
-                    <p key={e.at + e.msg} className={typography("body-muted")}>
-                      {formatDate(e.at, "hh:mm a")} · {e.msg}
-                    </p>
-                  ))}
+              <p className={typography("body", "tabular-nums")}>{String(__APP_VERSION__).slice(0, 7)}</p>
             </div>
+
+            {/* Only when the over-the-air update ran into trouble: the details to read out. */}
+            {IS_APK && otaTrouble.length > 0 && (
+              <details className="rounded-xl bg-rose-50 px-3 py-2 text-sm dark:bg-rose-500/10">
+                <summary className="cursor-pointer font-medium text-rose-700 dark:text-rose-300">আপডেটে সমস্যা হয়েছে</summary>
+                {otaTrouble.map((e) => (
+                  <p key={e.at + e.msg} className={typography("body-muted")}>
+                    {formatDate(e.at, "hh:mm a")} · {e.msg}
+                  </p>
+                ))}
+              </details>
+            )}
 
             <div className="space-y-2 pt-1">
               <p className={typography("body-muted")}>অ্যাপ থিম</p>
