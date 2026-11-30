@@ -9,6 +9,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { useAuth, SKIP_ONBOARDING_KEY } from "@/lib/auth";
 import { holdUpdates } from "@/lib/updateGate";
 import { activateAccount } from "@/lib/accountScope";
+import { saveAccountType } from "@/lib/accountType";
 import { supabase } from "@/integrations/supabase/client";
 
 import { toast } from "@/hooks/use-toast";
@@ -363,7 +364,12 @@ const Login = () => {
             if (accountId) {
               // This account's own shop data (never another account's), then a hard reload so every
               // store starts from it.
-              if (!alreadyRegistered) seedCustomShopProducts(chosenTemplates, selectedShopType, accountId);
+              // Only a brand-new account takes the onboarding choices (type + starting items). A number that
+              // already has an account is just logged in: its own type and data are never replaced.
+              if (!alreadyRegistered) {
+                seedCustomShopProducts(chosenTemplates, selectedShopType, accountId);
+                await saveAccountType(selectedShopType); // permanent: every device that signs in gets this type
+              }
               activateAccount(accountId, { isNew: !alreadyRegistered });
               window.location.replace(from);
               return;

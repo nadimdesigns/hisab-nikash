@@ -2,7 +2,9 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useUserRole } from "@/lib/useIsAdmin";
 import { isDemoMode } from "@/lib/demoMode";
+import { useEffect } from "react";
 import { activateAccount, getActiveAccount } from "@/lib/accountScope";
+import { settleAccountType } from "@/lib/accountType";
 
 export default function RequireAuth({ children }: { children: JSX.Element }) {
   const location = useLocation();
@@ -19,6 +21,12 @@ export default function RequireAuth({ children }: { children: JSX.Element }) {
     activateAccount(session.user.id, { isNew: false });
     if (getActiveAccount() === session.user.id) window.location.reload(); // (no reload loop if storage is unavailable)
   }
+
+  // The account's type lives on the server: show it here, whatever this phone had or onboarding picked.
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (userId && !accountMismatch && !isDemoMode()) void settleAccountType(userId);
+  }, [userId, accountMismatch]);
 
   if (loading || accountMismatch) {
     return (

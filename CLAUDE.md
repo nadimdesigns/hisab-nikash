@@ -77,6 +77,14 @@ bottom-nav / sidebar labels and icons, the page titles, the shop words, and whet
 a stock-only part (stock fields, filters, low-stock cards), gate it on `profile.tracksStock`; the shop store skips stock
 bookkeeping for accounts that do not track stock (`currentProfile()` in `store/shop.ts`).
 
+## The account type is permanent and lives on the server (`src/lib/accountType.ts`)
+
+The type picked at signup is stored with the account (`user_metadata.shop_type`, set right after the account is created) and every
+device that signs in shows it (`settleAccountType`, from `RequireAuth`; the server value always wins). **Onboarding never changes an
+existing account**: a phone number that already has an account is only logged in, and its own type and data are kept; the onboarding
+type and starting items are used only when the account is created (`Login.tsx`, `!alreadyRegistered`). Accounts from before this have
+no server type: their local type is stored there once. A sync never replaces a type the device already has.
+
 ## Auto-updater must never interrupt the user
 
 `useAppUpdater` (`src/lib/appUpdate.ts`) reloads the page / switches the APK bundle after a deploy. It only
