@@ -526,7 +526,7 @@ export default function StyleGuide() {
             </div>
           </Block>
 
-          <Block title="Onboarding mother type cards" note="Step 0 (splash onboarding): 2-column grid tiles · icon above title (14px, medium) · no description">
+          <Block title="Onboarding mother type cards" note="Step 0 (splash onboarding): 2-column grid tiles · icon above title, no icon background (12.5px, medium) · no description">
             <div className="grid grid-cols-2 gap-2.5">
               {ONBOARDING_MOTHER_TYPES.slice(0, 4).map((mother) => {
                 const on = motherPicked === mother.id;
@@ -542,17 +542,17 @@ export default function StyleGuide() {
                         : "border-border/80 bg-white/80 hover:border-brand-300 hover:bg-white dark:bg-white/5",
                     )}
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-3xl transition-transform group-hover:scale-105 dark:bg-brand-900/50">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center text-3xl transition-transform group-hover:scale-105">
                       {mother.emoji}
                     </div>
-                    <span className="block text-[14px] font-medium text-foreground">{mother.title}</span>
+                    <span className="block text-[12.5px] font-medium text-foreground">{mother.title}</span>
                   </button>
                 );
               })}
             </div>
           </Block>
 
-          <Block title="Onboarding shop type cards" note="Step 1 (under 'দোকানের হিসাব'): 2-column grid tiles · icon above title · check circle top-right · title 14px medium · no description">
+          <Block title="Onboarding shop type cards" note="Step 1 (under 'দোকানের হিসাব'): 2-column grid tiles · icon above title · check circle top-right · no icon background · title 12.5px medium · no description">
             <div className="grid grid-cols-2 gap-2.5">
               {ONBOARDING_SHOP_TYPES.slice(0, 4).map((shop) => {
                 const on = picked === shop.id;
@@ -566,8 +566,8 @@ export default function StyleGuide() {
                       on ? "border-brand-600 bg-brand-500/15 ring-2 ring-brand-600/60 dark:bg-brand-500/20" : "border-border/80 bg-white/80 hover:border-brand-300 hover:bg-white dark:bg-white/5",
                     )}
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-3xl dark:bg-brand-900/50">{shop.emoji}</div>
-                    <span className="block text-[14px] font-medium text-foreground">{shop.title}</span>
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center text-3xl">{shop.emoji}</div>
+                    <span className="block text-[12.5px] font-medium text-foreground">{shop.title}</span>
                     <div className={cn("absolute right-2 top-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", on ? "border-brand-600 bg-brand-600 text-white" : "border-muted-foreground/40")}>
                       {on && <span className="text-[11px] font-bold leading-none">✓</span>}
                     </div>
