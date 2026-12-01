@@ -224,9 +224,9 @@ const Index = () => {
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:gap-4 h-full">
                 <QuickAction icon={p.icons.sale ?? "🛒"} label={v("নতুন বিক্রি")} to="/new-sale" tint="brand" delay={100} />
                 <QuickAction icon="👤" label={v("নতুন কাস্টমার")} to="/customers?new=1" tint="brand" delay={150} />
-                <QuickAction icon="🧾" label="খরচ যোগ করুন" to="/accounting?new=1" tint="rose" delay={200} />
+                <QuickAction icon="🧾" label="খরচ যোগ করুন" to="/new-sale?mode=purchase" tint="rose" delay={200} />
                 <QuickAction icon="⏳" label={v("বাকি বিক্রি")} to="/new-sale?mode=credit" tint="rose" delay={250} />
-                <QuickAction icon="💰" label="টাকা জমা" to="/accounting?tab=payment" tint="brand" delay={300} />
+                <QuickAction icon="💰" label="টাকা জমা" to="/new-sale?mode=payment" tint="brand" delay={300} />
                 <QuickAction icon={p.icons.items} label={v("পণ্য যোগ")} to="/stocks?new=1" tint="brand" delay={350} />
               </div>
             )}
