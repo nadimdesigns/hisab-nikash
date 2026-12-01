@@ -388,7 +388,7 @@ export default function InventoryPanel({
             <li
               key={`sk-${i}`}
               aria-busy="true"
-              className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+              className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
             >
               <Skeleton className="h-11 w-11 shrink-0 rounded-[100px] bg-white/60" />
               <div className="min-w-0 flex-1 space-y-1.5">
@@ -406,7 +406,7 @@ export default function InventoryPanel({
         <div
           className={typography(
             "body-muted",
-            "rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
+            "rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5",
           )}
         >
           {v("কোনো পণ্য পাওয়া যায়নি।")}
@@ -426,8 +426,8 @@ export default function InventoryPanel({
                 className={cn(
                   "home-card-appear flex items-center gap-3 rounded-2xl border px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] sm:px-5 sm:py-[22px]",
                   low
-                    ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
-                    : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
+                    ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
+                    : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5",
                   highlightId === m.id && "ring-2 ring-primary/50",
                 )}
               >

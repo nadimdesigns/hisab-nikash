@@ -178,7 +178,7 @@ const Index = () => {
                 "home-card-appear shrink-0 rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 period === k
                   ? "bg-brand-900 text-white"
-                  : "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 text-brand-900 hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5 dark:text-brand-200"
+                  : "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 text-brand-900 hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5 dark:text-brand-200"
               )}
             >
               {l}
@@ -312,7 +312,7 @@ const Index = () => {
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Card
           style={{ animationDelay: "440ms" }}
-          className="home-card-appear lg:col-span-2 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 transition-transform duration-200 hover:-translate-y-0.5 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+          className="home-card-appear lg:col-span-2 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 transition-transform duration-200 hover:-translate-y-0.5 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
         >
           <CardHeader>
             <CardTitle>
@@ -365,7 +365,7 @@ const Index = () => {
                     <li
                       key={m.id}
                       style={{ animationDelay: `${480 + idx * 55}ms` }}
-                      className="home-card-appear group flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                      className="home-card-appear group flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
                     >
                       <div className={typography("body", "flex h-11 w-11 shrink-0 items-center justify-center rounded-[100px] bg-white/60 font-semibold text-brand-600 transition-transform duration-200 group-hover:scale-110 group-active:scale-95 dark:bg-white/10 dark:text-brand-300")}>
                         {idx + 1}
@@ -387,7 +387,7 @@ const Index = () => {
                   <li
                     key={p.id}
                     style={{ animationDelay: `${480 + idx * 55}ms` }}
-                    className="home-card-appear group flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                    className="home-card-appear group flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
                   >
                     <div className={typography("body", "flex h-11 w-11 shrink-0 items-center justify-center rounded-[100px] bg-white/60 font-semibold text-brand-600 transition-transform duration-200 group-hover:scale-110 group-active:scale-95 dark:bg-white/10 dark:text-brand-300")}>
                       {idx + 1}
@@ -419,7 +419,7 @@ const Index = () => {
                   <Link
                     to={`/stocks?focus=${encodeURIComponent(m.id)}&edit=1`}
                     style={{ animationDelay: `${540 + idx * 55}ms` }}
-                    className="home-card-appear group flex w-full items-center gap-3 rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 px-4 py-[18px] text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:px-5 sm:py-[22px] dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
+                    className="home-card-appear group flex w-full items-center gap-3 rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 px-4 py-[18px] text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:px-5 sm:py-[22px] dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
                     aria-label={`${m.name} এর স্টক দেখুন`}
                   >
                     <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[100px] bg-white/60 text-xl leading-none select-none transition-transform duration-200 group-hover:scale-110 group-active:scale-95 dark:bg-white/10">
@@ -455,8 +455,8 @@ function BalanceCardSkeleton() {
 }
 
 const QUICK_TINTS = {
-  brand: { bg: "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5" },
-  rose: { bg: "border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5" },
+  brand: { bg: "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5" },
+  rose: { bg: "border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5" },
 } as const;
 
 function QuickAction({
@@ -492,7 +492,7 @@ function QuickAction({
 
 function StatCardSkeleton() {
   return (
-    <Card className="rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5" aria-busy="true" aria-label="Loading">
+    <Card className="rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5" aria-busy="true" aria-label="Loading">
       <CardContent className="p-3 sm:p-4 md:p-5">
         <div className="flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center justify-between gap-1.5">
@@ -528,8 +528,8 @@ function StatCard({
   // Permanent Branding Rule:
   // Revenue / Healthy = brand-blue tint, Expense / Due / Low Stock = rose tint.
   const STYLE = {
-    brand: { card: "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5" },
-    rose: { card: "border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5" },
+    brand: { card: "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5" },
+    rose: { card: "border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5" },
   } as const;
   const s = STYLE[gradient];
 

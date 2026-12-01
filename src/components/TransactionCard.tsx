@@ -112,8 +112,8 @@ export function TransactionCard({
       className={cn(
         "home-card-appear group flex items-center gap-3 rounded-2xl border px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:px-5 sm:py-[22px]",
         isRevenue
-          ? "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
-          : "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5",
+          ? "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
+          : "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5",
       )}
     >
       <span

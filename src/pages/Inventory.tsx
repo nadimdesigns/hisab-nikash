@@ -356,7 +356,7 @@ export default function Inventory() {
               <Button
                 variant="outline"
                 size="icon"
-                className="relative h-11 w-11 shrink-0 rounded-full border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                className="relative h-11 w-11 shrink-0 rounded-full border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
                 aria-label="ফিল্টার খুলুন"
               >
                 <span aria-hidden="true" className="text-base leading-none select-none">⚙️</span>
@@ -377,7 +377,7 @@ export default function Inventory() {
 
           <DialogContent
             style={{ fontFamily: "'Anek Bangla', sans-serif" }}
-            className="flex max-h-[85svh] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 p-0 dark:border-brand-500/25 dark:from-brand-950 dark:to-brand-900 sm:max-w-md"
+            className="flex max-h-[85svh] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 p-0 dark:border-brand-500/[0.125] dark:from-brand-950 dark:to-brand-900 sm:max-w-md"
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
             <DialogHeader className="px-6 pt-6 text-left">
@@ -472,7 +472,7 @@ export default function Inventory() {
                 onAddSelected={handleAddFromCatalog}
               />
             ) : showCategoryGrid ? (
-              <div className="home-card-appear space-y-3 rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100/80 to-brand-50/70 p-4 sm:p-5 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5">
+              <div className="home-card-appear space-y-3 rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100/80 to-brand-50/70 p-4 sm:p-5 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5">
                 <div>
                   <h3 className={typography("body-strong", "text-foreground")}>
                     {products.length === 0 ? "ক্যাটাগরি বেছে পণ্য যোগ করুন" : "সব ক্যাটাগরি"}
@@ -491,7 +491,7 @@ export default function Inventory() {
                         key={catName}
                         type="button"
                         onClick={() => setCategory(catName)}
-                        className="flex items-center justify-between gap-2 rounded-2xl border border-brand-200/80 bg-white/85 px-3.5 py-3 text-left transition-all hover:border-brand-400 hover:bg-white active:scale-[0.98] dark:border-brand-500/25 dark:bg-white/10"
+                        className="flex items-center justify-between gap-2 rounded-2xl border border-brand-200/80 bg-white/85 px-3.5 py-3 text-left transition-all hover:border-brand-400 hover:bg-white active:scale-[0.98] dark:border-brand-500/[0.125] dark:bg-white/10"
                       >
                         <span className="truncate text-sm font-semibold text-foreground">{catName}</span>
                         <span
@@ -588,7 +588,7 @@ export default function Inventory() {
               type="button"
               size="lg"
               variant="outline"
-              className="home-card-appear h-12 w-full gap-2 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 font-semibold text-brand-900 transition-all hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5 dark:text-brand-200 active:scale-[0.98]"
+              className="home-card-appear h-12 w-full gap-2 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 font-semibold text-brand-900 transition-all hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5 dark:text-brand-200 active:scale-[0.98]"
             >
               <span aria-hidden="true" className="text-base leading-none select-none">📥</span>
               <span>এক্সপোর্ট (PDF / CSV)</span>

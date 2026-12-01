@@ -142,7 +142,7 @@ export default function UserManagement({ currentUserId }: { currentUserId?: stri
               const isAdmin = u.role === "admin";
               const initials = (u.display_name ?? u.email ?? "U").slice(0, 2).toUpperCase();
               return (
-                <li key={u.id} className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] sm:px-5 sm:py-[22px] dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5">
+                <li key={u.id} className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] sm:px-5 sm:py-[22px] dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5">
                   <Avatar className="h-10 w-10 shrink-0 rounded-[100px]">
                     {u.avatar_url && <AvatarImage src={u.avatar_url} alt={u.display_name ?? ""} />}
                     <AvatarFallback className="rounded-[100px] bg-white/60 text-brand-600 text-xs font-semibold dark:bg-white/10 dark:text-brand-300">

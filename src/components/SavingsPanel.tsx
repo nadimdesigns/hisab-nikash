@@ -26,8 +26,8 @@ export default function SavingsPanel({ className }: { className?: string }) {
       className={cn(
         "home-hero-appear w-full max-w-xl overflow-hidden rounded-3xl border p-5 sm:p-6",
         positive
-          ? "border-emerald-200 bg-gradient-to-br from-emerald-100 to-emerald-50 dark:border-emerald-500/25 dark:from-emerald-500/15 dark:to-emerald-500/5"
-          : "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5",
+          ? "border-emerald-200 bg-gradient-to-br from-emerald-100 to-emerald-50 dark:border-emerald-500/[0.125] dark:from-emerald-500/15 dark:to-emerald-500/5"
+          : "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5",
         className,
       )}
     >

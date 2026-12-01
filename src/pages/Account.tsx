@@ -55,7 +55,7 @@ const Account = () => {
   return (
     <AppLayout title="অ্যাকাউন্ট">
       <div className="space-y-6">
-        <Card className="home-hero-appear max-w-xl rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5">
+        <Card className="home-hero-appear max-w-xl rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5">
           <CardHeader className="flex flex-row items-center gap-4 space-y-0">
             <Avatar className="h-14 w-14">
               {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}

@@ -165,7 +165,7 @@ export default function Accounting() {
               {Array.from({ length: 6 }).map((_, i) => (
                 <li
                   key={`all-sk-${i}`}
-                  className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                  className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
                 >
                   <Skeleton className="h-11 w-11 shrink-0 rounded-[100px] bg-white/60" />
                   <div className="min-w-0 flex-1 space-y-1.5">
@@ -180,7 +180,7 @@ export default function Accounting() {
             <div
               className={typography(
                 "body-muted",
-                "home-card-appear rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
+                "home-card-appear rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5",
               )}
             >
               {allTypeFilter === "New Payment"

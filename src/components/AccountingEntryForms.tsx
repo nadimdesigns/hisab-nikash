@@ -146,7 +146,7 @@ export function PaymentEntryCard() {
   return (
     <div
       style={{ animationDelay: "60ms" }}
-      className="home-hero-appear w-full min-w-0 overflow-hidden rounded-3xl border border-brand-200 dark:border-brand-500/25 bg-gradient-to-br from-brand-100 to-brand-50 dark:from-brand-500/15 dark:to-brand-500/5"
+      className="home-hero-appear w-full min-w-0 overflow-hidden rounded-3xl border border-brand-200 dark:border-brand-500/[0.125] bg-gradient-to-br from-brand-100 to-brand-50 dark:from-brand-500/15 dark:to-brand-500/5"
     >
       <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5 sm:px-6">
         <div>
@@ -315,7 +315,7 @@ export function PurchaseEntryCard() {
   return (
     <div
       style={{ animationDelay: "60ms" }}
-      className="home-hero-appear w-full min-w-0 overflow-hidden rounded-3xl border border-rose-200 dark:border-rose-500/25 bg-gradient-to-br from-rose-100 to-rose-50 px-4 py-5 dark:from-rose-500/15 dark:to-rose-500/5 sm:px-6"
+      className="home-hero-appear w-full min-w-0 overflow-hidden rounded-3xl border border-rose-200 dark:border-rose-500/[0.125] bg-gradient-to-br from-rose-100 to-rose-50 px-4 py-5 dark:from-rose-500/15 dark:to-rose-500/5 sm:px-6"
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3 pb-1">

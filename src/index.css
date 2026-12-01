@@ -235,11 +235,11 @@
      - Revenue / Cash Sale / Payment (Joma) / Healthy Stock = Tint Blue (with 1px darker brand border)
      - Expense / Purchase / Due Sale / Due / Low Stock      = Tint Red (with 1px darker rose border) */
   .tint-revenue {
-    @apply border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5;
+    @apply border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5;
   }
   .tint-expense,
   .tint-due {
-    @apply border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5;
+    @apply border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5;
   }
   .tint-icon-revenue {
     @apply rounded-[100px] bg-white/60 text-brand-600 dark:bg-white/10 dark:text-brand-300;

@@ -434,7 +434,7 @@ export default function CustomersPanel() {
             <Button
               variant="outline"
               size="icon"
-              className="relative h-11 w-11 shrink-0 rounded-full border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+              className="relative h-11 w-11 shrink-0 rounded-full border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
               aria-label={v("কাস্টমার ফিল্টার খুলুন")}
             >
               <span aria-hidden="true" className="text-base leading-none select-none">⚙️</span>
@@ -457,7 +457,7 @@ export default function CustomersPanel() {
           /* ===== Inline নতুন কাস্টমার Form (Tint Green) ===== */
           <div
             style={{ animationDelay: "60ms" }}
-            className="home-hero-appear w-full min-w-0 overflow-hidden rounded-3xl border border-brand-200 dark:border-brand-500/25 bg-gradient-to-br from-brand-100 to-brand-50 dark:from-brand-500/15 dark:to-brand-500/5"
+            className="home-hero-appear w-full min-w-0 overflow-hidden rounded-3xl border border-brand-200 dark:border-brand-500/[0.125] bg-gradient-to-br from-brand-100 to-brand-50 dark:from-brand-500/15 dark:to-brand-500/5"
           >
             <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5 sm:px-6">
               <div>
@@ -574,7 +574,7 @@ export default function CustomersPanel() {
               >
                 <div
                   style={{ animationDelay: "60ms" }}
-                  className="home-card-appear min-w-0 overflow-hidden rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-[16px] pl-[21px] pr-1.5 transition-transform duration-200 hover:-translate-y-0.5 sm:px-3 sm:py-[7px] dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                  className="home-card-appear min-w-0 overflow-hidden rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-[16px] pl-[21px] pr-1.5 transition-transform duration-200 hover:-translate-y-0.5 sm:px-3 sm:py-[7px] dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
                   role="group"
                   aria-label={`মোট বিল: ${currency(customers.reduce((s, c) => s + c.totalBilled, 0))}`}
                 >
@@ -587,7 +587,7 @@ export default function CustomersPanel() {
                 </div>
                 <div
                   style={{ animationDelay: "110ms" }}
-                  className="home-card-appear min-w-0 overflow-hidden rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 py-[16px] pl-[21px] pr-1.5 transition-transform duration-200 hover:-translate-y-0.5 sm:px-3 sm:py-[7px] dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
+                  className="home-card-appear min-w-0 overflow-hidden rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 py-[16px] pl-[21px] pr-1.5 transition-transform duration-200 hover:-translate-y-0.5 sm:px-3 sm:py-[7px] dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
                   role="group"
                   aria-label={`মোট বাকি: ${currency(customers.reduce((s, c) => s + c.due, 0))}`}
                 >
@@ -605,7 +605,7 @@ export default function CustomersPanel() {
 
               <DialogContent
                 style={{ fontFamily: "'Anek Bangla', sans-serif" }}
-                className="flex max-h-[85svh] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 p-0 dark:border-brand-500/25 dark:from-brand-950 dark:to-brand-900 sm:max-w-md"
+                className="flex max-h-[85svh] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 p-0 dark:border-brand-500/[0.125] dark:from-brand-950 dark:to-brand-900 sm:max-w-md"
                 onOpenAutoFocus={(e) => e.preventDefault()}
               >
                 <DialogHeader className="px-6 pt-6 text-left">
@@ -730,7 +730,7 @@ export default function CustomersPanel() {
               </p>
 
               {filteredCustomers.length === 0 ? (
-                <div className={typography("body-muted", "rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5")}>
+                <div className={typography("body-muted", "rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5")}>
                   {customers.length === 0
                     ? v("এখনো কোনো কাস্টমার নেই।")
                     : v("কোনো কাস্টমার ফিল্টারের সাথে মিলছে না।")}
@@ -748,8 +748,8 @@ export default function CustomersPanel() {
                         className={cn(
                           "flex w-full items-center gap-3 rounded-2xl border px-4 py-[18px] text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:px-5 sm:py-[22px]",
                           c.due > 0
-                            ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
-                            : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
+                            ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
+                            : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5",
                         )}
                       >
                         <div className="min-w-0 flex-1">

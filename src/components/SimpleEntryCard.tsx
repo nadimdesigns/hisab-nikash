@@ -17,7 +17,7 @@ export type EntryMode = "cash" | "expense";
 
 const TONE = {
   cash: {
-    card: "border-emerald-200 dark:border-emerald-500/25 bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-500/15 dark:to-emerald-500/5",
+    card: "border-emerald-200 dark:border-emerald-500/[0.125] bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-500/15 dark:to-emerald-500/5",
     pillBg: "bg-emerald-50 border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-500/20",
     pillText: "text-emerald-700 dark:text-emerald-300",
     pillDot: "bg-emerald-500",
@@ -27,7 +27,7 @@ const TONE = {
     cta_label: "নগদ আয় সংরক্ষণ",
   },
   expense: {
-    card: "border-rose-200 dark:border-rose-500/25 bg-gradient-to-br from-rose-100 to-rose-50 dark:from-rose-500/15 dark:to-rose-500/5",
+    card: "border-rose-200 dark:border-rose-500/[0.125] bg-gradient-to-br from-rose-100 to-rose-50 dark:from-rose-500/15 dark:to-rose-500/5",
     pillBg: "bg-rose-50 border-rose-100 dark:bg-rose-950/40 dark:border-rose-500/20",
     pillText: "text-rose-600 dark:text-rose-300",
     pillDot: "bg-rose-500",

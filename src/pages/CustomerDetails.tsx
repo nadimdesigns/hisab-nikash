@@ -305,7 +305,7 @@ export default function CustomerDetails() {
             variant="outline"
             size="sm"
             onClick={() => navigate("/customers")}
-            className="h-10 gap-1.5 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-3.5 font-semibold hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+            className="h-10 gap-1.5 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-3.5 font-semibold hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
           >
             <span aria-hidden="true" className="text-sm leading-none select-none">⬅️</span>
             <span>{v("সকল কাস্টমার")}</span>
@@ -318,7 +318,7 @@ export default function CustomerDetails() {
                 variant="outline"
                 size="sm"
                 onClick={startEdit}
-                className="h-10 gap-1.5 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-3.5 font-semibold hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                className="h-10 gap-1.5 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-3.5 font-semibold hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
               >
                 <span aria-hidden="true" className="text-xs leading-none select-none">✏️</span>
                 <span>{hasProfileInfo ? "সম্পাদনা" : "তথ্য যোগ"}</span>
@@ -328,7 +328,7 @@ export default function CustomerDetails() {
               type="button"
               variant="outline"
               size="sm"
-              className="h-10 gap-1.5 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-3.5 font-semibold hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+              className="h-10 gap-1.5 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-3.5 font-semibold hover:from-brand-200/70 hover:to-brand-100/70 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
               onClick={exportCSV}
               disabled={history.length === 0}
             >
@@ -344,8 +344,8 @@ export default function CustomerDetails() {
           className={cn(
             "home-hero-appear overflow-hidden rounded-3xl border",
             hasDue
-              ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
-              : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
+              ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
+              : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5",
           )}
         >
           <CardContent className="p-5 sm:p-6">
@@ -484,7 +484,7 @@ export default function CustomerDetails() {
         {hasDue && (
           <Card
             style={{ animationDelay: "240ms" }}
-            className="home-card-appear rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+            className="home-card-appear rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
           >
             <CardContent className="p-4 sm:p-5">
               <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -552,7 +552,7 @@ export default function CustomerDetails() {
           </div>
 
           {history.length === 0 ? (
-            <div className="home-card-appear rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center text-sm text-muted-foreground dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5">
+            <div className="home-card-appear rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 py-10 text-center text-sm text-muted-foreground dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5">
               এখনও কোনো লেনদেন নেই।
             </div>
           ) : (
@@ -568,8 +568,8 @@ export default function CustomerDetails() {
                 const badgeLabel =
                   isDue ? v("বাকি বিক্রি") : isPayment ? "টাকা জমা" : v("নগদ বিক্রি");
                 const cardTint = isDue
-                  ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
-                  : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5";
+                  ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
+                  : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5";
 
                 const emoji = isDue ? "⏳" : isPayment ? "💰" : "💵";
 
@@ -654,8 +654,8 @@ function StatTile({
     ? "text-rose-600 dark:text-rose-400"
     : "text-brand-700 dark:text-brand-300";
   const bgClass = isDestructive
-    ? "border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
-    : "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5";
+    ? "border border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
+    : "border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5";
   return (
     <div
       style={{ animationDelay: `${delay}ms` }}

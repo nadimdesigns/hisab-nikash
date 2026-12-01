@@ -598,7 +598,7 @@ export default function StyleGuide() {
           <Block title="Account type words and icons" note="Shared 5-item nav (src/lib/primaryNav.ts) — synced across mobile bottom nav and desktop left sidebar">
             <div className="grid gap-3">
               {Object.values(PROFILES).map((profile) => (
-                <div key={profile.key} className="rounded-2xl border border-brand-200 bg-white/70 p-3 dark:border-brand-500/25 dark:bg-white/5">
+                <div key={profile.key} className="rounded-2xl border border-brand-200 bg-white/70 p-3 dark:border-brand-500/[0.125] dark:bg-white/5">
                   <p className="mb-2 text-sm font-bold text-foreground">{profile.label}</p>
                   <div className="grid grid-cols-5 gap-1 rounded-xl bg-brand-950 p-2 text-center text-[11px] text-white">
                     {getPrimaryNavItems(profile).map((tab) => (

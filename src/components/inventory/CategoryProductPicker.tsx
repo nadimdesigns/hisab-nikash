@@ -63,7 +63,7 @@ export function CategoryProductPicker({
   };
 
   return (
-    <div className="home-card-appear space-y-3 rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100/80 to-brand-50/70 p-4 sm:p-5 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5">
+    <div className="home-card-appear space-y-3 rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100/80 to-brand-50/70 p-4 sm:p-5 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className={typography("body-strong", "text-foreground")}>

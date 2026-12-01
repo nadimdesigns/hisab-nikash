@@ -204,8 +204,8 @@ export function ProductQuickSearch() {
                           className={cn(
                             "group flex w-full items-center gap-3 rounded-2xl border p-3 transition-colors",
                             low
-                              ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
-                              : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
+                              ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/[0.125] dark:from-rose-500/15 dark:to-rose-500/5"
+                              : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5",
                           )}
                         >
                           <button
@@ -274,7 +274,7 @@ export function ProductQuickSearch() {
                         type="button"
                         onClick={() => pickCustomer(c.name)}
                         aria-label={`${c.name} এর বিবরণ খুলুন`}
-                        className="flex w-full items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 p-3 text-left transition-colors dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                        className="flex w-full items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 p-3 text-left transition-colors dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
                       >
                         <span className="min-w-0 flex-1">
                           <span className={cn(BODY_TEXT, "block truncate font-medium")}>{c.name}</span>
