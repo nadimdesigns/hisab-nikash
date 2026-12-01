@@ -38,7 +38,7 @@ export function BalanceCard({
       onClick={() => setRevealed((v) => !v)}
       aria-label={revealed ? "ব্যালেন্স লুকান" : "ব্যালেন্স দেখুন"}
       style={{ animationDelay: "50ms" }}
-      className="home-hero-appear group relative flex aspect-[16/10] w-full max-w-[440px] flex-col justify-between overflow-hidden rounded-[24px] border border-brand-500/20 bg-[linear-gradient(140deg,#00091f_0%,#0a3a9e_30%,#0558cc_52%,#0a3a9e_74%,#00091f_100%)] p-4 text-left text-white transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] sm:aspect-[1.586/1] sm:p-5 dark:border-amber-300/35 dark:bg-[linear-gradient(140deg,#0f0a02_0%,#4d3508_26%,#8e6518_50%,#7a560f_72%,#0f0a02_100%)] dark:shadow-[0_10px_34px_-10px_rgba(214,160,40,0.5)]"
+      className="home-hero-appear group relative flex aspect-[16/10] w-full max-w-[440px] flex-col justify-between overflow-hidden rounded-[24px] border border-brand-500/20 bg-[linear-gradient(140deg,#00091f_0%,#0a3a9e_30%,#0558cc_52%,#0a3a9e_74%,#00091f_100%)] p-4 text-left text-white transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] sm:aspect-[1.586/1] sm:p-5 dark:border-amber-200/15 dark:bg-[linear-gradient(140deg,#0f0a02_0%,#4d3508_26%,#8e6518_50%,#7a560f_72%,#0f0a02_100%)] dark:shadow-[inset_0_1px_0_rgba(255,235,180,0.18),0_10px_30px_-10px_rgba(214,160,40,0.38)]"
     >
       {/* Glowing wave lines */}
       <svg className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden>
@@ -76,13 +76,13 @@ export function BalanceCard({
 
       {/* Income / Expense split, inline horizontal */}
       <div className="relative grid grid-cols-2 gap-2">
-        <div className="flex items-center justify-between gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover:bg-white/15 sm:gap-2 sm:px-3 dark:bg-black/25 dark:ring-amber-200/25">
+        <div className="flex items-center justify-between gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover:bg-white/15 sm:gap-2 sm:px-3 dark:bg-black/25 dark:ring-amber-200/12">
           <p className="flex items-center gap-1 text-[11px] text-white/70 dark:text-amber-100/80">
             <span aria-hidden="true" className="select-none text-xs leading-none">↗️</span> {incomeLabel}
           </p>
           <p className="text-xs font-bold tabular-nums [text-shadow:0_1px_3px_rgba(0,0,0,0.3)] sm:text-sm">{revealed ? currency(income) : "৳ ••••"}</p>
         </div>
-        <div className="flex items-center justify-between gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover:bg-white/15 sm:gap-2 sm:px-3 dark:bg-black/25 dark:ring-amber-200/25">
+        <div className="flex items-center justify-between gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover:bg-white/15 sm:gap-2 sm:px-3 dark:bg-black/25 dark:ring-amber-200/12">
           <p className="flex items-center gap-1 text-[11px] text-white/70 dark:text-amber-100/80">
             <span aria-hidden="true" className="select-none text-xs leading-none">↙️</span> {expenseLabel}
           </p>
