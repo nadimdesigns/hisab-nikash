@@ -110,88 +110,100 @@ const keepSignedIn = (s: Session | null): Session | null => {
   return readSession(DEVICE_SESSION_KEY) ?? readSession(supabaseTokenKey());
 };
 
+type AuthSnapshot = { session: Session | null; user: User | null; loading: boolean };
+
+const authListeners = new Set<() => void>();
+let authInitialized = false;
+let authSnapshot: AuthSnapshot = isDemoMode()
+  ? { ...buildDemoSession(), loading: false }
+  : { session: null, user: null, loading: true };
+
+function notifyAuth(next: AuthSnapshot): void {
+  if (
+    authSnapshot.session === next.session &&
+    authSnapshot.user === next.user &&
+    authSnapshot.loading === next.loading
+  ) {
+    return;
+  }
+  authSnapshot = next;
+  authListeners.forEach((fn) => fn());
+}
+
+function ensureAuthInitialized(): void {
+  if (authInitialized) return;
+  authInitialized = true;
+
+  const syncDemo = () => {
+    if (isDemoMode()) {
+      const { session, user } = buildDemoSession();
+      notifyAuth({ session, user, loading: false });
+    } else {
+      notifyAuth({
+        session: cachedSession ?? null,
+        user: cachedSession?.user ?? null,
+        loading: cachedSession === undefined,
+      });
+    }
+  };
+
+  window.addEventListener("storage", syncDemo);
+  window.addEventListener("pharmasee-demo-changed", syncDemo);
+
+  // Timeout safeguard: if Supabase takes more than 1.2s to reply or is offline, unblock loading
+  const timeoutTimer = window.setTimeout(() => {
+    if (isDemoMode() || cachedSession !== undefined) return;
+    const grace = keepSignedIn(null);
+    cachedSession = grace;
+    notifyAuth({ session: grace, user: grace?.user ?? null, loading: false });
+  }, 1200);
+
+  supabase.auth.onAuthStateChange((_event, raw) => {
+    const s = keepSignedIn(raw);
+    // Cache first: a sign-in event can arrive just after the screen that started it unmounted,
+    // and the next screen (RequireAuth) must still see the new session.
+    cachedSession = s;
+    window.clearTimeout(timeoutTimer);
+    if (!isDemoMode()) notifyAuth({ session: s, user: s?.user ?? null, loading: false });
+  });
+
+  supabase.auth.getSession()
+    .then(({ data: { session: raw } }) => {
+      const s = keepSignedIn(raw);
+      cachedSession = s;
+      window.clearTimeout(timeoutTimer);
+      if (!isDemoMode()) notifyAuth({ session: s, user: s?.user ?? null, loading: false });
+    })
+    .catch(() => {
+      window.clearTimeout(timeoutTimer);
+      if (!isDemoMode()) notifyAuth({ session: cachedSession ?? null, user: cachedSession?.user ?? null, loading: false });
+    });
+}
+
 /**
  * React hook returning the current Supabase session and user.
+ * Uses a single shared listener so route transitions never re-run getSession().
  * When demo mode is active, returns a synthetic demo session instead of
  * touching Supabase auth.
  */
 export function useAuth() {
-  const [demoActive, setDemoActive] = useState<boolean>(() => isDemoMode());
-  const [session, setSession] = useState<Session | null>(() => {
-    return isDemoMode() ? buildDemoSession().session : (cachedSession ?? null);
+  const [snap, setSnap] = useState<AuthSnapshot>(() => {
+    if (isDemoMode()) return { ...buildDemoSession(), loading: false };
+    return authSnapshot;
   });
-  const [user, setUser] = useState<User | null>(() => {
-    return isDemoMode() ? buildDemoSession().user : (cachedSession?.user ?? null);
-  });
-  const [loading, setLoading] = useState<boolean>(() => !isDemoMode() && cachedSession === undefined);
 
   useEffect(() => {
-    if (demoActive) {
-      const { session: s, user: u } = buildDemoSession();
-      setSession(s);
-      setUser(u);
-      setLoading(false);
-      return;
-    }
-
-    let isMounted = true;
-    // Timeout safeguard: if Supabase takes more than 1.2s to reply or is offline, unblock loading
-    const timeoutTimer = setTimeout(() => {
-      if (!isMounted) return;
-      const grace = keepSignedIn(null);
-      if (grace) {
-        cachedSession = grace;
-        setSession(grace);
-        setUser(grace.user);
-      }
-      setLoading(false);
-    }, 1200);
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, raw) => {
-      const s = keepSignedIn(raw);
-      // Cache first: a sign-in event can arrive just after the screen that started it unmounted,
-      // and the next screen (RequireAuth) must still see the new session.
-      cachedSession = s;
-      if (!isMounted) return;
-      clearTimeout(timeoutTimer);
-      setSession(s);
-      setUser(s?.user ?? null);
-      setLoading(false);
-    });
-
-    supabase.auth.getSession()
-      .then(({ data: { session: raw } }) => {
-        const s = keepSignedIn(raw);
-        cachedSession = s;
-        if (!isMounted) return;
-        clearTimeout(timeoutTimer);
-        setSession(s);
-        setUser(s?.user ?? null);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (isMounted) setLoading(false);
-      });
-
+    ensureAuthInitialized();
+    const onChange = () => setSnap(authSnapshot);
+    authListeners.add(onChange);
+    // Sync immediately in case ensureAuthInitialized updated state synchronously.
+    onChange();
     return () => {
-      isMounted = false;
-      clearTimeout(timeoutTimer);
-      sub.subscription.unsubscribe();
-    };
-  }, [demoActive]);
-
-  // React to demo flag flips elsewhere in the app.
-  useEffect(() => {
-    const onStorage = () => setDemoActive(isDemoMode());
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("pharmasee-demo-changed", onStorage);
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("pharmasee-demo-changed", onStorage);
+      authListeners.delete(onChange);
     };
   }, []);
 
-  return { session, user, loading };
+  return snap;
 }
 
 /**
@@ -210,6 +222,7 @@ export async function signOut(): Promise<void> {
   setCachedRole(null);
   cachedSession = null;
   signedOutByUser = true;
+  notifyAuth({ session: null, user: null, loading: false });
   try {
     localStorage.removeItem(DEVICE_SESSION_KEY);
   } catch {

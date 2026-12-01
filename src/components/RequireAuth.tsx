@@ -1,12 +1,13 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useUserRole } from "@/lib/useIsAdmin";
 import { isDemoMode } from "@/lib/demoMode";
 import { useEffect } from "react";
 import { activateAccount, getActiveAccount } from "@/lib/accountScope";
 import { settleAccountType } from "@/lib/accountType";
+import { prefetchCoreRoutes } from "@/lib/routePrefetch";
 
-export default function RequireAuth({ children }: { children: JSX.Element }) {
+export default function RequireAuth({ children }: { children?: JSX.Element }) {
   const location = useLocation();
   const { session, loading } = useAuth();
   // Side-effect only: caches the user's role to localStorage so the synchronous
@@ -28,6 +29,11 @@ export default function RequireAuth({ children }: { children: JSX.Element }) {
     if (userId && !accountMismatch && !isDemoMode()) void settleAccountType(userId);
   }, [userId, accountMismatch]);
 
+  // Warm the main tab chunks in the background once signed in so tab switches are instant.
+  useEffect(() => {
+    if (!loading && session && !accountMismatch) prefetchCoreRoutes();
+  }, [loading, session, accountMismatch]);
+
   if (loading || accountMismatch) {
     return (
       <div className="flex h-[100svh] items-center justify-center bg-background">
@@ -39,5 +45,5 @@ export default function RequireAuth({ children }: { children: JSX.Element }) {
   if (!session) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
-  return children;
+  return children ?? <Outlet />;
 }

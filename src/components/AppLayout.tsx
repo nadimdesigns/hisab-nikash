@@ -1,24 +1,19 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
+import { LiveClock } from "./LiveClock";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { openProductQuickSearch } from "@/lib/quickSearchEvents";
 import { typography } from "@/lib/typography";
 import { useAuth } from "@/lib/auth";
-import { format } from "date-fns";
+import { prefetchRoute } from "@/lib/routePrefetch";
 
 export default function AppLayout({ children, title }: { children: ReactNode; title: string }) {
   const { user } = useAuth();
-  const [time, setTime] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   const initialsSource =
     (user?.user_metadata?.full_name as string | undefined) ||
@@ -51,12 +46,11 @@ export default function AppLayout({ children, title }: { children: ReactNode; ti
 
               {/* Live Digital Clock centered */}
               <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-                <span
+                <LiveClock
+                  pattern="hh:mm:ss a"
                   className="text-[16px] font-normal leading-none tracking-wide text-white tabular-nums select-none"
                   style={{ fontFamily: "'Oswald', sans-serif" }}
-                >
-                  {format(time, "hh:mm:ss a")}
-                </span>
+                />
               </div>
               <div className="ml-auto flex items-center gap-1">
                 <Button
@@ -71,7 +65,11 @@ export default function AppLayout({ children, title }: { children: ReactNode; ti
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button asChild variant="ghost" size="icon" aria-label="Open account">
-                      <Link to="/account">
+                      <Link
+                        to="/account"
+                        onPointerDown={() => prefetchRoute("/account")}
+                        onMouseEnter={() => prefetchRoute("/account")}
+                      >
                         <Avatar className="h-7 w-7">
                           <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
                             {initials}

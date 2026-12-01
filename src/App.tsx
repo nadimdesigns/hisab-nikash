@@ -9,14 +9,15 @@ import RequireAuth from "./components/RequireAuth";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { useAppUpdater } from "./lib/appUpdate";
 import { useCloudSync } from "./lib/cloudSync";
+import { routeLoaders } from "./lib/routePrefetch";
 
-const Index = lazy(() => import("./pages/Index.tsx"));
-const Inventory = lazy(() => import("./pages/Inventory.tsx"));
-const NewSale = lazy(() => import("./pages/NewSale.tsx"));
-const Customers = lazy(() => import("./pages/Customers.tsx"));
-const CustomerDetails = lazy(() => import("./pages/CustomerDetails.tsx"));
-const Accounting = lazy(() => import("./pages/Accounting.tsx"));
-const Account = lazy(() => import("./pages/Account.tsx"));
+const Index = lazy(routeLoaders.index);
+const Inventory = lazy(routeLoaders.stocks);
+const NewSale = lazy(routeLoaders.newSale);
+const Customers = lazy(routeLoaders.customers);
+const CustomerDetails = lazy(routeLoaders.customerDetails);
+const Accounting = lazy(routeLoaders.accounting);
+const Account = lazy(routeLoaders.account);
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Login = lazy(() => import("./pages/Login.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
@@ -74,13 +75,15 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/privacy" element={<Privacy />} />
               {StyleGuide && <Route path="/style-guide" element={<StyleGuide />} />}
-              <Route path="/" element={<RequireAuth><Index /></RequireAuth>} />
-              <Route path="/stocks" element={<RequireAuth><Inventory /></RequireAuth>} />
-              <Route path="/new-sale" element={<RequireAuth><NewSale /></RequireAuth>} />
-              <Route path="/customers" element={<RequireAuth><Customers /></RequireAuth>} />
-              <Route path="/customers/:id" element={<RequireAuth><CustomerDetails /></RequireAuth>} />
-              <Route path="/accounting" element={<RequireAuth><Accounting /></RequireAuth>} />
-              <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+              <Route element={<RequireAuth />}>
+                <Route path="/" element={<Index />} />
+                <Route path="/stocks" element={<Inventory />} />
+                <Route path="/new-sale" element={<NewSale />} />
+                <Route path="/customers" element={<Customers />} />
+                <Route path="/customers/:id" element={<CustomerDetails />} />
+                <Route path="/accounting" element={<Accounting />} />
+                <Route path="/account" element={<Account />} />
+              </Route>
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

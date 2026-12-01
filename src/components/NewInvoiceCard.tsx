@@ -31,12 +31,7 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
   // Drives the quantity stepper's increment: কেজি moves in quarters, পিস in ones.
   const pickedProduct = products.find((m) => m.id === pickId);
   const [qty, setQty] = useState<number>(1);
-  const [now, setNow] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  const [now] = useState<Date>(() => new Date());
 
   useEffect(() => {
     saveDraft("cash", { customer, items });

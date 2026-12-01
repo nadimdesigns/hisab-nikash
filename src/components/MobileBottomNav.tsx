@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useBusinessProfile } from "@/lib/businessProfile";
 import { cn } from "@/lib/utils";
 import { TakaCoinIcon } from "@/components/TakaCoinIcon";
+import { prefetchRoute } from "@/lib/routePrefetch";
 
 type NavItem = { title: string; url: string; emoji: string; coin?: boolean; end?: boolean; isActive?: boolean };
 
@@ -39,6 +40,8 @@ export function MobileBottomNav() {
         <NavLink
           to={item.url}
           end={item.end}
+          onPointerDown={() => prefetchRoute(item.url)}
+          onMouseEnter={() => prefetchRoute(item.url)}
           className={cn(
             "group relative flex w-full flex-col items-center justify-center gap-[7px] py-1.5 transition-all duration-200 active:scale-95",
           )}
@@ -105,6 +108,8 @@ export function MobileBottomNav() {
           <li className="flex flex-col items-center justify-center pb-1">
             <button
               type="button"
+              onPointerDown={() => prefetchRoute("/new-sale")}
+              onMouseEnter={() => prefetchRoute("/new-sale")}
               onClick={() => navigate("/new-sale")}
               aria-label={p.nav.sale}
               className={cn(

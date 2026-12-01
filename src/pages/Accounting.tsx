@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import AppLayout from "@/components/AppLayout";
+import { LiveClock } from "@/components/LiveClock";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -106,12 +107,7 @@ export default function Accounting() {
   const [payments, setPayments] = useState<PaymentEntry[]>(() => loadPayments());
   const [dues, setDues] = useState<DueEntry[]>(() => loadDues());
   const [profileNames, setProfileNames] = useState<string[]>(() => Object.keys(loadProfiles()));
-  const [now, setNow] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  const [now] = useState<Date>(() => new Date());
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
@@ -531,9 +527,7 @@ export default function Accounting() {
             </div>
 
             <div className="mb-4 flex items-center gap-2 px-5 text-muted-foreground sm:px-6">
-              <span className="text-xs font-medium tabular-nums">
-                {formatDate(now, "h:mm:ss a")}
-              </span>
+              <LiveClock bangla pattern="h:mm:ss a" className="text-xs font-medium tabular-nums" />
             </div>
 
             <div className="space-y-4 px-5 pb-6 sm:px-6">

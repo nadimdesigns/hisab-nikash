@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { LiveClock } from "@/components/LiveClock";
 import { Link, useSearchParams } from "react-router-dom";
 import type { DateRange } from "react-day-picker";
 import { z } from "zod";
@@ -219,12 +220,7 @@ export default function CustomersPanel() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
-  const [now, setNow] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  const [now] = useState<Date>(() => new Date());
 
   const handleCreateCustomer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -481,9 +477,7 @@ export default function CustomersPanel() {
             </div>
 
             <div className="mb-4 flex items-center gap-2 px-5 text-muted-foreground sm:px-6">
-              <span className="text-xs font-medium tabular-nums">
-                {formatDate(now, "h:mm:ss a")}
-              </span>
+              <LiveClock bangla pattern="h:mm:ss a" className="text-xs font-medium tabular-nums" />
             </div>
 
             <form onSubmit={handleCreateCustomer} className="space-y-4 px-5 pb-6 sm:px-6">

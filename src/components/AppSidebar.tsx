@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sidebar";
 import { typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
+import { prefetchRoute } from "@/lib/routePrefetch";
 
 export function AppSidebar() {
   const { state } = useSidebar();
@@ -64,7 +65,12 @@ export function AppSidebar() {
                       tooltip={item.title}
                       className={cn("h-12", navBodyClass, "!text-sidebar-foreground", "group-data-[collapsible=icon]:mx-auto")}
                     >
-                      <RouterNavLink to={item.url} end={item.end}>
+                      <RouterNavLink
+                        to={item.url}
+                        end={item.end}
+                        onPointerDown={() => prefetchRoute(item.url)}
+                        onMouseEnter={() => prefetchRoute(item.url)}
+                      >
                         <span aria-hidden="true" className="text-lg leading-none select-none">
                           {item.emoji}
                         </span>
