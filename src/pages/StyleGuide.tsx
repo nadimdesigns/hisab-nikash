@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 import { useTheme } from "next-themes";
 import { toast as sonnerToast } from "sonner";
 import { toast } from "@/hooks/use-toast";
@@ -525,6 +526,14 @@ export default function StyleGuide() {
                 <p className="text-sm text-muted-foreground">Skeleton loading block</p>
                 <Skeleton className="h-16 w-full rounded-2xl" />
               </div>
+            </div>
+          </Block>
+
+          <Block title="Taka coin icon" note="Personal / family type · bottom-nav right tab 'সঞ্চয়' (replaces the piggy)">
+            <div className="flex items-center gap-4">
+              <TakaCoinIcon size={22} />
+              <TakaCoinIcon size={32} />
+              <TakaCoinIcon size={48} />
             </div>
           </Block>
 

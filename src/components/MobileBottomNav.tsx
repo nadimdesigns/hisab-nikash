@@ -1,8 +1,9 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useBusinessProfile } from "@/lib/businessProfile";
 import { cn } from "@/lib/utils";
+import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 
-type NavItem = { title: string; url: string; emoji: string; end?: boolean };
+type NavItem = { title: string; url: string; emoji: string; coin?: boolean; end?: boolean };
 
 export function MobileBottomNav() {
   const location = useLocation();
@@ -17,7 +18,7 @@ export function MobileBottomNav() {
   ];
   const rightItems: NavItem[] = [
     { title: p.nav.accounting, url: "/accounting", emoji: p.icons.accounting },
-    { title: p.nav.people, url: "/customers", emoji: p.icons.people },
+    { title: p.nav.people, url: "/customers", emoji: p.icons.people, coin: p.key === "personal" },
   ];
 
   const renderItem = (item: NavItem) => {
@@ -42,6 +43,15 @@ export function MobileBottomNav() {
                 : "group-hover:bg-white/5",
             )}
           >
+            {item.coin ? (
+              <TakaCoinIcon
+                size={22}
+                className={cn(
+                  "select-none transition-transform duration-200",
+                  active ? "scale-110" : "opacity-90 group-hover:scale-105 group-hover:opacity-100",
+                )}
+              />
+            ) : (
             <span
               aria-hidden="true"
               className={cn(
@@ -51,6 +61,7 @@ export function MobileBottomNav() {
             >
               {item.emoji}
             </span>
+            )}
           </div>
 
           <span
