@@ -265,22 +265,25 @@ export default function Accounting() {
     const rows: AllTxn[] = [];
     sales.forEach((s) => {
       const isCredit = s.saleType === "credit";
+      const itemNames = s.items.map((it) => it.name.trim()).filter(Boolean).join(", ");
       rows.push({
         id: `sale-${s.id}`,
         type: isCredit ? "Due Sale" : "Cash Sale",
         date: s.date,
-        reference: s.customer || "—",
+        reference: listOnly ? itemNames || s.customer || "—" : s.customer || "—",
         summary: `${s.items.length}টি আইটেম`,
         amount: s.total,
       });
     });
     purchases.forEach((p) => {
+      const itemNames = p.items.map((it) => it.name.trim()).filter(Boolean).join(", ");
+      const supplier = p.supplier.trim();
       rows.push({
         id: `purchase-${p.id}`,
         type: "Purchase",
         date: p.date,
-        reference: p.supplier || "—",
-        summary: `${p.items.length}টি আইটেম`,
+        reference: listOnly ? itemNames || supplier || "—" : supplier || "—",
+        summary: listOnly && supplier && supplier !== itemNames ? supplier : `${p.items.length}টি আইটেম`,
         amount: p.total,
       });
     });
@@ -295,7 +298,7 @@ export default function Accounting() {
       });
     });
     return rows.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [sales, purchases, payments]);
+  }, [sales, purchases, payments, listOnly]);
 
   const filteredAllTransactions = useMemo(() => {
     return allTransactionsList.filter((t) => {
