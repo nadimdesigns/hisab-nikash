@@ -32,6 +32,7 @@ const Index = () => {
   const { p, v } = useBusinessProfile();
   const personal = p.key === "personal"; // savings = income - expenses
   const samity = p.key === "samity"; // group funding & savings society
+  const salon = p.key === "salon"; // salon / parlour management
   const { products, sales, purchases } = useShop();
   const hydrated = useShopHydrated();
   const [payments, setPayments] = useState<PaymentEntry[]>(() => loadPayments());
@@ -76,7 +77,7 @@ const Index = () => {
       purchases: periodPurchases,
       payments: periodPayments,
       personal,
-      samity,
+      samity: samity || salon,
     }).slice(0, 5);
 
     // Best selling products of the period by qty sold
@@ -126,7 +127,7 @@ const Index = () => {
       periodNet,
       recent,
     };
-  }, [products, sales, purchases, payments, period, personal, samity]);
+  }, [products, sales, purchases, payments, period, personal, samity, salon]);
 
   // Sales chart: one bar per day of the period ("এই বছর" and "সকল হিসাব": one bar per month), up to today.
   const chartData = useMemo(() => {
@@ -192,10 +193,10 @@ const Index = () => {
                 net={stats.periodNet}
                 income={stats.periodIncome}
                 expense={stats.periodExpense}
-                title={samity ? "সমিতি তহবিল" : undefined}
-                subtitle={samity ? "মোট ফান্ড · ট্যাপ" : undefined}
-                incomeLabel={samity ? "মোট জমা" : undefined}
-                expenseLabel={samity ? "উত্তোলন" : undefined}
+                title={samity ? "সমিতি তহবিল" : salon ? "সেলুন ক্যাশবক্স" : undefined}
+                subtitle={samity ? "মোট ফান্ড · ট্যাপ" : salon ? "নিট আয় · ট্যাপ" : undefined}
+                incomeLabel={samity ? "মোট জমা" : salon ? "মোট বিল" : undefined}
+                expenseLabel={samity ? "উত্তোলন" : salon ? "সেলুন খরচ" : undefined}
               />
             ) : (
               <BalanceCardSkeleton />
@@ -203,7 +204,7 @@ const Index = () => {
           </div>
 
           <div className="lg:col-span-7">
-            {personal || samity ? (
+            {personal || samity || salon ? (
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 h-full">
                 {getPrimaryNavItems(p)
                   .filter((item) => item.id !== "home")
@@ -213,7 +214,7 @@ const Index = () => {
                       icon={item.coin ? <TakaCoinIcon size={24} /> : (item.emoji ?? "৳")}
                       label={item.title}
                       to={item.url}
-                      tint={item.id === "items" ? "rose" : "brand"}
+                      tint={!salon && item.id === "items" ? "rose" : "brand"}
                       delay={100 + idx * 50}
                     />
                   ))}
@@ -265,6 +266,13 @@ const Index = () => {
                 <StatCard emoji="🏦" gradient="brand" label="নিট তহবিল" value={currencyCompact(stats.periodNet)} delay={400} />
                 <StatCard emoji="💸" gradient="rose" label={`${PERIOD_PREFIX[period]} উত্তোলন`} value={currencyCompact(stats.periodExpense)} tone={stats.periodExpense > 0 ? "warn" : "ok"} delay={460} />
                 <StatCard emoji="🤝" gradient="brand" label="সক্রিয় সদস্য" value={bnNumber(stats.activeMembers)} delay={520} />
+              </>
+            ) : salon ? (
+              <>
+                <StatCard emoji="🧾" gradient="brand" label={`${PERIOD_PREFIX[period]} বিল`} value={currencyCompact(stats.periodRevenue)} delay={340} />
+                <StatCard emoji="📈" gradient="brand" label={`${PERIOD_PREFIX[period]} নিট আয়`} value={currencyCompact(stats.periodNet)} delay={400} />
+                <StatCard emoji="💸" gradient="rose" label={`${PERIOD_PREFIX[period]} খরচ`} value={currencyCompact(stats.periodExpense)} tone={stats.periodExpense > 0 ? "warn" : "ok"} delay={460} />
+                <StatCard emoji="💇" gradient="brand" label="মোট সার্ভিস" value={bnNumber(stats.periodCount)} delay={520} />
               </>
             ) : (
               <>
@@ -323,7 +331,7 @@ const Index = () => {
         <Card className="rounded-2xl border-0 bg-transparent">
           <CardHeader className="px-0 pt-0">
             <CardTitle className="text-base font-bold">
-              {samity ? "শীর্ষ অবদানকারী সদস্য" : v("সবচেয়ে বেশি বিক্রি")}
+              {samity ? "শীর্ষ অবদানকারী সদস্য" : salon ? "জনপ্রিয় সেবা" : v("সবচেয়ে বেশি বিক্রি")}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-0 pb-0">

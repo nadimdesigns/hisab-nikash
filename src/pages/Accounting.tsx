@@ -63,10 +63,11 @@ export default function Accounting() {
   const hydrated = useShopHydrated();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  // Personal / family and samity accounts record entries on /new-sale, so Accounting shows the unified list.
+  // Personal, samity and salon accounts record entries on /new-sale, so Accounting shows the unified list.
   const isPersonal = profile.key === "personal";
   const isSamity = profile.key === "samity";
-  const listOnly = isPersonal || isSamity;
+  const isSalon = profile.key === "salon";
+  const listOnly = isPersonal || isSamity || isSalon;
   const resolveTab = (params: URLSearchParams): AccountingTab => {
     if (listOnly) return "list";
     const t = params.get("tab");
@@ -248,8 +249,8 @@ export default function Accounting() {
   };
 
   const allTransactionsList = useMemo<AllTxn[]>(
-    () => buildTransactionsList({ sales, purchases, payments, personal: isPersonal, samity: isSamity }),
-    [sales, purchases, payments, isPersonal, isSamity],
+    () => buildTransactionsList({ sales, purchases, payments, personal: isPersonal, samity: isSamity || isSalon }),
+    [sales, purchases, payments, isPersonal, isSamity, isSalon],
   );
 
   const filteredAllTransactions = useMemo(() => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 import { TransactionCard } from "@/components/TransactionCard";
 import SamityEntryCard from "@/components/SamityEntryCard";
+import SalonEntryCard from "@/components/SalonEntryCard";
 import { getPrimaryNavItems } from "@/lib/primaryNav";
 import { useTheme } from "next-themes";
 import { toast as sonnerToast } from "sonner";
@@ -655,6 +656,13 @@ export default function StyleGuide() {
             <div className="grid gap-4 md:grid-cols-2">
               <SamityEntryCard mode="deposit" preview />
               <SamityEntryCard mode="withdraw" preview />
+            </div>
+          </Block>
+
+          <Block title="Salon / parlour entries (সেলুন / পার্লার)" note="একাধিক সেবা বাছাই + স্বয়ংক্রিয় বিল (নগদ বিল = green) ও সেলুন খরচ (rose) (preview: does not save)">
+            <div className="grid gap-4 md:grid-cols-2">
+              <SalonEntryCard mode="bill" preview />
+              <SalonEntryCard mode="expense" preview />
             </div>
           </Block>
 

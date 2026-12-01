@@ -2,16 +2,18 @@ import AppLayout from "@/components/AppLayout";
 import NewInvoiceCard from "@/components/NewInvoiceCard";
 import SimpleEntryCard from "@/components/SimpleEntryCard";
 import SamityEntryCard from "@/components/SamityEntryCard";
+import SalonEntryCard from "@/components/SalonEntryCard";
 import { useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useBusinessProfile } from "@/lib/businessProfile";
 
 export default function NewSale() {
   const { p: profile, v } = useBusinessProfile();
-  // Personal / family accounts use SimpleEntryCard; samity / group funding uses SamityEntryCard.
+  // Personal / family -> SimpleEntryCard; samity -> SamityEntryCard; salon -> SalonEntryCard.
   const simple = profile.key === "personal";
   const samity = profile.key === "samity";
-  const greenCashTab = simple || samity;
+  const salon = profile.key === "salon";
+  const greenCashTab = simple || samity || salon;
   const [params, setParams] = useSearchParams();
   const isCredit = params.get("mode") === "credit";
 
@@ -29,10 +31,14 @@ export default function NewSale() {
       ? isCredit
         ? "উত্তোলন"
         : "চাঁদা জমা"
-      : v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি");
+      : salon
+        ? isCredit
+          ? "সেলুন খরচ"
+          : "নগদ বিল"
+        : v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি");
 
-  const firstTabLabel = samity ? "চাঁদা জমা" : v("নগদ বিক্রি");
-  const secondTabLabel = simple ? "খরচ" : samity ? "উত্তোলন" : v("বাকি বিক্রি");
+  const firstTabLabel = samity ? "চাঁদা জমা" : salon ? "নগদ বিল" : v("নগদ বিক্রি");
+  const secondTabLabel = simple || salon ? "খরচ" : samity ? "উত্তোলন" : v("বাকি বিক্রি");
 
   return (
     <AppLayout title={pageTitle}>
@@ -86,6 +92,8 @@ export default function NewSale() {
           <SimpleEntryCard mode={isCredit ? "expense" : "cash"} />
         ) : samity ? (
           <SamityEntryCard mode={isCredit ? "withdraw" : "deposit"} />
+        ) : salon ? (
+          <SalonEntryCard mode={isCredit ? "expense" : "bill"} />
         ) : (
           <NewInvoiceCard title={isCredit ? "Due Sale" : "Cash Sale"} />
         )}
