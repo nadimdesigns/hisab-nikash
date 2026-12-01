@@ -83,7 +83,7 @@ export default function AppLayout({ children, title }: { children: ReactNode; ti
               </div>
             </div>
           </header>
-          <main className="min-w-0 flex-1 p-4 pb-24 md:p-6 md:pb-6">
+          <main className="min-w-0 flex-1 p-4 pb-[calc(6rem+30px+env(safe-area-inset-bottom))] md:p-6 md:pb-6">
             <div className="mx-auto w-full min-w-0 md:w-[95%] min-[1700px]:w-3/4">{children}</div>
           </main>
         </div>
