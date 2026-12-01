@@ -234,7 +234,7 @@ const Index = () => {
         </div>
 
         {/* Recent activity (synced with the Accounting "হিসাব" page cards) */}
-        <section>
+        <section className="pt-[20px]">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-base font-bold">সাম্প্রতিক লেনদেন</h2>
             <Link to="/accounting" className="text-[13px] font-medium text-brand-600 hover:underline">সব দেখুন</Link>
@@ -336,7 +336,7 @@ const Index = () => {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-0 bg-transparent">
+        <Card className="rounded-2xl border-0 bg-transparent pt-[20px]">
           <CardHeader className="px-0 pb-2 pt-0">
             <CardTitle className="text-base font-bold">
               {samity ? "শীর্ষ অবদানকারী সদস্য" : salon ? "জনপ্রিয় সেবা" : education ? "শীর্ষ ফি খাত" : v("সবচেয়ে বেশি বিক্রি")}
