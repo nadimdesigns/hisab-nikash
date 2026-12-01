@@ -216,7 +216,6 @@ export default function CustomersPanel() {
   // ===== Inline New Customer Form state =====
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
@@ -228,7 +227,7 @@ export default function CustomersPanel() {
       notifyReadOnlyBlocked();
       return;
     }
-    const result = customerSchema.safeParse({ name, phone, email, address, notes });
+    const result = customerSchema.safeParse({ name, phone, address, notes });
     if (!result.success) {
       const fieldErrors: FormErrors = {};
       result.error.issues.forEach((issue) => {
@@ -247,7 +246,6 @@ export default function CustomersPanel() {
     setErrors({});
     upsertProfile(cleanName, {
       phone: result.data.phone || undefined,
-      email: result.data.email || undefined,
       address: result.data.address || undefined,
       notes: result.data.notes || undefined,
     });
@@ -255,7 +253,6 @@ export default function CustomersPanel() {
     toast({ title: v("কাস্টমার সংরক্ষিত হয়েছে"), description: `${cleanName} যোগ করা হয়েছে।` });
     setName("");
     setPhone("");
-    setEmail("");
     setAddress("");
     setNotes("");
     setTab("list");
@@ -499,45 +496,24 @@ export default function CustomersPanel() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="new-cust-phone" className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-                    ফোন নম্বর
-                  </Label>
-                  <Input
-                    id="new-cust-phone"
-                    type="tel"
-                    inputMode="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+880 1XXX XXXXXX"
-                    maxLength={20}
-                    aria-invalid={Boolean(errors.phone)}
-                    className="h-12 rounded-2xl bg-white dark:bg-white/10"
-                  />
-                  {errors.phone && (
-                    <p className={typography("body-muted", "mt-1 text-destructive")}>{errors.phone}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="new-cust-email" className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-                    ইমেইল
-                  </Label>
-                  <Input
-                    id="new-cust-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    maxLength={255}
-                    aria-invalid={Boolean(errors.email)}
-                    className="h-12 rounded-2xl bg-white dark:bg-white/10"
-                  />
-                  {errors.email && (
-                    <p className={typography("body-muted", "mt-1 text-destructive")}>{errors.email}</p>
-                  )}
-                </div>
+              <div>
+                <Label htmlFor="new-cust-phone" className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
+                  ফোন নম্বর
+                </Label>
+                <Input
+                  id="new-cust-phone"
+                  type="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+880 1XXX XXXXXX"
+                  maxLength={20}
+                  aria-invalid={Boolean(errors.phone)}
+                  className="h-12 rounded-2xl bg-white dark:bg-white/10"
+                />
+                {errors.phone && (
+                  <p className={typography("body-muted", "mt-1 text-destructive")}>{errors.phone}</p>
+                )}
               </div>
 
               <div>
