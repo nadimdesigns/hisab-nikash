@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppLayout from "@/components/AppLayout";
-import * as SelectPrimitive from "@radix-ui/react-select";
-import { Select, SelectContent, SelectItem } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useShop, useShopHydrated } from "@/store/shop";
 import { loadPayments, PAYMENTS_KEY, type PaymentEntry } from "@/lib/customerPaymentsLog";
-import { currency } from "@/lib/format";
 import { typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { useBusinessProfile } from "@/lib/businessProfile";
@@ -20,6 +17,8 @@ import {
 
 /** খরচ filter shows the same rows as ক্রয় (purchases are the expense records). */
 const EXPENSE_ALIASES: AllTxnType[] = ["Purchase", "Expense"];
+
+type FilterTabKey = "all" | "Cash Sale" | "Due Sale" | "New Payment" | "Purchase";
 
 export default function Accounting() {
   const { p: profile, v } = useBusinessProfile();
@@ -45,7 +44,7 @@ export default function Accounting() {
     }
   }, [isShopWithEntryTabs, searchParams, navigate]);
 
-  const [allTypeFilter, setAllTypeFilter] = useState<"all" | AllTxnType>("all");
+  const [allTypeFilter, setAllTypeFilter] = useState<FilterTabKey>("all");
   const [payments, setPayments] = useState<PaymentEntry[]>(() => loadPayments());
 
   useEffect(() => {
@@ -76,126 +75,84 @@ export default function Accounting() {
     });
   }, [allTransactionsList, allTypeFilter]);
 
-  const filterSums = useMemo(() => {
-    let allSum = 0;
-    let purchaseSum = 0;
-    let cashSaleSum = 0;
-    let dueSaleSum = 0;
-    let paymentSum = 0;
+  const filterCounts = useMemo<Record<FilterTabKey, number>>(() => {
+    let cashSale = 0;
+    let dueSale = 0;
+    let payment = 0;
+    let purchase = 0;
 
     allTransactionsList.forEach((t) => {
-      allSum += t.amount;
-      if (EXPENSE_ALIASES.includes(t.type)) purchaseSum += t.amount;
-      else if (t.type === "Cash Sale") cashSaleSum += t.amount;
-      else if (t.type === "Due Sale") dueSaleSum += t.amount;
-      else if (t.type === "New Payment") paymentSum += t.amount;
+      if (EXPENSE_ALIASES.includes(t.type)) purchase += 1;
+      else if (t.type === "Cash Sale") cashSale += 1;
+      else if (t.type === "Due Sale") dueSale += 1;
+      else if (t.type === "New Payment") payment += 1;
     });
 
     return {
-      all: allSum,
-      Purchase: purchaseSum,
-      Expense: purchaseSum,
-      "Cash Sale": cashSaleSum,
-      "Due Sale": dueSaleSum,
-      "New Payment": paymentSum,
+      all: allTransactionsList.length,
+      "Cash Sale": cashSale,
+      "Due Sale": dueSale,
+      "New Payment": payment,
+      Purchase: purchase,
     };
   }, [allTransactionsList]);
 
-  const getFilterAmountNode = (type: "all" | AllTxnType) => {
-    const sum = filterSums[type] ?? 0;
-    if (type === "all") {
-      return (
-        <span className="shrink-0 text-xs sm:text-sm font-bold tabular-nums text-foreground/80">
-          {currency(sum)}
-        </span>
-      );
-    }
-    const isRevenue = type === "Cash Sale" || type === "New Payment";
-    const isOutflow = type === "Purchase" || type === "Expense";
-    const prefix = isRevenue ? "+" : isOutflow ? "−" : "";
-    return (
-      <span
-        className={cn(
-          "shrink-0 text-xs sm:text-sm font-bold tabular-nums",
-          isRevenue
-            ? "text-brand-700 dark:text-brand-300"
-            : "text-rose-600 dark:text-rose-400",
-        )}
-      >
-        {prefix}
-        {currency(sum)}
-      </span>
-    );
-  };
+  const filterTabs: { id: FilterTabKey; label: string; rose?: boolean }[] = [
+    { id: "all", label: "সব হিসাব" },
+    { id: "Cash Sale", label: v("নগদ বিক্রি") },
+    { id: "Due Sale", label: v("বাকি বিক্রি"), rose: true },
+    { id: "New Payment", label: "টাকা জমা" },
+    { id: "Purchase", label: v("ক্রয় / খরচ"), rose: true },
+  ];
+
+  const isRoseActive = allTypeFilter === "Due Sale" || allTypeFilter === "Purchase";
 
   return (
     <AppLayout title={profile.nav.accounting}>
       <div className="space-y-4">
-        <div className="home-card-appear flex items-center gap-2">
-          <div
-            role="tablist"
-            aria-label="হিসাব ও লেনদেন ট্যাব"
-            className="flex min-w-0 flex-1 items-stretch gap-1 rounded-full bg-brand-100/60 p-1 dark:bg-brand-500/15"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={true}
-              className="flex flex-1 shrink-0 items-center justify-center gap-1 rounded-full bg-brand-900 px-3 py-2 text-xs font-semibold text-white shadow-sm sm:py-2.5 sm:text-sm"
-            >
-              <span className="whitespace-nowrap">সব হিসাব</span>
-              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[11px] font-bold leading-none tabular-nums">
-                {allTransactionsList.length}
-              </span>
-            </button>
-          </div>
-
-          <Select
-            value={allTypeFilter}
-            onValueChange={(val) => setAllTypeFilter(val as "all" | AllTxnType)}
-          >
-            <SelectPrimitive.Trigger
-              aria-label="লেনদেনের ধরন ফিল্টার করুন"
-              className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 transition-colors hover:from-brand-200/70 hover:to-brand-100/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
-            >
-              <span aria-hidden="true" className="text-base leading-none select-none">⚙️</span>
-              {allTypeFilter !== "all" && (
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-background" />
-              )}
-            </SelectPrimitive.Trigger>
-            <SelectContent align="end" className="min-w-[240px] rounded-2xl p-1.5">
-              <SelectItem value="all" className="rounded-xl py-2.5 pr-3">
-                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>সব ধরনের লেনদেন</span>
-                  {getFilterAmountNode("all")}
-                </div>
-              </SelectItem>
-              <SelectItem value="Cash Sale" className="rounded-xl py-2.5 pr-3">
-                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>{v("নগদ বিক্রি")}</span>
-                  {getFilterAmountNode("Cash Sale")}
-                </div>
-              </SelectItem>
-              <SelectItem value="Due Sale" className="rounded-xl py-2.5 pr-3">
-                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>{v("বাকি বিক্রি")}</span>
-                  {getFilterAmountNode("Due Sale")}
-                </div>
-              </SelectItem>
-              <SelectItem value="New Payment" className="rounded-xl py-2.5 pr-3">
-                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>টাকা জমা</span>
-                  {getFilterAmountNode("New Payment")}
-                </div>
-              </SelectItem>
-              <SelectItem value="Purchase" className="rounded-xl py-2.5 pr-3">
-                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>{v("ক্রয় / খরচ")}</span>
-                  {getFilterAmountNode("Purchase")}
-                </div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
+        <div
+          role="tablist"
+          aria-label="হিসাব ও লেনদেন ফিল্টার ট্যাব"
+          className={cn(
+            "home-card-appear flex items-center gap-1 overflow-x-auto rounded-full p-1 transition-colors [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            isRoseActive
+              ? "bg-rose-100/70 dark:bg-rose-500/15"
+              : "bg-brand-100/60 dark:bg-brand-500/15",
+          )}
+        >
+          {filterTabs.map((tab) => {
+            const active = allTypeFilter === tab.id;
+            const count = filterCounts[tab.id];
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setAllTypeFilter(tab.id)}
+                className={cn(
+                  "flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-colors sm:py-2.5 sm:text-sm",
+                  active
+                    ? tab.rose
+                      ? "bg-rose-600 text-white shadow-sm"
+                      : "bg-brand-900 text-white shadow-sm"
+                    : "text-foreground/75 hover:text-foreground",
+                )}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={cn(
+                    "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none tabular-nums",
+                    active
+                      ? "bg-white/25 text-white"
+                      : "bg-foreground/10 text-foreground/75",
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="space-y-2">
