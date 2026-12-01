@@ -29,6 +29,10 @@ import { usePersistentState } from "@/hooks/use-persistent-state";
 import { typography, BODY_TEXT } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { useBusinessProfile } from "@/lib/businessProfile";
+import { getCurrentShopType, getShopCatalog } from "@/lib/shopCatalog";
+import { CategoryProductPicker } from "@/components/inventory/CategoryProductPicker";
+import type { OnboardingProductTemplate } from "@/lib/onboardingData";
+import { bnNumber } from "@/lib/format";
 
 const STOCK_VALUES: StockFilter[] = ["all", "low", "out", "in"];
 const EXPIRY_VALUES: ExpiryFilter[] = ["all", "expired", "3", "7", "30"];
@@ -111,15 +115,39 @@ export default function Inventory() {
     next.delete("edit");
     setSearchParams(next, { replace: true });
   };
-  const { products } = useShop();
+  const { products, addProduct } = useShop();
+
+  const shopCatalog = useMemo(
+    () => (profile.tracksStock ? getShopCatalog(getCurrentShopType()) : []),
+    [profile.tracksStock, profile.key],
+  );
+
+  const catalogByCategory = useMemo(() => {
+    const map = new Map<string, OnboardingProductTemplate[]>();
+    shopCatalog.forEach((group) => map.set(group.category, group.items));
+    return map;
+  }, [shopCatalog]);
 
   const categories = useMemo(() => {
-    const set = new Set<string>();
-    products.forEach((m) => {
-      if (m.category?.trim()) set.add(m.category.trim());
+    const ordered: string[] = [];
+    const seen = new Set<string>();
+    // Show all dedicated categories for this shop type first (even when empty).
+    shopCatalog.forEach((group) => {
+      if (!seen.has(group.category)) {
+        seen.add(group.category);
+        ordered.push(group.category);
+      }
     });
-    return Array.from(set).sort();
-  }, [products]);
+    const extra: string[] = [];
+    products.forEach((m) => {
+      const c = m.category?.trim();
+      if (c && !seen.has(c)) {
+        seen.add(c);
+        extra.push(c);
+      }
+    });
+    return [...ordered, ...extra.sort()];
+  }, [products, shopCatalog]);
 
   // The chosen category no longer exists (last product of it deleted/renamed): back to all.
   useEffect(() => {
@@ -134,6 +162,30 @@ export default function Inventory() {
     });
     return map;
   }, [products]);
+
+  const handleAddFromCatalog = (selected: OnboardingProductTemplate[]) => {
+    const expiryDate = new Date();
+    expiryDate.setMonth(expiryDate.getMonth() + 10);
+    const expiry = expiryDate.toISOString().slice(0, 10);
+    selected.forEach((t, idx) => {
+      addProduct({
+        name: t.name,
+        sku: `${t.category.slice(0, 3).toUpperCase()}-${Date.now().toString(36).slice(-3)}-${idx + 1}`,
+        category: t.category,
+        unit: t.unit,
+        batch: "",
+        expiry,
+        stock: t.initialStock,
+        reorderLevel: t.reorderLevel,
+        costPrice: t.costPrice,
+        sellPrice: t.sellPrice,
+      });
+    });
+    toast({
+      title: `${bnNumber(selected.length)}টি পণ্য স্টকে যোগ হয়েছে`,
+      description: `${selected[0]?.category ?? ""} ক্যাটাগরিতে যুক্ত করা হয়েছে।`,
+    });
+  };
 
   const tabListRef = useRef<HTMLDivElement>(null);
 
@@ -384,18 +436,66 @@ export default function Inventory() {
           </DialogContent>
         </Dialog>
       </div>
-      <InventoryPanel
-        query={query}
-        category={category}
-        stockFilter={stockFilter}
-        expiryFilter={expiryFilter}
-        sort={sort}
-        addOpen={addOpen}
-        setAddOpen={setAddOpen}
-        focusId={focusId}
-        editOnFocus={editOnFocus}
-        onFocusHandled={handleFocusHandled}
-      />
+      {(() => {
+        const activeCatalogItems = category !== "all" ? (catalogByCategory.get(category) ?? []) : [];
+        const isBlankCatalogCategory =
+          category !== "all" && (categoryCounts.get(category) ?? 0) === 0 && activeCatalogItems.length > 0;
+        const isAllEmptyWithCatalog = category === "all" && products.length === 0 && shopCatalog.length > 0;
+
+        return (
+          <>
+            {isBlankCatalogCategory ? (
+              <CategoryProductPicker
+                category={category}
+                items={activeCatalogItems}
+                onAddSelected={handleAddFromCatalog}
+              />
+            ) : isAllEmptyWithCatalog ? (
+              <div className="home-card-appear space-y-3 rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100/80 to-brand-50/70 p-4 sm:p-5 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5">
+                <div>
+                  <h3 className={typography("body-strong", "text-foreground")}>
+                    ক্যাটাগরি বেছে পণ্য যোগ করুন
+                  </h3>
+                  <p className={typography("body-muted", "mt-0.5 text-xs")}>
+                    যেকোনো ক্যাটাগরিতে ট্যাপ করে আপনার দোকানের পণ্যগুলো একসাথে সিলেক্ট করুন
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {shopCatalog.map((group) => (
+                    <button
+                      key={group.category}
+                      type="button"
+                      onClick={() => setCategory(group.category)}
+                      className="flex items-center justify-between gap-2 rounded-2xl border border-brand-200/80 bg-white/85 px-3.5 py-3 text-left transition-all hover:border-brand-400 hover:bg-white active:scale-[0.98] dark:border-brand-500/25 dark:bg-white/10"
+                    >
+                      <span className="truncate text-sm font-semibold text-foreground">{group.category}</span>
+                      <span className="shrink-0 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-700 dark:bg-brand-500/20 dark:text-brand-200">
+                        {bnNumber(group.items.length)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {/* Keep InventoryPanel mounted (hidden when empty picker is shown) so Add Product modal still works */}
+            <div className={cn((isBlankCatalogCategory || isAllEmptyWithCatalog) && "hidden")}>
+              <InventoryPanel
+                query={query}
+                category={category}
+                stockFilter={stockFilter}
+                expiryFilter={expiryFilter}
+                sort={sort}
+                addOpen={addOpen}
+                setAddOpen={setAddOpen}
+                focusId={focusId}
+                editOnFocus={editOnFocus}
+                onFocusHandled={handleFocusHandled}
+              />
+            </div>
+          </>
+        );
+      })()}
 
       <div className="mt-4 space-y-3">
         <Button

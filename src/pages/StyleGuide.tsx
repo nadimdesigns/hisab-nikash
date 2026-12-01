@@ -4,6 +4,8 @@ import { TransactionCard } from "@/components/TransactionCard";
 import SamityEntryCard from "@/components/SamityEntryCard";
 import SalonEntryCard from "@/components/SalonEntryCard";
 import EducationEntryCard from "@/components/EducationEntryCard";
+import { CategoryProductPicker } from "@/components/inventory/CategoryProductPicker";
+import { SHOP_CATALOG } from "@/lib/shopCatalog";
 import { getPrimaryNavItems } from "@/lib/primaryNav";
 import { useTheme } from "next-themes";
 import { toast as sonnerToast } from "sonner";
@@ -672,6 +674,15 @@ export default function StyleGuide() {
               <EducationEntryCard mode="fee" preview />
               <EducationEntryCard mode="expense" preview />
             </div>
+          </Block>
+
+          <Block title="Category product picker (দোকানের খালি ক্যাটাগরি)" note="নতুন দোকানে প্রতিটি খালি ক্যাটাগরি ট্যাবে মাল্টি-সিলেক্ট চেকলিস্ট থেকে পণ্য যোগ করা যায় (preview: does not save)">
+            <CategoryProductPicker
+              category={SHOP_CATALOG.grocery[0].category}
+              items={SHOP_CATALOG.grocery[0].items}
+              onAddSelected={() => {}}
+              preview
+            />
           </Block>
 
           <Block title="Savings (ব্যক্তিগত / পারিবারিক — সঞ্চয় nav)" note="মোট আয় − মোট খরচ = সঞ্চয়; green when 0 or more, rose when negative">

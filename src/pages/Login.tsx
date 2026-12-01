@@ -27,6 +27,7 @@ import {
   seedCustomShopProducts,
   getOnboardingTypeInfo,
 } from "@/lib/onboardingData";
+import { isRetailShopType } from "@/lib/shopCatalog";
 
 const PHONE_DOMAIN = "hisabnikash.com";
 const authEmailFor = (phone: string) => `${phone.replace(/\D/g, "")}@${PHONE_DOMAIN}`;
@@ -228,8 +229,9 @@ const Login = () => {
         }
       } else {
         // New user signup
-        // A new account starts with the 12 items (4 categories x 3) of its type.
-        const chosenTemplates = starterItems(selectedShopType);
+        // Retail shops ("দোকানের হিসাব") start with 0 products and pick items from dedicated
+        // category tabs on /stocks; other types start with their starter items.
+        const chosenTemplates = isRetailShopType(selectedShopType) ? [] : starterItems(selectedShopType);
 
         // Phone + PIN only: the account is created already-confirmed on the
         // server (no email is ever sent), then we sign in with it.
@@ -267,7 +269,9 @@ const Login = () => {
               title: alreadyRegistered ? "স্বাগতম" : "স্বাগতম!",
               description: alreadyRegistered
                 ? "লগইন সফল হয়েছে।"
-                : `আপনার ${currentInfo.title} ও ${chosenTemplates.length}টি এন্ট্রি প্রস্তুত করা হয়েছে।`,
+                : chosenTemplates.length > 0
+                  ? `আপনার ${currentInfo.title} ও ${chosenTemplates.length}টি এন্ট্রি প্রস্তুত করা হয়েছে।`
+                  : `আপনার ${currentInfo.title} প্রস্তুত হয়েছে। স্টক থেকে ক্যাটাগরি অনুযায়ী পণ্য বাছাই করুন।`,
             });
             const accountId = signInData.user?.id;
             if (accountId) {
