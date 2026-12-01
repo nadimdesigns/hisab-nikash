@@ -259,7 +259,7 @@ const Index = () => {
           )}
         </section>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 pt-[20px] sm:gap-3 md:gap-4 lg:grid-cols-4">
           {hydrated ? (
             samity ? (
               <>
@@ -309,7 +309,7 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid gap-4 pt-[20px] lg:grid-cols-3">
         <Card
           style={{ animationDelay: "440ms" }}
           className="home-card-appear lg:col-span-2 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 transition-transform duration-200 hover:-translate-y-0.5 dark:border-brand-500/[0.125] dark:from-brand-500/15 dark:to-brand-500/5"
