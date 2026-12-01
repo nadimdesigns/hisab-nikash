@@ -337,7 +337,7 @@ const Index = () => {
         </Card>
 
         <Card className="rounded-2xl border-0 bg-transparent">
-          <CardHeader className="px-0 pt-0">
+          <CardHeader className="px-0 pb-2 pt-0">
             <CardTitle className="text-base font-bold">
               {samity ? "শীর্ষ অবদানকারী সদস্য" : salon ? "জনপ্রিয় সেবা" : education ? "শীর্ষ ফি খাত" : v("সবচেয়ে বেশি বিক্রি")}
             </CardTitle>
