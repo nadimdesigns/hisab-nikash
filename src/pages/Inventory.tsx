@@ -460,7 +460,8 @@ export default function Inventory() {
         const activeCatalogItems = category !== "all" ? (catalogByCategory.get(category) ?? []) : [];
         const isBlankCatalogCategory =
           category !== "all" && (categoryCounts.get(category) ?? 0) === 0 && activeCatalogItems.length > 0;
-        const isAllEmptyWithCatalog = category === "all" && products.length === 0 && shopCatalog.length > 0;
+        const hasSearchOrFilter = Boolean(query.trim()) || stockFilter !== "all" || expiryFilter !== "all";
+        const showCategoryGrid = category === "all" && !hasSearchOrFilter && categories.length > 0;
 
         return (
           <>
@@ -470,62 +471,76 @@ export default function Inventory() {
                 items={activeCatalogItems}
                 onAddSelected={handleAddFromCatalog}
               />
-            ) : isAllEmptyWithCatalog ? (
+            ) : showCategoryGrid ? (
               <div className="home-card-appear space-y-3 rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-100/80 to-brand-50/70 p-4 sm:p-5 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5">
                 <div>
                   <h3 className={typography("body-strong", "text-foreground")}>
-                    ক্যাটাগরি বেছে পণ্য যোগ করুন
+                    {products.length === 0 ? "ক্যাটাগরি বেছে পণ্য যোগ করুন" : "সব ক্যাটাগরি"}
                   </h3>
                   <p className={typography("body-muted", "mt-0.5 text-xs")}>
-                    যেকোনো ক্যাটাগরিতে ট্যাপ করে আপনার দোকানের পণ্যগুলো একসাথে সিলেক্ট করুন
+                    {products.length === 0
+                      ? "যেকোনো ক্যাটাগরিতে ট্যাপ করে আপনার দোকানের পণ্যগুলো একসাথে সিলেক্ট করুন"
+                      : "যেকোনো ক্যাটাগরিতে ট্যাপ করে সেই ক্যাটাগরির পণ্য দেখুন বা যোগ করুন"}
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {shopCatalog.map((group) => (
-                    <button
-                      key={group.category}
-                      type="button"
-                      onClick={() => setCategory(group.category)}
-                      className="flex items-center justify-between gap-2 rounded-2xl border border-brand-200/80 bg-white/85 px-3.5 py-3 text-left transition-all hover:border-brand-400 hover:bg-white active:scale-[0.98] dark:border-brand-500/25 dark:bg-white/10"
-                    >
-                      <span className="truncate text-sm font-semibold text-foreground">{group.category}</span>
-                      <span className="shrink-0 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-700 dark:bg-brand-500/20 dark:text-brand-200">
-                        {bnNumber(group.items.length)}
-                      </span>
-                    </button>
-                  ))}
+                  {categories.map((catName) => {
+                    const count = categoryCounts.get(catName) ?? 0;
+                    return (
+                      <button
+                        key={catName}
+                        type="button"
+                        onClick={() => setCategory(catName)}
+                        className="flex items-center justify-between gap-2 rounded-2xl border border-brand-200/80 bg-white/85 px-3.5 py-3 text-left transition-all hover:border-brand-400 hover:bg-white active:scale-[0.98] dark:border-brand-500/25 dark:bg-white/10"
+                      >
+                        <span className="truncate text-sm font-semibold text-foreground">{catName}</span>
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                            count > 0
+                              ? "bg-brand-600 text-white"
+                              : "bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200",
+                          )}
+                        >
+                          {bnNumber(count)}
+                        </span>
+                      </button>
+                    );
+                  })}
 
                   {/* Last item: custom item name input with "অন্যান্য" placeholder */}
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleAddQuickCustomItem();
-                    }}
-                    className="flex items-center justify-between gap-1.5 rounded-2xl border border-dashed border-brand-300 bg-white/85 px-3 py-2 focus-within:border-brand-600 focus-within:ring-1 focus-within:ring-brand-600/40 dark:border-brand-500/35 dark:bg-white/10"
-                  >
-                    <input
-                      type="text"
-                      value={quickCustomItem}
-                      onChange={(e) => setQuickCustomItem(e.target.value)}
-                      placeholder="অন্যান্য"
-                      aria-label="অন্যান্য পণ্যের নাম"
-                      className="w-full min-w-0 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground/70"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!quickCustomItem.trim()}
-                      aria-label="কাস্টম পণ্য যোগ করুন"
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white transition-all hover:bg-brand-700 active:scale-95 disabled:opacity-35"
+                  {shopCatalog.length > 0 && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleAddQuickCustomItem();
+                      }}
+                      className="flex items-center justify-between gap-1.5 rounded-2xl border border-dashed border-brand-300 bg-white/85 px-3 py-2 focus-within:border-brand-600 focus-within:ring-1 focus-within:ring-brand-600/40 dark:border-brand-500/35 dark:bg-white/10"
                     >
-                      +
-                    </button>
-                  </form>
+                      <input
+                        type="text"
+                        value={quickCustomItem}
+                        onChange={(e) => setQuickCustomItem(e.target.value)}
+                        placeholder="অন্যান্য"
+                        aria-label="অন্যান্য পণ্যের নাম"
+                        className="w-full min-w-0 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground/70"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!quickCustomItem.trim()}
+                        aria-label="কাস্টম পণ্য যোগ করুন"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white transition-all hover:bg-brand-700 active:scale-95 disabled:opacity-35"
+                      >
+                        +
+                      </button>
+                    </form>
+                  )}
                 </div>
               </div>
             ) : null}
 
-            {/* Keep InventoryPanel mounted (hidden when empty picker is shown) so Add Product modal still works */}
-            <div className={cn((isBlankCatalogCategory || isAllEmptyWithCatalog) && "hidden")}>
+            {/* Keep InventoryPanel mounted (hidden when category grid or empty picker is shown) so Add Product modal still works */}
+            <div className={cn((isBlankCatalogCategory || showCategoryGrid) && "hidden")}>
               <InventoryPanel
                 query={query}
                 category={category}
