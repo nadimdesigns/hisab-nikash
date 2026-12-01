@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TakaCoinIcon } from "@/components/TakaCoinIcon";
+import { TransactionCard } from "@/components/TransactionCard";
 import { getPrimaryNavItems } from "@/lib/primaryNav";
 import { useTheme } from "next-themes";
 import { toast as sonnerToast } from "sonner";
@@ -613,6 +614,33 @@ export default function StyleGuide() {
                 </div>
               ))}
             </div>
+          </Block>
+
+          <Block title="Transaction card (হিসাব ও সাম্প্রতিক লেনদেন)" note="Shared TransactionCard (src/components/TransactionCard.tsx) — synced between Accounting and Home recent transactions">
+            <ul className="space-y-2">
+              <TransactionCard
+                txn={{
+                  id: "sg-inc",
+                  type: "Cash Sale",
+                  date: new Date().toISOString(),
+                  reference: "বেতন",
+                  summary: "১টি আইটেম",
+                  amount: 35000,
+                }}
+                typeLabel="নগদ আয়"
+              />
+              <TransactionCard
+                txn={{
+                  id: "sg-exp",
+                  type: "Purchase",
+                  date: new Date().toISOString(),
+                  reference: "বাজার খরচ",
+                  summary: "রহিম",
+                  amount: 1450,
+                }}
+                typeLabel="খরচ"
+              />
+            </ul>
           </Block>
 
           <Block title="Simple entries (ব্যক্তিগত / পারিবারিক)" note="খাতের নাম + টাকার পরিমাণ · আয় = green card and green gradient button · খরচ = rose, with ব্যক্তির নাম as a text field (preview: does not save)">

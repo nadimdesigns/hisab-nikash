@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { startOfDay, startOfMonth } from "date-fns";
 import AppLayout from "@/components/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +13,8 @@ import { unitLabel } from "@/lib/copy";
 import { BalanceCard } from "@/components/BalanceCard";
 import { HomePeriod, periodStart, useHomePeriod } from "@/store/homePeriod";
 import { useBusinessProfile } from "@/lib/businessProfile";
+import { loadPayments, PAYMENTS_KEY, type PaymentEntry } from "@/lib/customerPaymentsLog";
+import { buildTransactionsList, TransactionCard, TXN_TYPE_LABEL } from "@/components/TransactionCard";
 
 const SalesChart = lazy(() => import("@/components/SalesChart"));
 
@@ -29,9 +31,18 @@ const Index = () => {
   const personal = p.key === "personal"; // savings = income - expenses
   const { products, sales, purchases } = useShop();
   const hydrated = useShopHydrated();
+  const [payments, setPayments] = useState<PaymentEntry[]>(() => loadPayments());
   // Shared across pages in this app session (see src/store/homePeriod.ts); defaults to "এই মাস".
   const period = useHomePeriod((s) => s.period);
   const setPeriod = useHomePeriod((s) => s.setPeriod);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === PAYMENTS_KEY) setPayments(loadPayments());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   // Everything dated on this page is limited to the selected period (the current day/week/month/year).
   const stats = useMemo(() => {
@@ -52,13 +63,17 @@ const Index = () => {
       0
     );
     const periodPurchases = purchases.filter((p) => inPeriod(p.date));
+    const periodPayments = payments.filter((pay) => inPeriod(pay.date));
     const periodExpense = periodPurchases.reduce((s, p) => s + p.total, 0);
     const periodNet = periodIncome - periodExpense;
 
-    // Recent activity: latest sales of the period first.
-    const recent = [...periodSales]
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .slice(0, 5);
+    // Recent activity: exact same unified list & cards as the Accounting ("হিসাব") page.
+    const recent = buildTransactionsList({
+      sales: periodSales,
+      purchases: periodPurchases,
+      payments: periodPayments,
+      personal,
+    }).slice(0, 5);
 
     // Best selling products of the period by qty sold
     const tally = new Map<string, { name: string; qty: number; revenue: number }>();
@@ -76,7 +91,7 @@ const Index = () => {
       .slice(0, 5);
 
     return { inventoryValue, lowStock, bestSelling, periodRevenue, periodProfit, periodDue, periodCount: periodSales.length, periodIncome, periodExpense, periodNet, recent };
-  }, [products, sales, purchases, period]);
+  }, [products, sales, purchases, payments, period, personal]);
 
   // Sales chart: one bar per day of the period ("এই বছর" and "সকল হিসাব": one bar per month), up to today.
   const chartData = useMemo(() => {
@@ -166,11 +181,11 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Recent activity (Hisab-Kitab "Recent activity" section) */}
+        {/* Recent activity (synced with the Accounting "হিসাব" page cards) */}
         <section>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-base font-bold">সাম্প্রতিক লেনদেন</h2>
-            <Link to="/customers" className="text-[13px] font-medium text-brand-600 hover:underline">সব দেখুন</Link>
+            <Link to="/accounting" className="text-[13px] font-medium text-brand-600 hover:underline">সব দেখুন</Link>
           </div>
           {!hydrated ? (
             <Skeleton className="h-[76px] w-full rounded-2xl" />
@@ -180,43 +195,14 @@ const Index = () => {
             </div>
           ) : (
             <ul className="space-y-2">
-              {stats.recent.map((s, idx) => {
-                const isDue = s.saleType === "credit";
-                const emoji = isDue ? "⏳" : "💵";
-                return (
-                  <li
-                    key={s.id}
-                    style={{ animationDelay: `${260 + idx * 55}ms` }}
-                    className={cn(
-                      "home-card-appear group flex items-center gap-3 rounded-2xl border px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]",
-                      isDue
-                        ? "border-rose-200 bg-gradient-to-br from-rose-100 to-rose-50 dark:border-rose-500/25 dark:from-rose-500/15 dark:to-rose-500/5"
-                        : "border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5",
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[100px] bg-white/60 text-xl leading-none select-none transition-transform duration-200 group-hover:scale-110 group-active:scale-95 dark:bg-white/10"
-                    >
-                      {emoji}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{s.customer || v("নগদ বিক্রি")}</p>
-                      <p className="text-xs text-muted-foreground">{formatDate(new Date(s.date), "MMM d")} · {s.items.reduce((n, it) => n + it.qty, 0)}টি আইটেম</p>
-                    </div>
-                    <span
-                      className={cn(
-                        "text-sm font-bold tabular-nums",
-                        isDue
-                          ? "text-rose-600 dark:text-rose-400"
-                          : "text-brand-600 dark:text-brand-400",
-                      )}
-                    >
-                      {isDue ? "" : "+"}{currency(s.total)}
-                    </span>
-                  </li>
-                );
-              })}
+              {stats.recent.map((t, idx) => (
+                <TransactionCard
+                  key={t.id}
+                  txn={t}
+                  typeLabel={v(TXN_TYPE_LABEL[t.type])}
+                  delayMs={Math.min(idx, 5) * 45 + 100}
+                />
+              ))}
             </ul>
           )}
         </section>
