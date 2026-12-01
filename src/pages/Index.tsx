@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { startOfDay, startOfMonth } from "date-fns";
 import AppLayout from "@/components/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +15,8 @@ import { HomePeriod, periodStart, useHomePeriod } from "@/store/homePeriod";
 import { useBusinessProfile } from "@/lib/businessProfile";
 import { loadPayments, PAYMENTS_KEY, type PaymentEntry } from "@/lib/customerPaymentsLog";
 import { buildTransactionsList, TransactionCard, TXN_TYPE_LABEL } from "@/components/TransactionCard";
+import { getPrimaryNavItems } from "@/lib/primaryNav";
+import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 
 const SalesChart = lazy(() => import("@/components/SalesChart"));
 
@@ -160,24 +162,31 @@ const Index = () => {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:gap-4 h-full">
-              <QuickAction emoji={p.icons.sale ?? "🛒"} label={v("নতুন বিক্রি")} to="/new-sale" tint="brand" delay={100} />
-              {personal ? (
-                <>
-                  <QuickAction emoji="🐷" label="সঞ্চয়" to="/customers" tint="brand" delay={150} />
-                  <QuickAction emoji="🧾" label="খরচ যোগ করুন" to="/new-sale?mode=credit" tint="rose" delay={200} />
-                  <QuickAction emoji="📒" label="হিসাব" to="/accounting" tint="brand" delay={250} />
-                </>
-              ) : (
-                <>
-                  <QuickAction emoji="👤" label={v("নতুন কাস্টমার")} to="/customers?new=1" tint="brand" delay={150} />
-                  <QuickAction emoji="🧾" label="খরচ যোগ করুন" to="/accounting?new=1" tint="rose" delay={200} />
-                  <QuickAction emoji="⏳" label={v("বাকি বিক্রি")} to="/new-sale?mode=credit" tint="rose" delay={250} />
-                </>
-              )}
-              <QuickAction emoji="💰" label="টাকা জমা" to="/accounting?tab=payment" tint="brand" delay={300} />
-              <QuickAction emoji={p.icons.items} label={v("পণ্য যোগ")} to="/stocks?new=1" tint="brand" delay={350} />
-            </div>
+            {personal ? (
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 h-full">
+                {getPrimaryNavItems(p)
+                  .filter((item) => item.id !== "home")
+                  .map((item, idx) => (
+                    <QuickAction
+                      key={item.id}
+                      icon={item.coin ? <TakaCoinIcon size={24} /> : (item.emoji ?? "৳")}
+                      label={item.title}
+                      to={item.url}
+                      tint={item.id === "items" ? "rose" : "brand"}
+                      delay={100 + idx * 50}
+                    />
+                  ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:gap-4 h-full">
+                <QuickAction icon={p.icons.sale ?? "🛒"} label={v("নতুন বিক্রি")} to="/new-sale" tint="brand" delay={100} />
+                <QuickAction icon="👤" label={v("নতুন কাস্টমার")} to="/customers?new=1" tint="brand" delay={150} />
+                <QuickAction icon="🧾" label="খরচ যোগ করুন" to="/accounting?new=1" tint="rose" delay={200} />
+                <QuickAction icon="⏳" label={v("বাকি বিক্রি")} to="/new-sale?mode=credit" tint="rose" delay={250} />
+                <QuickAction icon="💰" label="টাকা জমা" to="/accounting?tab=payment" tint="brand" delay={300} />
+                <QuickAction icon={p.icons.items} label={v("পণ্য যোগ")} to="/stocks?new=1" tint="brand" delay={350} />
+              </div>
+            )}
           </div>
         </div>
 
@@ -219,7 +228,11 @@ const Index = () => {
                 </>
               ) : (
                 <>
-                  <StatCard emoji="⏳" gradient="rose" label={`${PERIOD_PREFIX[period]} ${v("বাকি")}`} value={currencyCompact(stats.periodDue)} tone={stats.periodDue > 0 ? "warn" : "ok"} delay={460} />
+                  {personal ? (
+                    <StatCard emoji={p.icons.expenses} gradient="rose" label={`${PERIOD_PREFIX[period]} খরচ`} value={currencyCompact(stats.periodExpense)} tone={stats.periodExpense > 0 ? "warn" : "ok"} delay={460} />
+                  ) : (
+                    <StatCard emoji="⏳" gradient="rose" label={`${PERIOD_PREFIX[period]} ${v("বাকি")}`} value={currencyCompact(stats.periodDue)} tone={stats.periodDue > 0 ? "warn" : "ok"} delay={460} />
+                  )}
                   <StatCard emoji="🧾" gradient="brand" label={`${PERIOD_PREFIX[period]} এন্ট্রি`} value={bnNumber(stats.periodCount)} delay={520} />
                 </>
               )}
@@ -350,13 +363,13 @@ const QUICK_TINTS = {
 } as const;
 
 function QuickAction({
-  emoji,
+  icon,
   label,
   to,
   tint,
   delay = 0,
 }: {
-  emoji: string;
+  icon: ReactNode;
   label: string;
   to: string;
   tint: keyof typeof QUICK_TINTS;
@@ -373,7 +386,7 @@ function QuickAction({
         aria-hidden="true"
         className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-[100px] bg-white/60 text-lg sm:text-2xl leading-none select-none transition-transform duration-200 group-hover:scale-110 group-active:scale-95 dark:bg-white/10"
       >
-        {emoji}
+        {icon}
       </span>
       <span className="text-xs sm:text-[13px] font-semibold sm:font-medium text-foreground leading-tight">{label}</span>
     </Link>
