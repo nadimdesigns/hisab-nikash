@@ -1,11 +1,19 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "@/lib/auth";
+import { SKIP_ONBOARDING_KEY, useAuth } from "@/lib/auth";
 import { useUserRole } from "@/lib/useIsAdmin";
 import { isDemoMode } from "@/lib/demoMode";
 import { useEffect } from "react";
 import { activateAccount, getActiveAccount } from "@/lib/accountScope";
 import { settleAccountType } from "@/lib/accountType";
 import { prefetchCoreRoutes } from "@/lib/routePrefetch";
+
+const signedOutRedirect = (): "/signin" | "/login" => {
+  try {
+    return sessionStorage.getItem(SKIP_ONBOARDING_KEY) ? "/signin" : "/login";
+  } catch {
+    return "/login";
+  }
+};
 
 export default function RequireAuth({ children }: { children?: JSX.Element }) {
   const location = useLocation();
@@ -43,7 +51,7 @@ export default function RequireAuth({ children }: { children?: JSX.Element }) {
   }
 
   if (!session) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to={signedOutRedirect()} state={{ from: location }} replace />;
   }
   return children ?? <Outlet />;
 }

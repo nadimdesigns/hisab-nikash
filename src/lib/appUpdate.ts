@@ -208,7 +208,7 @@ export function useAppUpdater() {
   useEffect(() => {
     const from = lastPath.current;
     lastPath.current = pathname;
-    if (from === pathname || from === "/login" || updatesHeld()) return;
+    if (from === pathname || from === "/login" || from === "/signin" || updatesHeld()) return;
     if (pending.current) void apply(pending.current);
   }, [pathname]);
 }

@@ -41,7 +41,7 @@ const Account = () => {
   const handleLogout = async () => {
     await signOut();
     toast({ title: "সাইন আউট হয়েছে", description: "আপনি সাইন আউট হয়েছেন।" });
-    navigate("/login", { replace: true });
+    navigate("/signin", { replace: true });
   };
 
   const displayName =

@@ -103,6 +103,11 @@ let signedOutByUser = false;
 const keepSignedIn = (s: Session | null): Session | null => {
   if (s) {
     signedOutByUser = false;
+    try {
+      sessionStorage.removeItem(SKIP_ONBOARDING_KEY);
+    } catch {
+      /* ignore */
+    }
     rememberSession(s);
     return s;
   }

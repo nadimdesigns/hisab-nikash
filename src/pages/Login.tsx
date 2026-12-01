@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { useAuth, SKIP_ONBOARDING_KEY } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { holdUpdates } from "@/lib/updateGate";
 import { readOtaLog } from "@/lib/otaLog";
 import { IS_APK } from "@/lib/appTarget";
@@ -75,15 +75,8 @@ const Login = () => {
   const { session, loading } = useAuth();
   const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname || "/";
 
-  // Flow State
-  // After a sign-out go straight to the phone step (step 3), not onboarding.
-  const [step, setStep] = useState<Step>(() => {
-    try {
-      return sessionStorage.getItem(SKIP_ONBOARDING_KEY) ? "step-3-phone" : "step-0-mother";
-    } catch {
-      return "step-0-mother";
-    }
-  });
+  // Flow State (onboarding starts on step-0-mother; logout uses the separate /signin page).
+  const [step, setStep] = useState<Step>("step-0-mother");
 
   // The over-the-air update, shown under the version only while it matters: a problem, or a newer build on its way.
   const otaNote = (() => {
@@ -100,13 +93,6 @@ const Login = () => {
     if (step === "step-0-mother" || step === "step-1-shop") return;
     return holdUpdates();
   }, [step]);
-  useEffect(() => {
-    try {
-      sessionStorage.removeItem(SKIP_ONBOARDING_KEY);
-    } catch {
-      /* ignore */
-    }
-  }, []);
   const [selectedMotherType, setSelectedMotherType] = useState<MotherType>("dokan");
   const [selectedShopType, setSelectedShopType] = useState<ShopType>("grocery");
   // Nothing is highlighted until the user has actually picked a type (the values above are only working defaults).

@@ -20,6 +20,7 @@ const Accounting = lazy(routeLoaders.accounting);
 const Account = lazy(routeLoaders.account);
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Login = lazy(() => import("./pages/Login.tsx"));
+const SignIn = lazy(() => import("./pages/SignIn.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 // The style guide is a web-only reference page; the Android bundle leaves it out.
 const StyleGuide = __IS_APK__ ? null : lazy(() => import("./pages/StyleGuide.tsx"));
@@ -43,7 +44,7 @@ const CloudSync = () => {
 
 const GlobalQuickSearch = () => {
   const { pathname } = useLocation();
-  if (pathname === "/login") return null;
+  if (pathname === "/login" || pathname === "/signin") return null;
   return (
     <Suspense fallback={null}>
       <ProductQuickSearch />
@@ -73,6 +74,7 @@ const App = () => (
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/signin" element={<SignIn />} />
               <Route path="/privacy" element={<Privacy />} />
               {StyleGuide && <Route path="/style-guide" element={<StyleGuide />} />}
               <Route element={<RequireAuth />}>
