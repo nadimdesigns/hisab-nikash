@@ -31,6 +31,7 @@ const PERIOD_PREFIX: Record<HomePeriod, string> = {
 const Index = () => {
   const { p, v } = useBusinessProfile();
   const personal = p.key === "personal"; // savings = income - expenses
+  const samity = p.key === "samity"; // group funding & savings society
   const { products, sales, purchases } = useShop();
   const hydrated = useShopHydrated();
   const [payments, setPayments] = useState<PaymentEntry[]>(() => loadPayments());
@@ -75,6 +76,7 @@ const Index = () => {
       purchases: periodPurchases,
       payments: periodPayments,
       personal,
+      samity,
     }).slice(0, 5);
 
     // Best selling products of the period by qty sold
@@ -92,8 +94,39 @@ const Index = () => {
       .sort((a, b) => b.qty - a.qty)
       .slice(0, 5);
 
-    return { inventoryValue, lowStock, bestSelling, periodRevenue, periodProfit, periodDue, periodCount: periodSales.length, periodIncome, periodExpense, periodNet, recent };
-  }, [products, sales, purchases, payments, period, personal]);
+    // Top contributing members for samity (group funding) accounts
+    const memberTally = new Map<string, { name: string; count: number; total: number }>();
+    periodSales.forEach((s) => {
+      const m = s.customer.trim();
+      if (!m || m === "অজানা") return;
+      const key = m.toLowerCase();
+      const cur = memberTally.get(key) ?? { name: m, count: 0, total: 0 };
+      cur.count += 1;
+      cur.total += s.total;
+      memberTally.set(key, cur);
+    });
+    const topMembers = Array.from(memberTally.entries())
+      .map(([id, v]) => ({ id, ...v }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 5);
+    const activeMembers = memberTally.size;
+
+    return {
+      inventoryValue,
+      lowStock,
+      bestSelling,
+      topMembers,
+      activeMembers,
+      periodRevenue,
+      periodProfit,
+      periodDue,
+      periodCount: periodSales.length,
+      periodIncome,
+      periodExpense,
+      periodNet,
+      recent,
+    };
+  }, [products, sales, purchases, payments, period, personal, samity]);
 
   // Sales chart: one bar per day of the period ("এই বছর" and "সকল হিসাব": one bar per month), up to today.
   const chartData = useMemo(() => {
@@ -155,14 +188,22 @@ const Index = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-5 items-stretch">
           <div className="lg:col-span-5 flex justify-center lg:justify-start">
             {hydrated ? (
-              <BalanceCard net={stats.periodNet} income={stats.periodIncome} expense={stats.periodExpense} />
+              <BalanceCard
+                net={stats.periodNet}
+                income={stats.periodIncome}
+                expense={stats.periodExpense}
+                title={samity ? "সমিতি তহবিল" : undefined}
+                subtitle={samity ? "মোট ফান্ড · ট্যাপ" : undefined}
+                incomeLabel={samity ? "মোট জমা" : undefined}
+                expenseLabel={samity ? "উত্তোলন" : undefined}
+              />
             ) : (
               <BalanceCardSkeleton />
             )}
           </div>
 
           <div className="lg:col-span-7">
-            {personal ? (
+            {personal || samity ? (
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 h-full">
                 {getPrimaryNavItems(p)
                   .filter((item) => item.id !== "home")
@@ -218,25 +259,34 @@ const Index = () => {
 
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 lg:grid-cols-4">
           {hydrated ? (
-            <>
-              <StatCard emoji="💵" gradient="brand" label={`${PERIOD_PREFIX[period]} ${v("বিক্রি")}`} value={currencyCompact(stats.periodRevenue)} delay={340} />
-              <StatCard emoji="📈" gradient="brand" label={`${PERIOD_PREFIX[period]} ${p.profit}`} value={currencyCompact(personal ? stats.periodNet : stats.periodProfit)} delay={400} />
-              {p.tracksStock ? (
-                <>
-                  <StatCard emoji="📦" gradient="brand" label="স্টকের মূল্য" value={currencyCompact(stats.inventoryValue)} delay={460} />
-                  <StatCard emoji="⚠️" gradient="rose" label="কম স্টক" value={bnNumber(stats.lowStock.length)} tone={stats.lowStock.length > 0 ? "warn" : "ok"} delay={520} />
-                </>
-              ) : (
-                <>
-                  {personal ? (
-                    <StatCard emoji={p.icons.expenses} gradient="rose" label={`${PERIOD_PREFIX[period]} খরচ`} value={currencyCompact(stats.periodExpense)} tone={stats.periodExpense > 0 ? "warn" : "ok"} delay={460} />
-                  ) : (
-                    <StatCard emoji="⏳" gradient="rose" label={`${PERIOD_PREFIX[period]} ${v("বাকি")}`} value={currencyCompact(stats.periodDue)} tone={stats.periodDue > 0 ? "warn" : "ok"} delay={460} />
-                  )}
-                  <StatCard emoji="🧾" gradient="brand" label={`${PERIOD_PREFIX[period]} এন্ট্রি`} value={bnNumber(stats.periodCount)} delay={520} />
-                </>
-              )}
-            </>
+            samity ? (
+              <>
+                <StatCard emoji="💵" gradient="brand" label={`${PERIOD_PREFIX[period]} জমা`} value={currencyCompact(stats.periodIncome)} delay={340} />
+                <StatCard emoji="🏦" gradient="brand" label="নিট তহবিল" value={currencyCompact(stats.periodNet)} delay={400} />
+                <StatCard emoji="💸" gradient="rose" label={`${PERIOD_PREFIX[period]} উত্তোলন`} value={currencyCompact(stats.periodExpense)} tone={stats.periodExpense > 0 ? "warn" : "ok"} delay={460} />
+                <StatCard emoji="🤝" gradient="brand" label="সক্রিয় সদস্য" value={bnNumber(stats.activeMembers)} delay={520} />
+              </>
+            ) : (
+              <>
+                <StatCard emoji="💵" gradient="brand" label={`${PERIOD_PREFIX[period]} ${v("বিক্রি")}`} value={currencyCompact(stats.periodRevenue)} delay={340} />
+                <StatCard emoji="📈" gradient="brand" label={`${PERIOD_PREFIX[period]} ${p.profit}`} value={currencyCompact(personal ? stats.periodNet : stats.periodProfit)} delay={400} />
+                {p.tracksStock ? (
+                  <>
+                    <StatCard emoji="📦" gradient="brand" label="স্টকের মূল্য" value={currencyCompact(stats.inventoryValue)} delay={460} />
+                    <StatCard emoji="⚠️" gradient="rose" label="কম স্টক" value={bnNumber(stats.lowStock.length)} tone={stats.lowStock.length > 0 ? "warn" : "ok"} delay={520} />
+                  </>
+                ) : (
+                  <>
+                    {personal ? (
+                      <StatCard emoji={p.icons.expenses} gradient="rose" label={`${PERIOD_PREFIX[period]} খরচ`} value={currencyCompact(stats.periodExpense)} tone={stats.periodExpense > 0 ? "warn" : "ok"} delay={460} />
+                    ) : (
+                      <StatCard emoji="⏳" gradient="rose" label={`${PERIOD_PREFIX[period]} ${v("বাকি")}`} value={currencyCompact(stats.periodDue)} tone={stats.periodDue > 0 ? "warn" : "ok"} delay={460} />
+                    )}
+                    <StatCard emoji="🧾" gradient="brand" label={`${PERIOD_PREFIX[period]} এন্ট্রি`} value={bnNumber(stats.periodCount)} delay={520} />
+                  </>
+                )}
+              </>
+            )
           ) : (
             Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
           )}
@@ -249,7 +299,15 @@ const Index = () => {
           className="home-card-appear lg:col-span-2 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 transition-transform duration-200 hover:-translate-y-0.5 dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
         >
           <CardHeader>
-            <CardTitle>{v(period === "all" ? "সকল সময়ের মাসিক বিক্রি" : period === "year" ? "এই বছরের মাসিক বিক্রি" : `${PERIOD_PREFIX[period]} দৈনিক বিক্রি`)}</CardTitle>
+            <CardTitle>
+              {samity
+                ? period === "all"
+                  ? "সকল সময়ের মাসিক জমা"
+                  : period === "year"
+                    ? "এই বছরের মাসিক জমা"
+                    : `${PERIOD_PREFIX[period]} দৈনিক জমা`
+                : v(period === "all" ? "সকল সময়ের মাসিক বিক্রি" : period === "year" ? "এই বছরের মাসিক বিক্রি" : `${PERIOD_PREFIX[period]} দৈনিক বিক্রি`)}
+            </CardTitle>
           </CardHeader>
           <CardContent className="h-[280px]">
             {hydrated ? (
@@ -265,7 +323,7 @@ const Index = () => {
         <Card className="rounded-2xl border-0 bg-transparent">
           <CardHeader className="px-0 pt-0">
             <CardTitle className="text-base font-bold">
-              {v("সবচেয়ে বেশি বিক্রি")}
+              {samity ? "শীর্ষ অবদানকারী সদস্য" : v("সবচেয়ে বেশি বিক্রি")}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-0 pb-0">
@@ -282,6 +340,29 @@ const Index = () => {
                   </li>
                 ))}
               </ul>
+            ) : samity ? (
+              stats.topMembers.length === 0 ? (
+                <p className={typography("body-muted")}>এই সময়ে কোনো চাঁদা জমা হয়নি।</p>
+              ) : (
+                <ul className="space-y-2">
+                  {stats.topMembers.map((m, idx) => (
+                    <li
+                      key={m.id}
+                      style={{ animationDelay: `${480 + idx * 55}ms` }}
+                      className="home-card-appear group flex items-center gap-3 rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-100 to-brand-50 px-4 py-[18px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] dark:border-brand-500/25 dark:from-brand-500/15 dark:to-brand-500/5"
+                    >
+                      <div className={typography("body", "flex h-11 w-11 shrink-0 items-center justify-center rounded-[100px] bg-white/60 font-semibold text-brand-600 transition-transform duration-200 group-hover:scale-110 group-active:scale-95 dark:bg-white/10 dark:text-brand-300")}>
+                        {idx + 1}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className={typography("body-strong", "truncate")}>{m.name}</p>
+                        <p className={typography("body-muted")}>{currency(m.total)} জমা</p>
+                      </div>
+                      <Badge variant="secondary" className="bg-white text-brand-700 dark:bg-white/10 dark:text-brand-300">{bnNumber(m.count)} বার</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )
             ) : stats.bestSelling.length === 0 ? (
               <p className={typography("body-muted")}>{v("এই সময়ে কোনো বিক্রি হয়নি।")}</p>
             ) : (

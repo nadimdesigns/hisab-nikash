@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 import { TransactionCard } from "@/components/TransactionCard";
+import SamityEntryCard from "@/components/SamityEntryCard";
 import { getPrimaryNavItems } from "@/lib/primaryNav";
 import { useTheme } from "next-themes";
 import { toast as sonnerToast } from "sonner";
@@ -647,6 +648,13 @@ export default function StyleGuide() {
             <div className="grid gap-4 md:grid-cols-2">
               <SimpleEntryCard mode="cash" preview />
               <SimpleEntryCard mode="expense" preview />
+            </div>
+          </Block>
+
+          <Block title="Group funding entries (সঞ্চয় ও সমিতি)" note="সদস্যের নাম + সঞ্চয়ের ধরন/কারণ চিপ + টাকার পরিমাণ · চাঁদা জমা (green) ও উত্তোলন / ব্যয় (rose) (preview: does not save)">
+            <div className="grid gap-4 md:grid-cols-2">
+              <SamityEntryCard mode="deposit" preview />
+              <SamityEntryCard mode="withdraw" preview />
             </div>
           </Block>
 

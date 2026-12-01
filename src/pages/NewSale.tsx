@@ -1,14 +1,17 @@
 import AppLayout from "@/components/AppLayout";
 import NewInvoiceCard from "@/components/NewInvoiceCard";
 import SimpleEntryCard from "@/components/SimpleEntryCard";
+import SamityEntryCard from "@/components/SamityEntryCard";
 import { useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useBusinessProfile } from "@/lib/businessProfile";
 
 export default function NewSale() {
   const { p: profile, v } = useBusinessProfile();
-  // Personal / family accounts record income with just a name and an amount (green for income, rose for expenses).
+  // Personal / family accounts use SimpleEntryCard; samity / group funding uses SamityEntryCard.
   const simple = profile.key === "personal";
+  const samity = profile.key === "samity";
+  const greenCashTab = simple || samity;
   const [params, setParams] = useSearchParams();
   const isCredit = params.get("mode") === "credit";
 
@@ -18,10 +21,23 @@ export default function NewSale() {
     setParams(next, { replace: true });
   };
 
+  const pageTitle = simple
+    ? isCredit
+      ? "খরচ"
+      : "নগদ আয়"
+    : samity
+      ? isCredit
+        ? "উত্তোলন"
+        : "চাঁদা জমা"
+      : v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি");
+
+  const firstTabLabel = samity ? "চাঁদা জমা" : v("নগদ বিক্রি");
+  const secondTabLabel = simple ? "খরচ" : samity ? "উত্তোলন" : v("বাকি বিক্রি");
+
   return (
-    <AppLayout title={simple ? (isCredit ? "খরচ" : "নগদ আয়") : v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি")}>
+    <AppLayout title={pageTitle}>
       <div className="space-y-4">
-        {/* Pill Tab Switcher: নগদ বিক্রি | বাকি বিক্রি */}
+        {/* Pill Tab Switcher */}
         <div
           role="tablist"
           aria-label={v("বিক্রির ধরন")}
@@ -29,7 +45,7 @@ export default function NewSale() {
             "home-card-appear grid grid-cols-2 gap-2 rounded-full p-1 transition-colors",
             isCredit
               ? "bg-rose-100/70 dark:bg-rose-500/15"
-              : simple
+              : greenCashTab
                 ? "bg-emerald-100/70 dark:bg-emerald-500/15"
                 : "bg-brand-100/60 dark:bg-brand-500/15",
           )}
@@ -42,13 +58,13 @@ export default function NewSale() {
             className={cn(
               "flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold transition-colors",
               !isCredit
-                ? simple
+                ? greenCashTab
                   ? "bg-emerald-700 text-white"
                   : "bg-brand-900 text-white"
                 : "text-foreground/75 hover:text-foreground",
             )}
           >
-            <span>{v("নগদ বিক্রি")}</span>
+            <span>{firstTabLabel}</span>
           </button>
           <button
             type="button"
@@ -62,12 +78,14 @@ export default function NewSale() {
                 : "text-foreground/75 hover:text-foreground",
             )}
           >
-            <span>{simple ? "খরচ" : v("বাকি বিক্রি")}</span>
+            <span>{secondTabLabel}</span>
           </button>
         </div>
 
         {simple ? (
           <SimpleEntryCard mode={isCredit ? "expense" : "cash"} />
+        ) : samity ? (
+          <SamityEntryCard mode={isCredit ? "withdraw" : "deposit"} />
         ) : (
           <NewInvoiceCard title={isCredit ? "Due Sale" : "Cash Sale"} />
         )}

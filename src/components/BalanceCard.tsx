@@ -15,12 +15,20 @@ export function BalanceCard({
   income,
   expense,
   defaultRevealed,
+  title = "হিসাব নিকাশ",
+  subtitle = "Net Balance · Tap",
+  incomeLabel = "আয়",
+  expenseLabel = "খরচ",
 }: {
   net: number;
   income: number;
   expense: number;
   /** Start with the amounts visible. Defaults to visible only for the demo account. */
   defaultRevealed?: boolean;
+  title?: string;
+  subtitle?: string;
+  incomeLabel?: string;
+  expenseLabel?: string;
 }) {
   // Demo account: show the seeded amounts immediately (never blank/masked).
   const [revealed, setRevealed] = useState(defaultRevealed ?? isDemoMode());
@@ -58,8 +66,8 @@ export function BalanceCard({
 
       <div className="relative my-auto py-1 sm:py-2">
         <div className="flex items-center justify-between">
-          <p className="text-[12px] font-semibold tracking-wide [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] sm:text-[13px]">হিসাব নিকাশ</p>
-          <p className="text-[10px] uppercase tracking-wider text-white/70 dark:text-amber-100/80">Net Balance · Tap</p>
+          <p className="text-[12px] font-semibold tracking-wide [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] sm:text-[13px]">{title}</p>
+          <p className="text-[10px] uppercase tracking-wider text-white/70 dark:text-amber-100/80">{subtitle}</p>
         </div>
         <p className="relative mt-0.5 text-[26px] font-extrabold leading-none tracking-tight tabular-nums transition-transform duration-200 [text-shadow:0_1px_0_rgba(255,255,255,0.28),0_2px_2px_rgba(0,0,0,0.35),0_4px_10px_rgba(0,0,0,0.25)] group-active:scale-[0.98] sm:mt-1 sm:text-[30px]">
           {revealed ? currency(net) : "৳ ••••"}
@@ -70,13 +78,13 @@ export function BalanceCard({
       <div className="relative grid grid-cols-2 gap-2">
         <div className="flex items-center justify-between gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover:bg-white/15 sm:gap-2 sm:px-3 dark:bg-black/25 dark:ring-amber-200/25">
           <p className="flex items-center gap-1 text-[11px] text-white/70 dark:text-amber-100/80">
-            <span aria-hidden="true" className="select-none text-xs leading-none">↗️</span> আয়
+            <span aria-hidden="true" className="select-none text-xs leading-none">↗️</span> {incomeLabel}
           </p>
           <p className="text-xs font-bold tabular-nums [text-shadow:0_1px_3px_rgba(0,0,0,0.3)] sm:text-sm">{revealed ? currency(income) : "৳ ••••"}</p>
         </div>
         <div className="flex items-center justify-between gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 ring-1 ring-white/15 backdrop-blur-sm transition-colors group-hover:bg-white/15 sm:gap-2 sm:px-3 dark:bg-black/25 dark:ring-amber-200/25">
           <p className="flex items-center gap-1 text-[11px] text-white/70 dark:text-amber-100/80">
-            <span aria-hidden="true" className="select-none text-xs leading-none">↙️</span> খরচ
+            <span aria-hidden="true" className="select-none text-xs leading-none">↙️</span> {expenseLabel}
           </p>
           <p className="text-xs font-bold tabular-nums [text-shadow:0_1px_3px_rgba(0,0,0,0.3)] sm:text-sm">{revealed ? currency(expense) : "৳ ••••"}</p>
         </div>

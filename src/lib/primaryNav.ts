@@ -22,9 +22,10 @@ export type PrimaryNavItem = {
  */
 export function getPrimaryNavItems(profile: BusinessProfile): PrimaryNavItem[] {
   const isPersonal = profile.key === "personal";
+  const usesOutflowTab = isPersonal || profile.key === "samity";
   return [
     { id: "home", title: profile.nav.home, url: "/", emoji: profile.icons.home, end: true },
-    isPersonal
+    usesOutflowTab
       ? { id: "items", title: profile.purchaseExpense, url: "/new-sale?mode=credit", emoji: profile.icons.expenses }
       : { id: "items", title: profile.nav.items, url: "/stocks", emoji: profile.icons.items },
     { id: "sale", title: profile.nav.sale, url: "/new-sale", emoji: profile.icons.sale },
@@ -39,11 +40,11 @@ export function isPrimaryNavActive(
   search: string,
   profile: BusinessProfile,
 ): boolean {
-  const isPersonal = profile.key === "personal";
+  const usesOutflowTab = profile.key === "personal" || profile.key === "samity";
   const isCreditMode = new URLSearchParams(search).get("mode") === "credit";
-  const isPersonalExpense = isPersonal && pathname.startsWith("/new-sale") && isCreditMode;
+  const isOutflowActive = usesOutflowTab && pathname.startsWith("/new-sale") && isCreditMode;
 
-  if (item.url === "/new-sale?mode=credit") return isPersonalExpense;
-  if (item.id === "sale") return pathname.startsWith("/new-sale") && !isPersonalExpense;
+  if (item.url === "/new-sale?mode=credit") return isOutflowActive;
+  if (item.id === "sale") return pathname.startsWith("/new-sale") && !isOutflowActive;
   return item.end ? pathname === item.url : pathname.startsWith(item.url);
 }

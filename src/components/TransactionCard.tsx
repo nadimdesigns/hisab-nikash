@@ -34,11 +34,13 @@ export function buildTransactionsList({
   purchases,
   payments,
   personal,
+  samity = false,
 }: {
   sales: Sale[];
   purchases: Purchase[];
   payments: PaymentEntry[];
   personal: boolean;
+  samity?: boolean;
 }): AllTxn[] {
   const rows: AllTxn[] = [];
   sales.forEach((s) => {
@@ -49,7 +51,7 @@ export function buildTransactionsList({
       type: isCredit ? "Due Sale" : "Cash Sale",
       date: s.date,
       reference: personal ? itemNames || s.customer || "—" : s.customer || "—",
-      summary: `${s.items.length}টি আইটেম`,
+      summary: samity && itemNames ? itemNames : `${s.items.length}টি আইটেম`,
       amount: s.total,
     });
   });
@@ -61,7 +63,12 @@ export function buildTransactionsList({
       type: "Purchase",
       date: p.date,
       reference: personal ? itemNames || supplier || "—" : supplier || "—",
-      summary: personal && supplier && supplier !== itemNames ? supplier : `${p.items.length}টি আইটেম`,
+      summary:
+        samity && itemNames
+          ? itemNames
+          : personal && supplier && supplier !== itemNames
+            ? supplier
+            : `${p.items.length}টি আইটেম`,
       amount: p.total,
     });
   });
