@@ -595,15 +595,21 @@ export default function StyleGuide() {
                   <p className="mb-2 text-sm font-bold text-foreground">{profile.label}</p>
                   <div className="grid grid-cols-5 gap-1 rounded-xl bg-brand-950 p-2 text-center text-[11px] text-white">
                     {[
-                      [profile.icons.home, profile.nav.home],
-                      [profile.icons.items, profile.nav.items],
-                      [profile.icons.sale ?? "৳", profile.nav.sale],
-                      [profile.icons.accounting, profile.nav.accounting],
-                      [profile.icons.people, profile.nav.people],
-                    ].map(([icon, label]) => (
-                      <div key={label} className="flex flex-col items-center gap-1">
-                        <span className="text-lg leading-none">{icon}</span>
-                        <span>{label}</span>
+                      { icon: profile.icons.home, label: profile.nav.home },
+                      profile.key === "personal"
+                        ? { icon: profile.icons.expenses, label: profile.purchaseExpense }
+                        : { icon: profile.icons.items, label: profile.nav.items },
+                      { icon: profile.icons.sale ?? "৳", label: profile.nav.sale },
+                      { icon: profile.icons.accounting, label: profile.nav.accounting },
+                      { icon: profile.icons.people, label: profile.nav.people, coin: profile.key === "personal" },
+                    ].map((tab) => (
+                      <div key={tab.label} className="flex flex-col items-center gap-1">
+                        {tab.coin ? (
+                          <TakaCoinIcon size={20} />
+                        ) : (
+                          <span className="text-lg leading-none">{tab.icon}</span>
+                        )}
+                        <span>{tab.label}</span>
                       </div>
                     ))}
                   </div>

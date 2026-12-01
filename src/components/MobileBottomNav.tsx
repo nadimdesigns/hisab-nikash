@@ -3,28 +3,37 @@ import { useBusinessProfile } from "@/lib/businessProfile";
 import { cn } from "@/lib/utils";
 import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 
-type NavItem = { title: string; url: string; emoji: string; coin?: boolean; end?: boolean };
+type NavItem = { title: string; url: string; emoji: string; coin?: boolean; end?: boolean; isActive?: boolean };
 
 export function MobileBottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
   const { p } = useBusinessProfile();
-  const isSale = location.pathname.startsWith("/new-sale");
+  const isPersonal = p.key === "personal";
+  const isCreditMode = new URLSearchParams(location.search).get("mode") === "credit";
+  const isPersonalExpense = isPersonal && location.pathname.startsWith("/new-sale") && isCreditMode;
+  const isSale = location.pathname.startsWith("/new-sale") && !isPersonalExpense;
 
   // Labels and icons follow what the account is for (shop, salon, samity, school...).
+  // For personal / family accounts, the 2nd tab jumps straight to the খরচ tab next to নগদ আয়.
   const leftItems: NavItem[] = [
     { title: p.nav.home, url: "/", emoji: p.icons.home, end: true },
-    { title: p.nav.items, url: "/stocks", emoji: p.icons.items },
+    isPersonal
+      ? { title: p.purchaseExpense, url: "/new-sale?mode=credit", emoji: p.icons.expenses, isActive: isPersonalExpense }
+      : { title: p.nav.items, url: "/stocks", emoji: p.icons.items },
   ];
   const rightItems: NavItem[] = [
     { title: p.nav.accounting, url: "/accounting", emoji: p.icons.accounting },
-    { title: p.nav.people, url: "/customers", emoji: p.icons.people, coin: p.key === "personal" },
+    { title: p.nav.people, url: "/customers", emoji: p.icons.people, coin: isPersonal },
   ];
 
   const renderItem = (item: NavItem) => {
-    const active = item.end
-      ? location.pathname === item.url
-      : location.pathname.startsWith(item.url);
+    const active =
+      item.isActive !== undefined
+        ? item.isActive
+        : item.end
+          ? location.pathname === item.url
+          : location.pathname.startsWith(item.url);
     return (
       <li key={item.title} className="flex justify-center">
         <NavLink
