@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import RequireAuth from "./components/RequireAuth";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { AndroidBackHandler } from "./components/AndroidBackHandler";
 import { useAppUpdater } from "./lib/appUpdate";
 import { useCloudSync } from "./lib/cloudSync";
 import { routeLoaders } from "./lib/routePrefetch";
@@ -68,6 +69,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToTop />
+          <AndroidBackHandler />
           <AppUpdater />
           <CloudSync />
           <GlobalQuickSearch />
