@@ -806,6 +806,32 @@ export default function CustomersPanel() {
                   ))}
                 </ul>
               )}
+
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => {
+                  setTab("new");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="home-card-appear mt-4 h-12 w-full gap-2 rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 font-bold text-white transition-all hover:from-brand-600 hover:via-brand-500 hover:to-brand-400 active:scale-[0.98]"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5 shrink-0 text-white"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="M12 5v14" />
+                </svg>
+                <span className="truncate">{v("নতুন কাস্টমার")}</span>
+              </Button>
             </CardContent>
           </Card>
         )}
