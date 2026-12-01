@@ -3,17 +3,19 @@ import NewInvoiceCard from "@/components/NewInvoiceCard";
 import SimpleEntryCard from "@/components/SimpleEntryCard";
 import SamityEntryCard from "@/components/SamityEntryCard";
 import SalonEntryCard from "@/components/SalonEntryCard";
+import EducationEntryCard from "@/components/EducationEntryCard";
 import { useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useBusinessProfile } from "@/lib/businessProfile";
 
 export default function NewSale() {
   const { p: profile, v } = useBusinessProfile();
-  // Personal / family -> SimpleEntryCard; samity -> SamityEntryCard; salon -> SalonEntryCard.
+  // Personal -> SimpleEntryCard; samity -> SamityEntryCard; salon -> SalonEntryCard; education -> EducationEntryCard.
   const simple = profile.key === "personal";
   const samity = profile.key === "samity";
   const salon = profile.key === "salon";
-  const greenCashTab = simple || samity || salon;
+  const education = profile.key === "education";
+  const greenCashTab = simple || samity || salon || education;
   const [params, setParams] = useSearchParams();
   const isCredit = params.get("mode") === "credit";
 
@@ -35,10 +37,14 @@ export default function NewSale() {
         ? isCredit
           ? "সেলুন খরচ"
           : "নগদ বিল"
-        : v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি");
+        : education
+          ? isCredit
+            ? "প্রতিষ্ঠান খরচ"
+            : "ফি আদায়"
+          : v(isCredit ? "বাকি বিক্রি" : "নগদ বিক্রি");
 
-  const firstTabLabel = samity ? "চাঁদা জমা" : salon ? "নগদ বিল" : v("নগদ বিক্রি");
-  const secondTabLabel = simple || salon ? "খরচ" : samity ? "উত্তোলন" : v("বাকি বিক্রি");
+  const firstTabLabel = samity ? "চাঁদা জমা" : salon ? "নগদ বিল" : education ? "ফি আদায়" : v("নগদ বিক্রি");
+  const secondTabLabel = simple || salon || education ? "খরচ" : samity ? "উত্তোলন" : v("বাকি বিক্রি");
 
   return (
     <AppLayout title={pageTitle}>
@@ -94,6 +100,8 @@ export default function NewSale() {
           <SamityEntryCard mode={isCredit ? "withdraw" : "deposit"} />
         ) : salon ? (
           <SalonEntryCard mode={isCredit ? "expense" : "bill"} />
+        ) : education ? (
+          <EducationEntryCard mode={isCredit ? "expense" : "fee"} />
         ) : (
           <NewInvoiceCard title={isCredit ? "Due Sale" : "Cash Sale"} />
         )}

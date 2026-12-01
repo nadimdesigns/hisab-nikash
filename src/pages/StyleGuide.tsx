@@ -3,6 +3,7 @@ import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 import { TransactionCard } from "@/components/TransactionCard";
 import SamityEntryCard from "@/components/SamityEntryCard";
 import SalonEntryCard from "@/components/SalonEntryCard";
+import EducationEntryCard from "@/components/EducationEntryCard";
 import { getPrimaryNavItems } from "@/lib/primaryNav";
 import { useTheme } from "next-themes";
 import { toast as sonnerToast } from "sonner";
@@ -663,6 +664,13 @@ export default function StyleGuide() {
             <div className="grid gap-4 md:grid-cols-2">
               <SalonEntryCard mode="bill" preview />
               <SalonEntryCard mode="expense" preview />
+            </div>
+          </Block>
+
+          <Block title="Education entries (শিক্ষা প্রতিষ্ঠান)" note="শিক্ষার্থীর নাম + একাধিক ফি বাছাই (ফি আদায় = green) ও প্রতিষ্ঠান খরচ (rose) (preview: does not save)">
+            <div className="grid gap-4 md:grid-cols-2">
+              <EducationEntryCard mode="fee" preview />
+              <EducationEntryCard mode="expense" preview />
             </div>
           </Block>
 
