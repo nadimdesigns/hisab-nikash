@@ -84,6 +84,14 @@ bottom-nav / sidebar labels and icons, the page titles, the shop words, and whet
 a stock-only part (stock fields, filters, low-stock cards), gate it on `profile.tracksStock`; the shop store skips stock
 bookkeeping for accounts that do not track stock (`currentProfile()` in `store/shop.ts`).
 
+## Desktop sidebar & mobile bottom nav: always the exact same 5 items (`src/lib/primaryNav.ts`)
+
+The desktop left sidebar (`src/components/AppSidebar.tsx`) and the mobile bottom bar (`src/components/MobileBottomNav.tsx`)
+**must always show the exact same 5 nav items** (same order, labels, icons including `TakaCoinIcon`, URLs, and active-state
+rules) for every account type. Both components and `/style-guide` read from `getPrimaryNavItems` / `isPrimaryNavActive` in
+`src/lib/primaryNav.ts`. Never add, rename, reorder, or change a nav item in only one of them — always update `primaryNav.ts`
+so desktop and mobile stay 100% synced.
+
 ## The account type is permanent and lives on the server (`src/lib/accountType.ts`)
 
 The type picked at signup is stored with the account (`user_metadata.shop_type`, set right after the account is created) and every

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TakaCoinIcon } from "@/components/TakaCoinIcon";
+import { getPrimaryNavItems } from "@/lib/primaryNav";
 import { useTheme } from "next-themes";
 import { toast as sonnerToast } from "sonner";
 import { toast } from "@/hooks/use-toast";
@@ -588,28 +589,20 @@ export default function StyleGuide() {
             </div>
           </Block>
 
-          <Block title="Account type words and icons" note="What the account is for (onboarding) sets the bottom-nav labels/icons and the words on every screen (src/lib/businessProfile.ts)">
+          <Block title="Account type words and icons" note="Shared 5-item nav (src/lib/primaryNav.ts) — synced across mobile bottom nav and desktop left sidebar">
             <div className="grid gap-3">
               {Object.values(PROFILES).map((profile) => (
                 <div key={profile.key} className="rounded-2xl border border-brand-200 bg-white/70 p-3 dark:border-brand-500/25 dark:bg-white/5">
                   <p className="mb-2 text-sm font-bold text-foreground">{profile.label}</p>
                   <div className="grid grid-cols-5 gap-1 rounded-xl bg-brand-950 p-2 text-center text-[11px] text-white">
-                    {[
-                      { icon: profile.icons.home, label: profile.nav.home },
-                      profile.key === "personal"
-                        ? { icon: profile.icons.expenses, label: profile.purchaseExpense }
-                        : { icon: profile.icons.items, label: profile.nav.items },
-                      { icon: profile.icons.sale ?? "৳", label: profile.nav.sale },
-                      { icon: profile.icons.accounting, label: profile.nav.accounting },
-                      { icon: profile.icons.people, label: profile.nav.people, coin: profile.key === "personal" },
-                    ].map((tab) => (
-                      <div key={tab.label} className="flex flex-col items-center gap-1">
+                    {getPrimaryNavItems(profile).map((tab) => (
+                      <div key={tab.id} className="flex flex-col items-center gap-1">
                         {tab.coin ? (
                           <TakaCoinIcon size={20} />
                         ) : (
-                          <span className="text-lg leading-none">{tab.icon}</span>
+                          <span className="text-lg leading-none">{tab.emoji ?? "৳"}</span>
                         )}
-                        <span>{tab.label}</span>
+                        <span>{tab.title}</span>
                       </div>
                     ))}
                   </div>

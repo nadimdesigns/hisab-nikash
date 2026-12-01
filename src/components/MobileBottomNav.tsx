@@ -3,40 +3,22 @@ import { useBusinessProfile } from "@/lib/businessProfile";
 import { cn } from "@/lib/utils";
 import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 import { prefetchRoute } from "@/lib/routePrefetch";
-
-type NavItem = { title: string; url: string; emoji: string; coin?: boolean; end?: boolean; isActive?: boolean };
+import { getPrimaryNavItems, isPrimaryNavActive, type PrimaryNavItem } from "@/lib/primaryNav";
 
 export function MobileBottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
   const { p } = useBusinessProfile();
-  const isPersonal = p.key === "personal";
-  const isCreditMode = new URLSearchParams(location.search).get("mode") === "credit";
-  const isPersonalExpense = isPersonal && location.pathname.startsWith("/new-sale") && isCreditMode;
-  const isSale = location.pathname.startsWith("/new-sale") && !isPersonalExpense;
+  const items = getPrimaryNavItems(p);
+  const leftItems = items.slice(0, 2);
+  const centerItem = items[2];
+  const rightItems = items.slice(3, 5);
+  const isSale = isPrimaryNavActive(centerItem, location.pathname, location.search, p);
 
-  // Labels and icons follow what the account is for (shop, salon, samity, school...).
-  // For personal / family accounts, the 2nd tab jumps straight to the খরচ tab next to নগদ আয়.
-  const leftItems: NavItem[] = [
-    { title: p.nav.home, url: "/", emoji: p.icons.home, end: true },
-    isPersonal
-      ? { title: p.purchaseExpense, url: "/new-sale?mode=credit", emoji: p.icons.expenses, isActive: isPersonalExpense }
-      : { title: p.nav.items, url: "/stocks", emoji: p.icons.items },
-  ];
-  const rightItems: NavItem[] = [
-    { title: p.nav.accounting, url: "/accounting", emoji: p.icons.accounting },
-    { title: p.nav.people, url: "/customers", emoji: p.icons.people, coin: isPersonal },
-  ];
-
-  const renderItem = (item: NavItem) => {
-    const active =
-      item.isActive !== undefined
-        ? item.isActive
-        : item.end
-          ? location.pathname === item.url
-          : location.pathname.startsWith(item.url);
+  const renderItem = (item: PrimaryNavItem) => {
+    const active = isPrimaryNavActive(item, location.pathname, location.search, p);
     return (
-      <li key={item.title} className="flex justify-center">
+      <li key={item.id} className="flex justify-center">
         <NavLink
           to={item.url}
           end={item.end}

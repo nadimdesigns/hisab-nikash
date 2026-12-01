@@ -1,5 +1,6 @@
 import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
+import { TakaCoinIcon } from "@/components/TakaCoinIcon";
 import { APP_NAME, NAV } from "@/lib/copy";
 import { useBusinessProfile } from "@/lib/businessProfile";
 import {
@@ -17,18 +18,13 @@ import {
 import { typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { prefetchRoute } from "@/lib/routePrefetch";
+import { getPrimaryNavItems, isPrimaryNavActive } from "@/lib/primaryNav";
 
 export function AppSidebar() {
   const { state } = useSidebar();
-  const { p, v } = useBusinessProfile();
-  const items = [
-    { title: p.nav.home, url: "/", emoji: p.icons.home, end: true },
-    { title: p.nav.items, url: "/stocks", emoji: p.icons.items },
-    { title: p.nav.people, url: "/customers", emoji: p.icons.people },
-    { title: v(NAV.purchases), url: "/accounting?tab=purchase", emoji: p.icons.purchases },
-    { title: NAV.expenses, url: "/accounting?tab=payment", emoji: p.icons.expenses },
-    { title: p.nav.accounting, url: "/accounting", emoji: p.icons.accounting },
-  ];
+  const { p } = useBusinessProfile();
+  // Always synced with MobileBottomNav (same 5 items, labels, icons, URLs and active states).
+  const items = getPrimaryNavItems(p);
   const collapsed = state === "collapsed";
   const location = useLocation();
   // Force the design-system Body token on every nav row so the sidebar
@@ -54,11 +50,9 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => {
-                const active = item.end
-                  ? location.pathname === item.url
-                  : location.pathname.startsWith(item.url);
+                const active = isPrimaryNavActive(item, location.pathname, location.search, p);
                 return (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
                       asChild
                       isActive={active}
@@ -71,9 +65,13 @@ export function AppSidebar() {
                         onPointerDown={() => prefetchRoute(item.url)}
                         onMouseEnter={() => prefetchRoute(item.url)}
                       >
-                        <span aria-hidden="true" className="text-lg leading-none select-none">
-                          {item.emoji}
-                        </span>
+                        {item.coin ? (
+                          <TakaCoinIcon size={20} className="shrink-0 select-none" />
+                        ) : (
+                          <span aria-hidden="true" className="text-lg leading-none select-none">
+                            {item.emoji ?? "৳"}
+                          </span>
+                        )}
                         {!collapsed && (
                           <span className={cn(navBodyClass, "!text-sidebar-foreground")}>{item.title}</span>
                         )}
