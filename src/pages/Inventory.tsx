@@ -187,6 +187,26 @@ export default function Inventory() {
     });
   };
 
+  const [quickCustomItem, setQuickCustomItem] = useState("");
+
+  const handleAddQuickCustomItem = () => {
+    const name = quickCustomItem.trim();
+    if (!name) return;
+    handleAddFromCatalog([
+      {
+        id: `custom-${Date.now().toString(36)}`,
+        name,
+        category: "অন্যান্য",
+        unit: "piece",
+        costPrice: 0,
+        sellPrice: 0,
+        initialStock: 1,
+        reorderLevel: 5,
+      },
+    ]);
+    setQuickCustomItem("");
+  };
+
   const tabListRef = useRef<HTMLDivElement>(null);
 
   const categoryOptions = useMemo(() => [
@@ -474,6 +494,32 @@ export default function Inventory() {
                       </span>
                     </button>
                   ))}
+
+                  {/* Last item: custom item name input with "অন্যান্য" placeholder */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleAddQuickCustomItem();
+                    }}
+                    className="flex items-center justify-between gap-1.5 rounded-2xl border border-dashed border-brand-300 bg-white/85 px-3 py-2 focus-within:border-brand-600 focus-within:ring-1 focus-within:ring-brand-600/40 dark:border-brand-500/35 dark:bg-white/10"
+                  >
+                    <input
+                      type="text"
+                      value={quickCustomItem}
+                      onChange={(e) => setQuickCustomItem(e.target.value)}
+                      placeholder="অন্যান্য"
+                      aria-label="অন্যান্য পণ্যের নাম"
+                      className="w-full min-w-0 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground/70"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!quickCustomItem.trim()}
+                      aria-label="কাস্টম পণ্য যোগ করুন"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white transition-all hover:bg-brand-700 active:scale-95 disabled:opacity-35"
+                    >
+                      +
+                    </button>
+                  </form>
                 </div>
               </div>
             ) : null}

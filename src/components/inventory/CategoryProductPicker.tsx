@@ -22,13 +22,17 @@ export function CategoryProductPicker({
   preview?: boolean;
 }) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [customName, setCustomName] = useState("");
 
   // Reset selection when switching between empty category tabs.
   useEffect(() => {
     setSelectedIds([]);
+    setCustomName("");
   }, [category]);
 
   const allSelected = items.length > 0 && selectedIds.length === items.length;
+  const trimmedCustom = customName.trim();
+  const totalCount = selectedIds.length + (trimmedCustom ? 1 : 0);
 
   const toggle = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -39,10 +43,23 @@ export function CategoryProductPicker({
   };
 
   const handleConfirm = () => {
-    if (preview || selectedIds.length === 0) return;
-    const chosen = items.filter((i) => selectedIds.includes(i.id));
+    if (preview || totalCount === 0) return;
+    const chosen: OnboardingProductTemplate[] = items.filter((i) => selectedIds.includes(i.id));
+    if (trimmedCustom) {
+      chosen.push({
+        id: `custom-${Date.now().toString(36)}`,
+        name: trimmedCustom,
+        category,
+        unit: "piece",
+        costPrice: 0,
+        sellPrice: 0,
+        initialStock: 1,
+        reorderLevel: 5,
+      });
+    }
     onAddSelected(chosen);
     setSelectedIds([]);
+    setCustomName("");
   };
 
   return (
@@ -104,17 +121,55 @@ export function CategoryProductPicker({
             </li>
           );
         })}
+
+        {/* Last item: custom item name input with "অন্যান্য" placeholder */}
+        <li>
+          <div
+            className={cn(
+              "flex h-full min-h-[58px] w-full items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 transition-all",
+              trimmedCustom
+                ? "border-brand-600 bg-brand-600/10 ring-1 ring-brand-600/40 dark:bg-brand-500/20"
+                : "border-dashed border-brand-300 bg-white/85 focus-within:border-brand-600 focus-within:ring-1 focus-within:ring-brand-600/40 dark:border-brand-500/35 dark:bg-white/5",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold transition-colors",
+                trimmedCustom
+                  ? "border-brand-600 bg-brand-600 text-white"
+                  : "border-muted-foreground/40 bg-white dark:bg-white/10",
+              )}
+            >
+              {trimmedCustom ? "✓" : "+"}
+            </span>
+            <input
+              type="text"
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && trimmedCustom) {
+                  e.preventDefault();
+                  handleConfirm();
+                }
+              }}
+              placeholder="অন্যান্য"
+              aria-label="অন্যান্য পণ্যের নাম"
+              className="w-full min-w-0 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground/70"
+            />
+          </div>
+        </li>
       </ul>
 
       <Button
         type="button"
         size="lg"
-        disabled={!preview && selectedIds.length === 0}
+        disabled={!preview && totalCount === 0}
         onClick={handleConfirm}
         className="h-12 w-full rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 font-bold text-white transition-all hover:from-brand-600 hover:via-brand-500 hover:to-brand-400 active:scale-[0.98]"
       >
-        {selectedIds.length > 0
-          ? `${bnNumber(selectedIds.length)}টি পণ্য স্টকে যোগ করুন`
+        {totalCount > 0
+          ? `${bnNumber(totalCount)}টি পণ্য স্টকে যোগ করুন`
           : "কমপক্ষে ১টি পণ্য বাছাই করুন"}
       </Button>
     </div>
