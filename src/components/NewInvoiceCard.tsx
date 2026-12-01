@@ -52,7 +52,9 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
   const total = useMemo(() => items.reduce((s, i) => s + i.qty * i.unitPrice, 0), [items]);
 
   const addItemFor = (productId: string, quantity: number) => {
-    const m = products.find((x) => x.id === productId);
+    const m =
+      products.find((x) => x.id === productId) ??
+      useShop.getState().products.find((x) => x.id === productId);
     if (!m) return;
     if (quantity <= 0) return;
     if (profile.tracksStock && m.stock < quantity) {

@@ -278,7 +278,9 @@ export function PurchaseEntryCard() {
   );
 
   const handlePick = (id: string) => {
-    const m = products.find((x) => x.id === id);
+    const m =
+      products.find((x) => x.id === id) ??
+      useShop.getState().products.find((x) => x.id === id);
     if (!m) return;
     setPickId(id);
     setCost(m.costPrice);

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { currency } from "@/lib/format";
-import type { Product } from "@/store/shop";
+import { useShop, type Product } from "@/store/shop";
 import { typography } from "@/lib/typography";
 import { useBusinessProfile } from "@/lib/businessProfile";
 
@@ -38,6 +38,7 @@ export function ProductPickerSheet({
   const { p: profile, v } = useBusinessProfile();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [customName, setCustomName] = useState("");
 
   const selected = products.find((m) => m.id === value);
 
@@ -47,14 +48,90 @@ export function ProductPickerSheet({
     return products.filter((m) => m.name.toLowerCase().includes(q));
   }, [products, query]);
 
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (!next) {
+      setQuery("");
+      setCustomName("");
+    }
+  };
+
   const handlePick = (id: string) => {
     onChange(id);
     setOpen(false);
     setQuery("");
+    setCustomName("");
   };
 
+  const handleAddCustom = () => {
+    const trimmed = customName.trim();
+    if (!trimmed) return;
+
+    const lower = trimmed.toLowerCase();
+    const existing = products.find((m) => m.name.trim().toLowerCase() === lower);
+    if (existing) {
+      const disabled = profile.tracksStock && disableOutOfStock && existing.stock === 0;
+      if (!disabled) {
+        handlePick(existing.id);
+        return;
+      }
+    }
+
+    const d = new Date();
+    d.setMonth(d.getMonth() + 10);
+    const expiry = d.toISOString().slice(0, 10);
+    const sku = `CUS-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+
+    const prevCount = useShop.getState().products.length;
+    useShop.getState().addProduct({
+      name: trimmed,
+      sku,
+      category: "অন্যান্য",
+      unit: "piece",
+      batch: "",
+      expiry,
+      stock: 100,
+      reorderLevel: 5,
+      costPrice: 0,
+      sellPrice: 0,
+    });
+
+    const latest = useShop.getState().products;
+    const created = latest.length > prevCount ? latest[0] : undefined;
+    if (created) {
+      handlePick(created.id);
+    }
+  };
+
+  const customInputForm = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleAddCustom();
+      }}
+      className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-dashed border-brand-300 bg-brand-50/40 px-3 py-2 focus-within:border-brand-600 focus-within:ring-1 focus-within:ring-brand-600/40 dark:border-brand-500/35 dark:bg-white/10"
+    >
+      <input
+        type="text"
+        value={customName}
+        onChange={(e) => setCustomName(e.target.value)}
+        placeholder="অন্যান্য"
+        aria-label="অন্যান্য পণ্যের নাম"
+        className="w-full min-w-0 bg-transparent text-sm font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/75"
+      />
+      <button
+        type="submit"
+        disabled={!customName.trim()}
+        aria-label="কাস্টম পণ্য যোগ করুন"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white transition-all hover:bg-brand-700 active:scale-95 disabled:opacity-35"
+      >
+        +
+      </button>
+    </form>
+  );
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button
           type="button"
@@ -94,9 +171,12 @@ export function ProductPickerSheet({
 
         <div className="-mt-1 flex-1 overflow-y-auto px-3 pb-6">
           {filtered.length === 0 ? (
-            <p className={typography("body-muted", "py-6 text-center")}>
-              {v("কোনো পণ্য পাওয়া যায়নি।")}
-            </p>
+            <div className="space-y-2 px-1">
+              <p className={typography("body-muted", "py-4 text-center")}>
+                {v("কোনো পণ্য পাওয়া যায়নি।")}
+              </p>
+              {customInputForm}
+            </div>
           ) : (
             <ul className="space-y-1">
               {filtered.map((m) => {
@@ -126,6 +206,7 @@ export function ProductPickerSheet({
                   </li>
                 );
               })}
+              <li className="px-1 pt-1">{customInputForm}</li>
             </ul>
           )}
         </div>
