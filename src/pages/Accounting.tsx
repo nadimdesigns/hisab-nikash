@@ -74,7 +74,10 @@ export default function Accounting() {
   const hydrated = useShopHydrated();
 
   const [searchParams, setSearchParams] = useSearchParams();
+  // Personal / family accounts only have the single "সব হিসাব" list (no জমা / খরচ tabs).
+  const listOnly = profile.key === "personal";
   const resolveTab = (params: URLSearchParams): AccountingTab => {
+    if (listOnly) return "list";
     const t = params.get("tab");
     if (t === "payment") return "payment";
     if (t === "purchase" || params.get("new") === "1") return "purchase";
@@ -397,6 +400,8 @@ export default function Accounting() {
                 </span>
               )}
             </button>
+            {!listOnly && (
+              <>
             <button
               type="button"
               role="tab"
@@ -435,6 +440,8 @@ export default function Accounting() {
                 </span>
               )}
             </button>
+              </>
+            )}
           </div>
 
           <Select
