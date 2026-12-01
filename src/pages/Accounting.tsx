@@ -71,7 +71,7 @@ export default function Accounting() {
   const filteredAllTransactions = useMemo(() => {
     return allTransactionsList.filter((t) => {
       if (allTypeFilter === "all") return true;
-      if (allTypeFilter === "Expense") return EXPENSE_ALIASES.includes(t.type);
+      if (allTypeFilter === "Purchase") return EXPENSE_ALIASES.includes(t.type);
       return t.type === allTypeFilter;
     });
   }, [allTransactionsList, allTypeFilter]);
@@ -79,16 +79,14 @@ export default function Accounting() {
   const filterSums = useMemo(() => {
     let allSum = 0;
     let purchaseSum = 0;
-    let expenseSum = 0;
     let cashSaleSum = 0;
     let dueSaleSum = 0;
     let paymentSum = 0;
 
     allTransactionsList.forEach((t) => {
       allSum += t.amount;
-      if (t.type === "Purchase") purchaseSum += t.amount;
-      if (EXPENSE_ALIASES.includes(t.type)) expenseSum += t.amount;
-      if (t.type === "Cash Sale") cashSaleSum += t.amount;
+      if (EXPENSE_ALIASES.includes(t.type)) purchaseSum += t.amount;
+      else if (t.type === "Cash Sale") cashSaleSum += t.amount;
       else if (t.type === "Due Sale") dueSaleSum += t.amount;
       else if (t.type === "New Payment") paymentSum += t.amount;
     });
@@ -96,7 +94,7 @@ export default function Accounting() {
     return {
       all: allSum,
       Purchase: purchaseSum,
-      Expense: expenseSum,
+      Expense: purchaseSum,
       "Cash Sale": cashSaleSum,
       "Due Sale": dueSaleSum,
       "New Payment": paymentSum,
@@ -172,18 +170,6 @@ export default function Accounting() {
                   {getFilterAmountNode("all")}
                 </div>
               </SelectItem>
-              <SelectItem value="Purchase" className="rounded-xl py-2.5 pr-3">
-                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>{v("ক্রয়")}</span>
-                  {getFilterAmountNode("Purchase")}
-                </div>
-              </SelectItem>
-              <SelectItem value="Expense" className="rounded-xl py-2.5 pr-3">
-                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>খরচ</span>
-                  {getFilterAmountNode("Expense")}
-                </div>
-              </SelectItem>
               <SelectItem value="Cash Sale" className="rounded-xl py-2.5 pr-3">
                 <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
                   <span>{v("নগদ বিক্রি")}</span>
@@ -198,8 +184,14 @@ export default function Accounting() {
               </SelectItem>
               <SelectItem value="New Payment" className="rounded-xl py-2.5 pr-3">
                 <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
-                  <span>নগদ পেমেন্ট</span>
+                  <span>টাকা জমা</span>
                   {getFilterAmountNode("New Payment")}
+                </div>
+              </SelectItem>
+              <SelectItem value="Purchase" className="rounded-xl py-2.5 pr-3">
+                <div className="flex w-full min-w-[180px] items-center justify-between gap-4">
+                  <span>{v("ক্রয় / খরচ")}</span>
+                  {getFilterAmountNode("Purchase")}
                 </div>
               </SelectItem>
             </SelectContent>
