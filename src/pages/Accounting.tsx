@@ -100,8 +100,12 @@ export default function Accounting() {
   const filterTabs: { id: FilterTabKey; label: string; rose?: boolean }[] = [
     { id: "all", label: "সব হিসাব" },
     { id: "Cash Sale", label: v("নগদ বিক্রি") },
-    ...(!isPersonal ? [{ id: "Due Sale" as const, label: v("বাকি বিক্রি"), rose: true }] : []),
-    { id: "New Payment", label: "টাকা জমা" },
+    ...(!isPersonal
+      ? [
+          { id: "Due Sale" as const, label: v("বাকি বিক্রি"), rose: true },
+          { id: "New Payment" as const, label: "টাকা জমা" },
+        ]
+      : []),
     { id: "Purchase", label: v("ক্রয় / খরচ"), rose: true },
   ];
 
