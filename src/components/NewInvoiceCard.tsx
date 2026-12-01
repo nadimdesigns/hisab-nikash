@@ -232,7 +232,7 @@ export default function NewInvoiceCard({ className, title = "Cash Sale" }: { cla
       <div className="mt-6 px-5 sm:px-6">
         {items.length === 0 ? (
           <div
-            className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-white/70 p-8 transition-colors ${tone.emptyHover}`}
+            className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-white/70 p-8 transition-colors dark:border-white/15 dark:bg-white/5 ${tone.emptyHover}`}
           >
             <p className="text-xs font-medium text-muted-foreground">এখনো কোনো আইটেম যোগ হয়নি</p>
           </div>
