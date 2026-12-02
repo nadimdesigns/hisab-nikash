@@ -266,42 +266,85 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
             aria-label={tone.fundLabel}
             className="grid grid-cols-2 gap-x-3 gap-y-2.5"
           >
-            {fundOptions.map((opt) => (
-              <label
-                key={opt}
-                className="flex cursor-pointer items-start gap-1.5 text-xs leading-snug text-foreground select-none"
-              >
+            {fundOptions.map((opt) => {
+              const checked = !isOtherSelected && fundType === opt;
+              return (
+                <label
+                  key={opt}
+                  className="flex cursor-pointer items-start gap-1.5 text-xs leading-snug text-foreground select-none"
+                >
+                  <input
+                    type="radio"
+                    name={`samity-fund-radio-${mode}`}
+                    value={opt}
+                    checked={checked}
+                    onChange={() => {
+                      setIsOtherSelected(false);
+                      setFundType(opt);
+                    }}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-white transition-colors dark:bg-transparent",
+                      isWithdraw
+                        ? checked
+                          ? "border-rose-600 dark:border-rose-400"
+                          : "border-rose-500/75 dark:border-rose-400/70"
+                        : checked
+                          ? "border-emerald-600 dark:border-emerald-400"
+                          : "border-emerald-600/75 dark:border-emerald-400/70",
+                    )}
+                  >
+                    {checked && (
+                      <span
+                        className={cn(
+                          "h-2 w-2 rounded-full",
+                          isWithdraw ? "bg-rose-600 dark:bg-rose-400" : "bg-emerald-600 dark:bg-emerald-400",
+                        )}
+                      />
+                    )}
+                  </span>
+                  <span className="min-w-0 break-words font-medium">{opt}</span>
+                </label>
+              );
+            })}
+
+            <div className="col-span-2 flex items-center gap-2 pt-0.5">
+              <label className="relative flex cursor-pointer items-center">
                 <input
                   type="radio"
                   name={`samity-fund-radio-${mode}`}
-                  value={opt}
-                  checked={!isOtherSelected && fundType === opt}
-                  onChange={() => {
-                    setIsOtherSelected(false);
-                    setFundType(opt);
-                  }}
-                  className={cn(
-                    "mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer",
-                    isWithdraw ? "accent-rose-600" : "accent-emerald-600",
-                  )}
+                  value="__other__"
+                  checked={isOtherSelected}
+                  onChange={() => setIsOtherSelected(true)}
+                  aria-label="অন্যান্য"
+                  className="peer sr-only"
                 />
-                <span className="min-w-0 break-words font-medium">{opt}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-white transition-colors dark:bg-transparent",
+                    isWithdraw
+                      ? isOtherSelected
+                        ? "border-rose-600 dark:border-rose-400"
+                        : "border-rose-500/75 dark:border-rose-400/70"
+                      : isOtherSelected
+                        ? "border-emerald-600 dark:border-emerald-400"
+                        : "border-emerald-600/75 dark:border-emerald-400/70",
+                  )}
+                >
+                  {isOtherSelected && (
+                    <span
+                      className={cn(
+                        "h-2 w-2 rounded-full",
+                        isWithdraw ? "bg-rose-600 dark:bg-rose-400" : "bg-emerald-600 dark:bg-emerald-400",
+                      )}
+                    />
+                  )}
+                </span>
               </label>
-            ))}
-
-            <div className="col-span-2 flex items-center gap-2 pt-0.5">
-              <input
-                type="radio"
-                name={`samity-fund-radio-${mode}`}
-                value="__other__"
-                checked={isOtherSelected}
-                onChange={() => setIsOtherSelected(true)}
-                aria-label="অন্যান্য"
-                className={cn(
-                  "h-3.5 w-3.5 shrink-0 cursor-pointer",
-                  isWithdraw ? "accent-rose-600" : "accent-emerald-600",
-                )}
-              />
               <div
                 className={cn(
                   "flex flex-1 items-center gap-1.5 rounded-xl border bg-white px-3 py-1.5 transition-colors dark:bg-white/10",

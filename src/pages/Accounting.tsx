@@ -99,7 +99,7 @@ export default function Accounting() {
 
   const filterTabs: { id: FilterTabKey; label: string; rose?: boolean }[] = [
     { id: "all", label: "সব হিসাব" },
-    { id: "Cash Sale", label: v("নগদ বিক্রি") },
+    { id: "Cash Sale", label: isSamity ? "চাঁদা জমা" : v("নগদ বিক্রি") },
     ...(!isPersonal && !isSamity
       ? [
           { id: "Due Sale" as const, label: v("বাকি বিক্রি"), rose: true },
@@ -193,7 +193,7 @@ export default function Accounting() {
                 <TransactionCard
                   key={t.id}
                   txn={t}
-                  typeLabel={v(TXN_TYPE_LABEL[t.type])}
+                  typeLabel={isSamity && t.type === "Cash Sale" ? "চাঁদা জমা" : v(TXN_TYPE_LABEL[t.type])}
                   delayMs={Math.min(idx, 12) * 45 + 100}
                 />
               ))}
