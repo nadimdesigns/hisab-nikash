@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useShop } from "@/store/shop";
 import { useAuth } from "@/lib/auth";
 import { currency, formatDate } from "@/lib/format";
@@ -58,7 +65,7 @@ const TONE = {
     cta: "from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700",
     ctaLabel: "চাঁদা জমা সংরক্ষণ",
     memberLabel: "সদস্যের নাম",
-    memberPlaceholder: "সদস্যের নাম লিখুন",
+    memberPlaceholder: "সদস্য নির্বাচন করুন...",
     fundLabel: "সঞ্চয়ের ধরন / খাত",
   },
   withdraw: {
@@ -71,7 +78,7 @@ const TONE = {
     cta: "from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700",
     ctaLabel: "উত্তোলন সংরক্ষণ",
     memberLabel: "সদস্য / প্রাপকের নাম",
-    memberPlaceholder: "সদস্য বা প্রাপকের নাম লিখুন",
+    memberPlaceholder: "সদস্য নির্বাচন করুন...",
     fundLabel: "উত্তোলন / ব্যয়ের কারণ",
   },
 } as const;
@@ -150,7 +157,7 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
 
   const save = () => {
     if (preview) return;
-    if (!member.trim()) return void toast({ title: "সদস্যের নাম লিখুন", variant: "destructive" });
+    if (!member.trim()) return void toast({ title: "সদস্য নির্বাচন করুন", variant: "destructive" });
     if (!activeFundType) return void toast({ title: "খাত বা কারণ নির্বাচন করুন", variant: "destructive" });
     if (!(value > 0)) return void toast({ title: "টাকার পরিমাণ লিখুন", variant: "destructive" });
 
@@ -207,24 +214,47 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
           save();
         }}
       >
-        <div>
-          <label htmlFor={`samity-member-${mode}`} className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-            {tone.memberLabel}
-          </label>
-          <Input
-            id={`samity-member-${mode}`}
-            value={member}
-            onChange={(e) => setMember(e.target.value)}
-            list={`samity-members-${mode}`}
-            placeholder={tone.memberPlaceholder}
-            autoComplete="off"
-            className={`h-[46px] rounded-xl bg-white dark:bg-white/10 ${tone.focus}`}
-          />
-          <datalist id={`samity-members-${mode}`}>
-            {memberSuggestions.map((n) => (
-              <option key={n} value={n} />
-            ))}
-          </datalist>
+        <div className="grid grid-cols-12 gap-2">
+          <div className="col-span-9 min-w-0">
+            <label className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
+              {tone.memberLabel}
+            </label>
+            <Select value={member} onValueChange={setMember}>
+              <SelectTrigger className={`h-[46px] rounded-xl bg-white dark:bg-white/10 ${tone.focus}`}>
+                <SelectValue placeholder={tone.memberPlaceholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {memberSuggestions.length === 0 ? (
+                  <div className={typography("body-muted", "px-3 py-2")}>
+                    এখনো কোনো সদস্য নেই। সদস্য পেজ থেকে যোগ করুন।
+                  </div>
+                ) : (
+                  memberSuggestions.map((n) => (
+                    <SelectItem key={n} value={n}>
+                      {n}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="col-span-3 min-w-0">
+            <label htmlFor={`samity-amount-${mode}`} className="mb-1.5 ml-1 block truncate text-xs font-semibold text-muted-foreground">
+              টাকা (৳)
+            </label>
+            <Input
+              id={`samity-amount-${mode}`}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="any"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="৳০"
+              className={`h-[46px] rounded-xl bg-white px-2.5 text-center tabular-nums dark:bg-white/10 ${tone.focus}`}
+            />
+          </div>
         </div>
 
         <div className="space-y-2.5">
@@ -315,23 +345,6 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
               </div>
             </div>
           </div>
-        </div>
-
-        <div>
-          <label htmlFor={`samity-amount-${mode}`} className="mb-1.5 ml-1 block text-xs font-semibold text-muted-foreground">
-            টাকার পরিমাণ (৳)
-          </label>
-          <Input
-            id={`samity-amount-${mode}`}
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="any"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="টাকার পরিমাণ লিখুন"
-            className={`h-[46px] rounded-xl bg-white dark:bg-white/10 ${tone.focus}`}
-          />
         </div>
 
         <Button
