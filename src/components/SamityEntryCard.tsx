@@ -264,7 +264,7 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
           <div
             role="radiogroup"
             aria-label={tone.fundLabel}
-            className="grid grid-cols-3 gap-x-2 gap-y-2.5"
+            className="grid grid-cols-2 gap-x-3 gap-y-2.5"
           >
             {fundOptions.map((opt) => (
               <label
@@ -289,7 +289,7 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
               </label>
             ))}
 
-            <div className="col-span-3 flex items-center gap-2 pt-0.5">
+            <div className="col-span-2 flex items-center gap-2 pt-0.5">
               <input
                 type="radio"
                 name={`samity-fund-radio-${mode}`}
