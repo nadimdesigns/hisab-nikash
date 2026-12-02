@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useShop } from "@/store/shop";
+import { useAuth } from "@/lib/auth";
 import { currency, formatDate } from "@/lib/format";
 import { toast } from "@/hooks/use-toast";
 import { useCustomerNames } from "@/hooks/use-customer-names";
@@ -20,6 +21,32 @@ export type SamityEntryMode = "deposit" | "withdraw";
 const DEPOSIT_CHIPS = ["মাসিক চাঁদা", "সাপ্তাহিক সঞ্চয়", "বিশেষ ফান্ড", "ভর্তি ফি"] as const;
 const WITHDRAW_CHIPS = ["সঞ্চয় উত্তোলন", "ঋণ বিতরণ", "মুনাফা বণ্টন", "সমিতি খরচ"] as const;
 
+const CUSTOM_FUNDS_PREFIX = "hisab-nikash-samity-custom-funds";
+
+function getCustomFundsKey(accountId: string, mode: SamityEntryMode): string {
+  return `${CUSTOM_FUNDS_PREFIX}:${accountId}:${mode}`;
+}
+
+function loadCustomFunds(accountId: string, mode: SamityEntryMode): string[] {
+  try {
+    const raw = localStorage.getItem(getCustomFundsKey(accountId, mode));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomFunds(accountId: string, mode: SamityEntryMode, items: string[]): void {
+  try {
+    localStorage.setItem(getCustomFundsKey(accountId, mode), JSON.stringify(items));
+  } catch {
+    /* ignore storage quota errors */
+  }
+}
+
 const TONE = {
   deposit: {
     card: "border-emerald-200 dark:border-emerald-500/[0.125] bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-500/15 dark:to-emerald-500/5",
@@ -27,15 +54,12 @@ const TONE = {
     pillText: "text-emerald-700 dark:text-emerald-300",
     pillDot: "bg-emerald-500",
     pillLabel: "চাঁদা জমা",
-    chipActive: "border-emerald-600 bg-emerald-600 text-white",
-    chipIdle: "border-emerald-200 bg-white/80 text-emerald-900 hover:bg-white dark:border-emerald-500/30 dark:bg-white/10 dark:text-emerald-100",
     focus: "focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500",
     cta: "from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700",
     ctaLabel: "চাঁদা জমা সংরক্ষণ",
     memberLabel: "সদস্যের নাম",
     memberPlaceholder: "সদস্যের নাম লিখুন",
     fundLabel: "সঞ্চয়ের ধরন / খাত",
-    fundPlaceholder: "যেমন: মাসিক চাঁদা",
   },
   withdraw: {
     card: "border-rose-200 dark:border-rose-500/[0.125] bg-gradient-to-br from-rose-100 to-rose-50 dark:from-rose-500/15 dark:to-rose-500/5",
@@ -43,19 +67,18 @@ const TONE = {
     pillText: "text-rose-600 dark:text-rose-300",
     pillDot: "bg-rose-500",
     pillLabel: "উত্তোলন / ব্যয়",
-    chipActive: "border-rose-600 bg-rose-600 text-white",
-    chipIdle: "border-rose-200 bg-white/80 text-rose-900 hover:bg-white dark:border-rose-500/30 dark:bg-white/10 dark:text-rose-100",
     focus: "focus-visible:ring-rose-500/20 focus-visible:border-rose-500",
     cta: "from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700",
     ctaLabel: "উত্তোলন সংরক্ষণ",
     memberLabel: "সদস্য / প্রাপকের নাম",
     memberPlaceholder: "সদস্য বা প্রাপকের নাম লিখুন",
     fundLabel: "উত্তোলন / ব্যয়ের কারণ",
-    fundPlaceholder: "যেমন: সঞ্চয় উত্তোলন বা ঋণ বিতরণ",
   },
 } as const;
 
 export default function SamityEntryCard({ mode, preview = false }: { mode: SamityEntryMode; preview?: boolean }) {
+  const { user } = useAuth();
+  const accountId = user?.id ?? "guest";
   const recordSale = useShop((s) => s.recordSale);
   const recordPurchase = useShop((s) => s.recordPurchase);
   const products = useShop((s) => s.products);
@@ -66,38 +89,88 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
   const chips = isWithdraw ? WITHDRAW_CHIPS : DEPOSIT_CHIPS;
   const tone = TONE[mode];
 
+  const [customFunds, setCustomFunds] = useState<string[]>(() => loadCustomFunds(accountId, mode));
   const [member, setMember] = useState("");
-  const [fundType, setFundType] = useState<string>(chips[0]);
+  const [fundType, setFundType] = useState<string>(() => {
+    const saved = loadCustomFunds(accountId, mode);
+    return saved[0] ?? chips[0];
+  });
+  const [isOtherSelected, setIsOtherSelected] = useState(false);
+  const [customInput, setCustomInput] = useState("");
   const [amount, setAmount] = useState("");
+
+  useEffect(() => {
+    const loaded = loadCustomFunds(accountId, mode);
+    setCustomFunds(loaded);
+    setFundType(loaded[0] ?? chips[0]);
+    setIsOtherSelected(false);
+    setCustomInput("");
+  }, [accountId, mode, chips]);
 
   const memberSuggestions = useMemo(
     () => Array.from(new Set([...knownMembers, ...purchases.map((p) => p.supplier.trim()).filter(Boolean)])),
     [knownMembers, purchases],
   );
-  const fundSuggestions = useMemo(
-    () => Array.from(new Set([...chips, ...products.map((p) => p.name.trim()).filter(Boolean)])),
-    [chips, products],
-  );
 
+  // Account-scoped custom items come first, followed by default chips and existing shop items.
+  const fundOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const raw of [...customFunds, ...chips, ...products.map((p) => p.name)]) {
+      const name = raw.trim();
+      if (!name) continue;
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push(name);
+    }
+    return list;
+  }, [customFunds, chips, products]);
+
+  const persistCustomFundFirst = (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const next = [trimmed, ...customFunds.filter((x) => x.trim().toLowerCase() !== trimmed.toLowerCase())];
+    setCustomFunds(next);
+    saveCustomFunds(accountId, mode, next);
+  };
+
+  const handleAddCustomFund = () => {
+    const trimmed = customInput.trim();
+    if (!trimmed) return;
+    persistCustomFundFirst(trimmed);
+    setFundType(trimmed);
+    setIsOtherSelected(false);
+    setCustomInput("");
+  };
+
+  const activeFundType = isOtherSelected ? customInput.trim() : fundType.trim();
   const value = Number(amount);
-  const valid = member.trim().length > 0 && fundType.trim().length > 0 && Number.isFinite(value) && value > 0;
+  const valid = member.trim().length > 0 && activeFundType.length > 0 && Number.isFinite(value) && value > 0;
 
   const save = () => {
     if (preview) return;
     if (!member.trim()) return void toast({ title: "সদস্যের নাম লিখুন", variant: "destructive" });
-    if (!fundType.trim()) return void toast({ title: "খাত বা কারণ লিখুন", variant: "destructive" });
+    if (!activeFundType) return void toast({ title: "খাত বা কারণ নির্বাচন করুন", variant: "destructive" });
     if (!(value > 0)) return void toast({ title: "টাকার পরিমাণ লিখুন", variant: "destructive" });
 
-    const known = products.find((p) => p.name.trim().toLowerCase() === fundType.trim().toLowerCase());
-    const productId = known?.id ?? `entry:${fundType.trim()}`;
+    if (isOtherSelected) {
+      persistCustomFundFirst(activeFundType);
+      setFundType(activeFundType);
+      setIsOtherSelected(false);
+      setCustomInput("");
+    }
+
+    const known = products.find((p) => p.name.trim().toLowerCase() === activeFundType.toLowerCase());
+    const productId = known?.id ?? `entry:${activeFundType}`;
     const saved = isWithdraw
       ? recordPurchase({
           supplier: member.trim(),
-          items: [{ productId, name: fundType.trim(), qty: 1, unitCost: value }],
+          items: [{ productId, name: activeFundType, qty: 1, unitCost: value }],
         })
       : recordSale({
           customer: member.trim(),
-          items: [{ productId, name: fundType.trim(), qty: 1, unitPrice: value, unitCost: 0 }],
+          items: [{ productId, name: activeFundType, qty: 1, unitPrice: value, unitCost: 0 }],
           saleType: "cash",
         });
 
@@ -110,7 +183,7 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
     setAmount("");
     toast({
       title: isWithdraw ? "উত্তোলন / ব্যয় সংরক্ষিত হয়েছে" : "চাঁদা জমা সংরক্ষিত হয়েছে",
-      description: `${member.trim()} · ${fundType.trim()} · ${currency(value)}`,
+      description: `${member.trim()} · ${activeFundType} · ${currency(value)}`,
     });
   };
 
@@ -154,39 +227,94 @@ export default function SamityEntryCard({ mode, preview = false }: { mode: Samit
           </datalist>
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor={`samity-fund-${mode}`} className="ml-1 block text-xs font-semibold text-muted-foreground">
+        <div className="space-y-2.5">
+          <span className="ml-1 block text-xs font-semibold text-muted-foreground">
             {tone.fundLabel}
-          </label>
-          <div className="flex flex-wrap gap-1.5">
-            {chips.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setFundType(c)}
+          </span>
+          <div
+            role="radiogroup"
+            aria-label={tone.fundLabel}
+            className="grid grid-cols-3 gap-x-2 gap-y-2.5"
+          >
+            {fundOptions.map((opt) => (
+              <label
+                key={opt}
+                className="flex cursor-pointer items-start gap-1.5 text-xs leading-snug text-foreground select-none"
+              >
+                <input
+                  type="radio"
+                  name={`samity-fund-radio-${mode}`}
+                  value={opt}
+                  checked={!isOtherSelected && fundType === opt}
+                  onChange={() => {
+                    setIsOtherSelected(false);
+                    setFundType(opt);
+                  }}
+                  className={cn(
+                    "mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer",
+                    isWithdraw ? "accent-rose-600" : "accent-emerald-600",
+                  )}
+                />
+                <span className="min-w-0 break-words font-medium">{opt}</span>
+              </label>
+            ))}
+
+            <div className="col-span-3 flex items-center gap-2 pt-0.5">
+              <input
+                type="radio"
+                name={`samity-fund-radio-${mode}`}
+                value="__other__"
+                checked={isOtherSelected}
+                onChange={() => setIsOtherSelected(true)}
+                aria-label="অন্যান্য"
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-semibold transition-all active:scale-95",
-                  fundType === c ? tone.chipActive : tone.chipIdle,
+                  "h-3.5 w-3.5 shrink-0 cursor-pointer",
+                  isWithdraw ? "accent-rose-600" : "accent-emerald-600",
+                )}
+              />
+              <div
+                className={cn(
+                  "flex flex-1 items-center gap-1.5 rounded-xl border bg-white px-3 py-1.5 transition-colors dark:bg-white/10",
+                  isOtherSelected
+                    ? isWithdraw
+                      ? "border-rose-500 ring-1 ring-rose-500/20"
+                      : "border-emerald-500 ring-1 ring-emerald-500/20"
+                    : "border-dashed border-border dark:border-white/20",
                 )}
               >
-                {c}
-              </button>
-            ))}
+                <input
+                  type="text"
+                  value={customInput}
+                  onFocus={() => setIsOtherSelected(true)}
+                  onChange={(e) => {
+                    setIsOtherSelected(true);
+                    setCustomInput(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && customInput.trim()) {
+                      e.preventDefault();
+                      handleAddCustomFund();
+                    }
+                  }}
+                  placeholder="অন্যান্য"
+                  aria-label="অন্যান্য খাতের নাম"
+                  className="w-full min-w-0 bg-transparent text-xs font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/75"
+                />
+                <button
+                  type="button"
+                  disabled={!customInput.trim()}
+                  onClick={handleAddCustomFund}
+                  aria-label="নতুন খাত যোগ করুন"
+                  className={cn(
+                    "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white transition-all active:scale-95 disabled:opacity-35",
+                    isWithdraw ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700",
+                  )}
+                >
+                  +
+                </button>
+              </div>
+            </div>
           </div>
-          <Input
-            id={`samity-fund-${mode}`}
-            value={fundType}
-            onChange={(e) => setFundType(e.target.value)}
-            list={`samity-funds-${mode}`}
-            placeholder={tone.fundPlaceholder}
-            autoComplete="off"
-            className={`h-[46px] rounded-xl bg-white dark:bg-white/10 ${tone.focus}`}
-          />
-          <datalist id={`samity-funds-${mode}`}>
-            {fundSuggestions.map((n) => (
-              <option key={n} value={n} />
-            ))}
-          </datalist>
         </div>
 
         <div>
