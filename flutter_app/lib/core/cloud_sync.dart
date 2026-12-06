@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth.dart';
 import 'config.dart';
+import 'flavor.dart';
 import 'models.dart';
 import 'store.dart';
 import 'sync_core.dart';
@@ -145,7 +146,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     String? maxSynced;
     for (var page = 0; page < 500; page++) {
       final data = await _db
-          .from('hisab_nikash_records')
+          .from(flavor.table)
           .select('coll,id,data,deleted,ts,synced_at')
           .gt('synced_at', from)
           .order('synced_at', ascending: true)
@@ -164,7 +165,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _push(List<PushRow> rows) async {
     for (var i = 0; i < rows.length; i += _pushBatch) {
       final batch = rows.sublist(i, i + _pushBatch > rows.length ? rows.length : i + _pushBatch);
-      await _db.rpc('hisab_nikash_sync_push', params: {'records': batch.map((r) => r.toJson()).toList()});
+      await _db.rpc(flavor.pushRpc, params: {'records': batch.map((r) => r.toJson()).toList()});
     }
   }
 

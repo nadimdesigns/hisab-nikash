@@ -15,8 +15,6 @@ android {
     }
 
     defaultConfig {
-        // Same package id as the earlier Capacitor app, so this installs over it.
-        applicationId = "app.userheaven.hisabnikash"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -26,6 +24,41 @@ android {
         // CI passes the workflow run number as versionCode so every Play upload is newer than the last.
         versionCode = (project.findProperty("versionCodeOverride") as String?)?.toInt() ?: flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    buildFeatures {
+        resValues = true
+    }
+
+    // Five apps from one codebase. The Dart side picks its behavior with --dart-define=APP_FLAVOR=<flavor>.
+    // The shop app keeps the package id of the earlier Capacitor app, so it installs over it.
+    flavorDimensions += "app"
+    productFlavors {
+        create("dokan") {
+            dimension = "app"
+            applicationId = "app.userheaven.hisabnikash"
+            resValue("string", "app_name", "হিসাব নিকাশ")
+        }
+        create("samity") {
+            dimension = "app"
+            applicationId = "app.userheaven.samity"
+            resValue("string", "app_name", "সমিতি")
+        }
+        create("ayobyay") {
+            dimension = "app"
+            applicationId = "app.userheaven.ayobyay"
+            resValue("string", "app_name", "আয়-ব্যয়")
+        }
+        create("betanboi") {
+            dimension = "app"
+            applicationId = "app.userheaven.betanboi"
+            resValue("string", "app_name", "বেতন বই")
+        }
+        create("norsundor") {
+            dimension = "app"
+            applicationId = "app.userheaven.norsundor"
+            resValue("string", "app_name", "নর-সুন্দর")
+        }
     }
 
     signingConfigs {

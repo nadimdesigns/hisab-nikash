@@ -7,7 +7,7 @@ import 'widgets.dart';
 
 /// One chosen item of an invoice / purchase.
 class Line {
-  Line(this.product, {double qty = 1, double? price}) : qty = qty, price = price ?? 0;
+  Line(this.product, {this.qty = 1, double? price}) : price = price ?? 0;
   final Product product;
   double qty;
   double price; // sell price (sale) or cost price (purchase)

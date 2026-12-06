@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/auth.dart';
 import '../core/catalog_data.dart';
-import '../core/config.dart';
+import '../core/flavor.dart';
 import '../core/profiles.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
@@ -21,8 +21,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  late _Step step = widget.skipOnboarding ? _Step.phone : _Step.mother;
-  String type = 'grocery';
+  late _Step step = widget.skipOnboarding ? _Step.phone : (flavor.isShop ? _Step.shop : _Step.phone);
+  String type = flavor.fixedType ?? 'grocery';
   final phone = TextEditingController();
   final pin = TextEditingController();
   final confirmPin = TextEditingController();
@@ -93,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
     if (existing == false && !r.alreadyRegistered && r.userId != null) {
       // Only a brand-new account takes the onboarding choices (type + starting items).
       store.seedNewAccount(r.userId!, type, isRetailShopType(type) ? const [] : (starterItemsByType[type] ?? const []));
-      await auth.saveShopType(type); // permanent: every device that signs in gets this type
+      if (flavor.isShop) await auth.saveShopType(type); // permanent: every device that signs in gets this type
     }
     if (mounted) setState(() => busy = false);
   }
@@ -126,9 +126,9 @@ class _LoginPageState extends State<LoginPage> {
                     padding: const EdgeInsets.symmetric(vertical: 22),
                     decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: context.isDark ? [Brand.b950.withValues(alpha: .6), Brand.b900.withValues(alpha: .2)] : [Brand.b100, Brand.b50])),
                     child: Column(children: [
-                      Image.asset('assets/img/logo.png', width: 78, height: 78),
+                      Image.asset(flavor.logo, width: 84, height: 84),
                       const SizedBox(height: 10),
-                      Text(appName, style: ts(24, weight: FontWeight.w800)),
+                      Text(flavor.name, style: ts(24, weight: FontWeight.w800)),
                     ]),
                   ),
                   Padding(padding: const EdgeInsets.fromLTRB(18, 20, 18, 22), child: _body(c)),
@@ -169,14 +169,14 @@ class _LoginPageState extends State<LoginPage> {
                 step = _Step.phone;
               })),
           const SizedBox(height: 10),
-          Center(child: TextButton(onPressed: () => setState(() => step = _Step.mother), child: Text('← পিছনে', style: ts(14, weight: FontWeight.w600)))),
+          Center(child: TextButton(onPressed: () => setState(() => step = _Step.phone), child: Text('ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন করুন', style: ts(14, weight: FontWeight.w600, color: Brand.b600)))),
         ]);
       case _Step.phone:
       case _Step.pin:
         final pinStep = step == _Step.pin && existing != null;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(existing == null ? 'মোবাইল নম্বর দিন' : (existing! ? 'স্বাগতম! পিন দিন' : 'নতুন অ্যাকাউন্ট · পিন দিন'), textAlign: TextAlign.center, style: ts(19, weight: FontWeight.w800)),
-          if (existing == false) Padding(padding: const EdgeInsets.only(top: 4), child: Text(typeTitle(type), textAlign: TextAlign.center, style: ts(13, color: c.muted))),
+          if (existing == false) Padding(padding: const EdgeInsets.only(top: 4), child: Text(flavor.isShop ? typeTitle(type) : flavor.subtitle, textAlign: TextAlign.center, style: ts(13, color: c.muted))),
           const SizedBox(height: 16),
           LabeledField(label: 'মোবাইল নম্বর', controller: phone, number: true, hint: '01XXXXXXXXX', maxLength: 11, onChanged: _onPhone),
           if (checking) Padding(padding: const EdgeInsets.only(top: 10), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Brand.b500)))),
@@ -196,7 +196,8 @@ class _LoginPageState extends State<LoginPage> {
           ],
           if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, textAlign: TextAlign.center, style: ts(13.5, weight: FontWeight.w600, color: Brand.rose600))),
           const SizedBox(height: 8),
-          Center(child: TextButton(onPressed: () => setState(() { step = _Step.mother; existing = null; error = null; }), child: Text('← নতুন অ্যাকাউন্টের ধরন বাছুন', style: ts(13.5, weight: FontWeight.w600)))),
+          if (flavor.isShop)
+            Center(child: TextButton(onPressed: () => setState(() { step = _Step.shop; existing = null; error = null; }), child: Text('← দোকানের ধরন বদলান', style: ts(13.5, weight: FontWeight.w600)))),
         ]);
     }
   }
