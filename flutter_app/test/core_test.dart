@@ -1,0 +1,131 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hisabnikash/core/format.dart';
+import 'package:hisabnikash/core/models.dart';
+import 'package:hisabnikash/core/profiles.dart';
+import 'package:hisabnikash/core/store.dart';
+import 'package:hisabnikash/core/sync_core.dart';
+import 'package:hisabnikash/core/txns.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<ShopStore> newStore(String type) async {
+  SharedPreferences.setMockInitialValues({});
+  final s = ShopStore(await SharedPreferences.getInstance());
+  s.seedNewAccount('u1', type, const []);
+  return s;
+}
+
+void main() {
+  group('format', () {
+    test('Bengali digits, lakh grouping and currency', () {
+      expect(toBengaliDigits('0123456789'), '০১২৩৪৫৬৭৮৯');
+      expect(currency(1234567), '৳১২,৩৪,৫৬৭');
+      expect(currency(10.2), '৳১১');
+      expect(currencyCompact(250000), '৳২.৫ লাখ');
+    });
+  });
+
+  group('models', () {
+    test('stableJson sorts keys and prints whole doubles as ints', () {
+      expect(stableJson({'b': 1.0, 'a': [2.0, 'x']}), '{"a":[2,"x"],"b":1}');
+    });
+    test('a sale keeps fields it does not know (web compatibility)', () {
+      final j = {'id': 's1', 'date': '2026-01-01T00:00:00Z', 'customer': 'রহিম', 'items': [], 'total': 100, 'cost': 40, 'future': 'x'};
+      final s = Sale.fromJson(j);
+      expect(s.toJson()['future'], 'x');
+      expect(stableJson(s.toJson()), stableJson(j));
+    });
+    test('credit sale outstanding', () {
+      final s = Sale(id: 'a', date: 'd', customer: 'c', items: [], total: 100, cost: 0, saleType: 'credit', amountPaid: 30);
+      expect(s.outstanding, 70);
+      expect(s.status, PaymentStatus.partial);
+    });
+  });
+
+  group('profiles', () {
+    test('every shop type is a plain shop; others have their own words', () {
+      for (final t in ['grocery', 'pharmacy', 'tea_stall', 'raw_market', 'other', null, 'weird']) {
+        expect(profileKeyFor(t), ProfileKey.retail);
+      }
+      expect(profileKeyFor('samity'), ProfileKey.samity);
+      expect(profileFor('personal').peopleLabel, 'সঞ্চয়');
+      expect(profileFor('education').customerWord, 'শিক্ষার্থী');
+    });
+  });
+
+  group('sync core', () {
+    test('local edits are stamped, pushed and marked', () {
+      final r = stampLocal(SyncMeta(), {'products:p1': '{"id":"p1"}'}, 100);
+      final rows = dirtyRows(r.meta);
+      expect(rows.single.id, 'p1');
+      final done = markPushed(r.meta, rows);
+      expect(dirtyRows(done), isEmpty);
+    });
+
+    test('a deleted record becomes a tombstone', () {
+      var m = markPushed(stampLocal(SyncMeta(), {'sales:s1': '{}'}, 1).meta, dirtyRows(stampLocal(SyncMeta(), {'sales:s1': '{}'}, 1).meta));
+      m = stampLocal(m, {}, 2).meta;
+      final row = dirtyRows(m).single;
+      expect(row.deleted, isTrue);
+      expect(row.ts, 2);
+    });
+
+    test('newer remote edit wins, older is ignored, equal time takes the cloud', () {
+      final m = SyncMeta(records: {'sales:s1': Tracked(ts: 10, json: '{"a":1}', deleted: false, dirty: false)});
+      final live = {'sales:s1': '{"a":1}'};
+      final newer = applyRemote(m, live, [RemoteRow(coll: 'sales', id: 's1', data: {'a': 2}, deleted: false, ts: 20)]);
+      expect(newer.live['sales:s1'], '{"a":2}');
+      expect(newer.changed, {'sales'});
+      final older = applyRemote(m, live, [RemoteRow(coll: 'sales', id: 's1', data: {'a': 3}, deleted: false, ts: 5)]);
+      expect(older.live['sales:s1'], '{"a":1}');
+      final gone = applyRemote(m, live, [RemoteRow(coll: 'sales', id: 's1', data: null, deleted: true, ts: 30)]);
+      expect(gone.live.containsKey('sales:s1'), isFalse);
+    });
+
+    test('losing most records at once is not treated as a delete', () {
+      final records = {for (var i = 0; i < 8; i++) 'products:p$i': Tracked(ts: 1, json: '{}', deleted: false, dirty: false)};
+      final r = stampLocal(SyncMeta(records: records), {}, 5);
+      expect(r.suspicious, ['products']);
+      expect(dirtyRows(r.meta), isEmpty);
+    });
+
+    test('marks from another project are all uploaded again', () {
+      final m = SyncMeta(project: 'old', cursor: 'x', records: {'sales:s1': Tracked(ts: 1, json: '{}', deleted: false, dirty: false)});
+      final a = adoptMeta(m, 'new');
+      expect(a.cursor, isNull);
+      expect(dirtyRows(a), hasLength(1));
+    });
+  });
+
+  group('store', () {
+    test('payment settles the oldest debt first', () async {
+      final s = await newStore('grocery');
+      s.products = [Product(id: 'p', name: 'চাল', stock: 100, sellPrice: 10)];
+      s.sales = [
+        Sale(id: 'new', date: '2026-02-01T00:00:00Z', customer: 'রহিম', items: [], total: 100, cost: 0, saleType: 'credit', amountPaid: 0),
+        Sale(id: 'old', date: '2026-01-01T00:00:00Z', customer: 'রহিম', items: [], total: 60, cost: 0, saleType: 'credit', amountPaid: 0),
+      ];
+      final applied = s.applyCustomerPayment('রহিম', 80);
+      expect(applied, 80);
+      expect(s.sales.firstWhere((x) => x.id == 'old').outstanding, 0);
+      expect(s.sales.firstWhere((x) => x.id == 'new').outstanding, 80);
+      expect(s.payments.single.amount, 80);
+    });
+
+    test('shops take stock, other account types do not', () async {
+      final shop = await newStore('grocery');
+      shop.products = [Product(id: 'p', name: 'চাল', stock: 2, sellPrice: 10)];
+      final item = SaleItem(productId: 'p', name: 'চাল', qty: 3, unitPrice: 10);
+      expect(shop.recordSale(customer: 'x', items: [item]), isNull);
+      final personal = await newStore('personal');
+      final sale = personal.recordSale(customer: 'অজানা', items: [SaleItem(productId: 'entry:বেতন', name: 'বেতন', qty: 1, unitPrice: 500)]);
+      expect(sale, isNotNull);
+    });
+
+    test('personal savings = income - expenses', () async {
+      final s = await newStore('personal');
+      s.recordSale(customer: 'অজানা', items: [SaleItem(productId: 'entry:বেতন', name: 'বেতন', qty: 1, unitPrice: 1000)]);
+      s.recordPurchase(supplier: 'বাজার', items: [PurchaseItem(productId: 'entry:বাজার', name: 'বাজার', qty: 1, unitCost: 300)]);
+      expect(savingsOf(s.sales, s.purchases).savings, 700);
+    });
+  });
+}

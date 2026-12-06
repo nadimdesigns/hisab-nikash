@@ -1,0 +1,281 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/catalog_data.dart';
+import '../core/format.dart';
+import '../core/models.dart';
+import '../core/store.dart';
+import '../core/theme.dart';
+import '../ui/widgets.dart';
+
+/// Stock (shops) / services / fees / heads (other types): the account's list of items, with add, edit and delete.
+class ItemsPage extends StatefulWidget {
+  const ItemsPage({super.key});
+  @override
+  State<ItemsPage> createState() => _ItemsPageState();
+}
+
+class _ItemsPageState extends State<ItemsPage> {
+  String q = '';
+  String cat = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<ShopStore>();
+    final p = s.profile;
+    final c = context.colors;
+    final cats = s.products.map((e) => e.category).where((e) => e.isNotEmpty).toSet().toList()..sort();
+    final list = s.products.where((m) {
+      if (cat.isNotEmpty && m.category != cat) return false;
+      final t = q.trim().toLowerCase();
+      return t.isEmpty || m.name.toLowerCase().contains(t) || m.category.toLowerCase().contains(t);
+    }).toList();
+    return SafeArea(
+      bottom: false,
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+        Row(children: [
+          Expanded(child: Text(p.itemsLabel, style: ts(22, weight: FontWeight.w800))),
+          if (p.isRetail && catalogFor(s.shopType).isNotEmpty)
+            TextButton(onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
+          FilledButton.icon(onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 18), label: Text('${p.itemWord} যোগ', style: ts(14, weight: FontWeight.w700))),
+        ]),
+        const SizedBox(height: 12),
+        TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
+        if (cats.length > 1) ...[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 36,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              for (final k in ['', ...cats])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(label: Text(k.isEmpty ? 'সব' : k, style: ts(13, weight: FontWeight.w600)), selected: cat == k, onSelected: (_) => setState(() => cat = k)),
+                ),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (s.products.isEmpty)
+          EmptyState(emoji: p.itemsIcon, text: 'এখনো কিছু যোগ করা হয়নি।\n"${p.itemWord} যোগ" চাপুন।')
+        else if (list.isEmpty)
+          const EmptyState(emoji: '🔍', text: 'কিছু পাওয়া যায়নি')
+        else
+          for (final m in list)
+            Dismissible(
+              key: ValueKey(m.id),
+              direction: DismissDirection.endToStart,
+              background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: Brand.rose600, borderRadius: BorderRadius.circular(18)), child: const Icon(Icons.delete, color: Colors.white)),
+              confirmDismiss: (_) => confirm(context, '${m.name} মুছবেন?', yes: 'মুছুন'),
+              onDismissed: (_) {
+                final index = s.products.indexWhere((x) => x.id == m.id);
+                s.deleteProduct(m.id);
+                final messenger = ScaffoldMessenger.of(context);
+                messenger.hideCurrentSnackBar();
+                messenger.showSnackBar(SnackBar(content: Text('${m.name} মোছা হয়েছে', style: ts(14)), action: SnackBarAction(label: 'ফিরিয়ে আনুন', onPressed: () => s.restoreProduct(m, index))));
+              },
+              child: AppCard(
+                margin: const EdgeInsets.only(bottom: 8),
+                onTap: () => _edit(context, m),
+                child: Row(children: [
+                  EmojiBadge(p.itemsIcon, size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(14.5, weight: FontWeight.w700)),
+                      Text([if (m.category.isNotEmpty) m.category, unitLabel(m.unit)].join(' · '), style: ts(12, color: c.muted)),
+                    ]),
+                  ),
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text(currency(m.sellPrice), style: ts(14.5, weight: FontWeight.w800)),
+                    if (p.tracksStock) Text('স্টক ${bnNumber(m.stock)}', style: ts(12, weight: FontWeight.w600, color: m.stock <= m.reorderLevel ? Brand.rose600 : c.muted)),
+                  ]),
+                ]),
+              ),
+            ),
+      ]),
+    );
+  }
+
+  List<CatalogCategory> catalogFor(String? type) => shopCatalog[type ?? 'other'] ?? shopCatalog['other'] ?? const [];
+
+  void _catalog(BuildContext context) {
+    final s = context.read<ShopStore>();
+    final cats = catalogFor(s.shopType);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _CatalogSheet(categories: cats, store: s),
+    );
+  }
+
+  void _edit(BuildContext context, Product? m) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _EditSheet(existing: m),
+    );
+  }
+}
+
+class _CatalogSheet extends StatefulWidget {
+  const _CatalogSheet({required this.categories, required this.store});
+  final List<CatalogCategory> categories;
+  final ShopStore store;
+  @override
+  State<_CatalogSheet> createState() => _CatalogSheetState();
+}
+
+class _CatalogSheetState extends State<_CatalogSheet> {
+  final picked = <String>{};
+  int cat = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final cur = widget.categories[cat];
+    final have = widget.store.products.map((e) => e.name.trim()).toSet();
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * .8,
+      child: Column(children: [
+        SizedBox(
+          height: 40,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
+            for (var i = 0; i < widget.categories.length; i++)
+              Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(widget.categories[i].category, style: ts(13, weight: FontWeight.w600)), selected: cat == i, onSelected: (_) => setState(() => cat = i))),
+          ]),
+        ),
+        Expanded(
+          child: ListView(children: [
+            for (final t in cur.items)
+              CheckboxListTile(
+                value: picked.contains(t.id) || have.contains(t.name),
+                onChanged: have.contains(t.name) ? null : (v) => setState(() => v == true ? picked.add(t.id) : picked.remove(t.id)),
+                title: Text(t.name, style: ts(14.5, weight: FontWeight.w600)),
+                subtitle: Text('${unitLabel(t.unit)} · ${currency(t.sellPrice)}', style: ts(12, color: context.colors.muted)),
+              ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Cta(
+            label: picked.isEmpty ? 'বাছাই করুন' : '${bnNumber(picked.length)}টি যোগ করুন',
+            onPressed: picked.isEmpty
+                ? null
+                : () {
+                    final all = widget.categories.expand((e) => e.items).where((t) => picked.contains(t.id));
+                    var i = 0;
+                    widget.store.addProducts([
+                      for (final t in all)
+                        Product(
+                          id: 'p-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}-${i++}',
+                          name: t.name,
+                          sku: '',
+                          category: t.category,
+                          unit: t.unit,
+                          stock: t.initialStock,
+                          reorderLevel: t.reorderLevel,
+                          costPrice: t.costPrice,
+                          sellPrice: t.sellPrice,
+                        ),
+                    ]);
+                    Navigator.pop(context);
+                  },
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _EditSheet extends StatefulWidget {
+  const _EditSheet({this.existing});
+  final Product? existing;
+  @override
+  State<_EditSheet> createState() => _EditSheetState();
+}
+
+class _EditSheetState extends State<_EditSheet> {
+  late final name = TextEditingController(text: widget.existing?.name);
+  late final category = TextEditingController(text: widget.existing?.category);
+  late final sell = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.sellPrice));
+  late final cost = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.costPrice));
+  late final stock = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.stock));
+  late final reorder = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.reorderLevel));
+  late String unit = widget.existing?.unit ?? 'piece';
+
+  static String _fmt(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  double _d(TextEditingController c) => double.tryParse(c.text.trim().replaceAllMapped(RegExp('[০-৯]'), (m) => '${'০১২৩৪৫৬৭৮৯'.indexOf(m[0]!)}')) ?? 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.read<ShopStore>();
+    final p = s.profile;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      child: SingleChildScrollView(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          Text(widget.existing == null ? '${p.itemWord} যোগ করুন' : '${p.itemWord} সম্পাদনা', style: ts(18, weight: FontWeight.w800)),
+          const SizedBox(height: 14),
+          LabeledField(label: '${p.itemWord}র নাম', controller: name, hint: 'নাম লিখুন'),
+          const SizedBox(height: 12),
+          LabeledField(label: 'ক্যাটাগরি', controller: category, hint: 'ক্যাটাগরি (ঐচ্ছিক)'),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: LabeledField(label: p.sellPriceLabel, controller: sell, number: true, hint: '৳০')),
+            const SizedBox(width: 10),
+            Expanded(child: LabeledField(label: p.costPriceLabel, controller: cost, number: true, hint: '৳০')),
+          ]),
+          if (p.tracksStock) ...[
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: LabeledField(label: 'স্টক', controller: stock, number: true, hint: '০')),
+              const SizedBox(width: 10),
+              Expanded(child: LabeledField(label: 'কমলে সতর্ক', controller: reorder, number: true, hint: '১০')),
+            ]),
+            const SizedBox(height: 12),
+            Text('একক', style: ts(12, weight: FontWeight.w600, color: context.colors.muted)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final u in units) ChoiceChip(label: Text(u.label, style: ts(13, weight: FontWeight.w600)), selected: unit == u.code, onSelected: (_) => setState(() => unit = u.code)),
+            ]),
+          ],
+          const SizedBox(height: 18),
+          Cta(
+            label: 'সংরক্ষণ',
+            onPressed: () {
+              final n = name.text.trim();
+              if (n.isEmpty) return toast(context, 'নাম লিখুন', error: true);
+              final ex = widget.existing;
+              if (ex == null) {
+                s.addProduct(Product(
+                  id: 'p-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}-${newId().substring(0, 4)}',
+                  name: n,
+                  category: category.text.trim(),
+                  unit: unit,
+                  stock: _d(stock),
+                  reorderLevel: p.tracksStock ? (reorder.text.trim().isEmpty ? 10 : _d(reorder)) : 0,
+                  costPrice: _d(cost),
+                  sellPrice: _d(sell),
+                ));
+              } else {
+                s.updateProduct(ex.id, (m) {
+                  m.name = n;
+                  m.category = category.text.trim();
+                  m.unit = unit;
+                  m.sellPrice = _d(sell);
+                  m.costPrice = _d(cost);
+                  if (p.tracksStock) {
+                    m.stock = _d(stock);
+                    m.reorderLevel = _d(reorder);
+                  }
+                });
+              }
+              Navigator.pop(context);
+            },
+          ),
+        ]),
+      ),
+    );
+  }
+}
