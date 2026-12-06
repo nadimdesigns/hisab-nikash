@@ -21,7 +21,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/img/logo.png
+    - assets/img/logo_dokan.png
+    - assets/img/logo_samity.png
+    - assets/img/logo_ayobyay.png
+    - assets/img/logo_betanboi.png
+    - assets/img/logo_norsundor.png
   fonts:
     - family: AnekBangla
       fonts:

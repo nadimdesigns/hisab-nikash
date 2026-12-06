@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hisabnikash/core/flavor.dart';
 import 'package:hisabnikash/core/format.dart';
 import 'package:hisabnikash/core/models.dart';
 import 'package:hisabnikash/core/profiles.dart';
@@ -39,6 +40,19 @@ void main() {
       expect(s.outstanding, 70);
       expect(s.status, PaymentStatus.partial);
     });
+  });
+
+  group('flavors', () {
+    test('five apps, each with its own table, push function and account type', () {
+      expect(flavors.keys, ['dokan', 'samity', 'ayobyay', 'betanboi', 'norsundor']);
+      expect(flavors.values.map((f) => f.table).toSet().length, 5);
+      expect(flavors.values.map((f) => f.pushRpc).toSet().length, 5);
+      expect(flavors['dokan']!.table, 'hisab_nikash_records');
+      expect(flavors['dokan']!.isShop, isTrue);
+      expect({for (final f in flavors.values.where((f) => !f.isShop)) f.id: f.fixedType}, {'samity': 'samity', 'ayobyay': 'personal', 'betanboi': 'education', 'norsundor': 'salon'});
+      expect(flavors['betanboi']!.name, 'বেতন বই');
+    });
+    test('the default build is the shop app', () => expect(flavor.id, 'dokan'));
   });
 
   group('profiles', () {

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'app_state.dart';
 import 'core/auth.dart';
 import 'core/cloud_sync.dart';
-import 'core/config.dart';
+import 'core/flavor.dart';
 import 'core/store.dart';
 import 'core/theme.dart';
 import 'pages/login_page.dart';
@@ -17,7 +17,7 @@ class HisabApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
     return MaterialApp(
-      title: appName,
+      title: flavor.name,
       debugShowCheckedModeBanner: false,
       themeMode: app.themeMode,
       theme: buildTheme(Brightness.light),
@@ -65,6 +65,7 @@ class _RootState extends State<_Root> {
       _store.load(null);
     } else {
       if (_store.accountId != id) _store.load(id);
+      if (flavor.fixedType != null) _store.setShopType(flavor.fixedType!);
       _sync.start();
       _settleType(id);
     }
@@ -73,6 +74,12 @@ class _RootState extends State<_Root> {
 
   /// The account's type belongs to the account: the server's value wins; only when it has none is the local one stored.
   Future<void> _settleType(String id) async {
+    // The other four apps are for one kind of account each: no server lookup, the app decides.
+    final fixed = flavor.fixedType;
+    if (fixed != null) {
+      _store.setShopType(fixed);
+      return;
+    }
     final server = await _auth.serverShopType();
     if (!mounted || _auth.userId != id) return;
     if (server != null) {

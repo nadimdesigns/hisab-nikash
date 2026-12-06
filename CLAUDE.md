@@ -124,16 +124,28 @@ item) and **খরচ** (rose; stored as a purchase of one item, the person goes
 (income counts what was received). The style guide shows both. Other types keep the item-picker card (`NewInvoiceCard`) and the
 customers page.
 
-## Native Flutter app (`flutter_app/`)
+## Native Flutter apps (`flutter_app/`): five apps from one codebase
 
-A full native Flutter port of the app (same package id `app.userheaven.hisabnikash`, same fixed debug key, same
-Supabase backend and record formats, so web, Capacitor APK and Flutter app share one account's data). See
-`flutter_app/README.md`. Rules:
+The app is split into five native Flutter apps (Gradle product flavors + `--dart-define=APP_FLAVOR=<id>`,
+`lib/core/flavor.dart`). Same Supabase project, same record JSON shapes and sync rules as the web app.
 
-- **No over-the-air updates.** Every UI/logic change to `flutter_app/` needs a new APK + AAB (build, sign the AAB
-  with the upload key, send both). Changes under `src/` do not reach the Flutter app and vice versa: when you change
-  shared behaviour (sync rules, account types, entry-form storage, data shapes) change **both** and keep the JSON
-  shapes identical (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`).
+| App | flavor | package id | account type | cloud table / push function |
+| --- | --- | --- | --- | --- |
+| হিসাব নিকাশ (shops) | `dokan` | `app.userheaven.hisabnikash` (same as the Capacitor APK, installs over it) | shop types | `hisab_nikash_records` / `hisab_nikash_sync_push` (shared with the web app) |
+| সমিতি | `samity` | `app.userheaven.samity` | samity | `hisab_nikash_samity_records` / `..._samity_sync_push` |
+| আয়-ব্যয় | `ayobyay` | `app.userheaven.ayobyay` | personal | `hisab_nikash_ayo_byay_records` / `..._ayo_byay_sync_push` |
+| বেতন বই | `betanboi` | `app.userheaven.betanboi` | education | `hisab_nikash_betan_boi_records` / `..._betan_boi_sync_push` |
+| নর-সুন্দর | `norsundor` | `app.userheaven.norsundor` | salon | `hisab_nikash_nor_sundor_records` / `..._nor_sundor_sync_push` |
+
+- Accounts (phone + PIN) are shared by all apps; each app reads and writes only its own table. The four non-shop apps
+  skip the type step and never touch `user_metadata.shop_type`. The tables came from
+  `supabase/migrations/20261206120000_hisab_nikash_app_tables.sql` (applied to UserHeaven).
+- **No over-the-air updates.** Every change to `flutter_app/` needs new APKs + AABs for the affected apps (build them all
+  with `flutter build apk|appbundle --release --flavor <f> --dart-define=APP_FLAVOR=<f>`, sign the AABs with the upload
+  key, send them). Changes under `src/` do not reach the Flutter apps and vice versa: when you change shared behaviour
+  (sync rules, entry-form storage, data shapes) change **both** and keep the JSON shapes identical
+  (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`). Launcher icons live in
+  `flutter_app/android/app/src/<flavor>/res/mipmap-*`, in-app logos in `assets/img/logo_<flavor>.png`.
 - `lib/core/catalog_data.dart` is generated from the web catalogs (`python3 flutter_app/tools/gen_catalog.py`).
 - Run `flutter analyze` and `flutter test` in `flutter_app/` before finishing.
 

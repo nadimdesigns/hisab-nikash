@@ -159,7 +159,7 @@ class PersonPage extends StatelessWidget {
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('${name}র কাছ থেকে আদায়', style: ts(18, weight: FontWeight.w800)),
+          Text('$nameর কাছ থেকে আদায়', style: ts(18, weight: FontWeight.w800)),
           const SizedBox(height: 14),
           LabeledField(label: 'টাকার পরিমাণ', controller: amount, number: true, autofocus: true, focusColor: Brand.em600),
           const SizedBox(height: 18),

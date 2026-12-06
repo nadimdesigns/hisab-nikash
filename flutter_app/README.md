@@ -1,4 +1,4 @@
-# হিসাব নিকাশ: native Flutter app
+# হিসাব নিকাশ: native Flutter apps (five flavors)
 
 The full app as a native Flutter app (no WebView). Same features as the web app and the Capacitor APK:
 onboarding by account type (shop, samity, personal, education, salon), phone + PIN sign-up / login (Supabase,
@@ -10,8 +10,9 @@ light / dark theme.
 so one phone number shows one shop on the web, in the old APK and in this app. Shop data also lives on the device
 (SharedPreferences, per account), so the app opens and works offline; edits sync when the network returns.
 
-**Same package id** (`app.userheaven.hisabnikash`) and the same fixed debug key as the Capacitor APK, so it installs
-over the old app. The old app's local-only data is not readable by the native app: after logging in, everything that
+**Five apps, one codebase** (see `lib/core/flavor.dart` and the table in the root `CLAUDE.md`): হিসাব নিকাশ (shops),
+সমিতি, আয়-ব্যয়, বেতন বই, নর-সুন্দর. Each has its own package id, name, icon and cloud table. The shop app keeps the
+package id and the fixed debug key of the Capacitor APK, so it installs over the old app. The old app's local-only data is not readable by the native app: after logging in, everything that
 was synced comes back from the cloud.
 
 ## Layout
@@ -32,8 +33,9 @@ was synced comes back from the cloud.
 ```bash
 cd flutter_app
 flutter pub get && flutter analyze && flutter test
-flutter build apk --release --target-platform android-arm,android-arm64 -P versionCodeOverride=<n>
-flutter build appbundle --release ...   # signed with the upload key when KEYSTORE_FILE/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD are set
+# <f> = dokan | samity | ayobyay | betanboi | norsundor
+flutter build apk --release --flavor <f> --dart-define=APP_FLAVOR=<f> --target-platform android-arm,android-arm64 -P versionCodeOverride=<n>
+flutter build appbundle --release --flavor <f> --dart-define=APP_FLAVOR=<f> ...   # signed with the upload key when KEYSTORE_FILE/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD are set
 ```
 
 A native app has no over-the-air UI update: every UI change needs a new APK / AAB (CI: `.github/workflows/build-flutter-apk.yml`).

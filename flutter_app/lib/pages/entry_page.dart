@@ -212,7 +212,7 @@ class _InvoiceFormState extends State<_InvoiceForm> {
       customer: customer.text.trim().isEmpty ? 'অজানা' : customer.text.trim(),
       items: [for (final l in lines) SaleItem(productId: l.product.id, name: l.product.name, qty: l.qty, unitPrice: l.price, unitCost: l.product.costPrice)],
       saleType: widget.credit ? 'credit' : 'cash',
-      amountPaid: adv == null ? null : adv.clamp(0, total).toDouble(),
+      amountPaid: adv?.clamp(0, total).toDouble(),
     );
     if (sale == null) return toast(context, 'স্টকে যথেষ্ট নেই', error: true);
     toast(context, widget.credit ? 'বাকি বিক্রি সংরক্ষিত হয়েছে' : 'বিক্রি সংরক্ষিত হয়েছে', detail: currency(sale.total));
