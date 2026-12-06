@@ -124,6 +124,19 @@ item) and **খরচ** (rose; stored as a purchase of one item, the person goes
 (income counts what was received). The style guide shows both. Other types keep the item-picker card (`NewInvoiceCard`) and the
 customers page.
 
+## Native Flutter app (`flutter_app/`)
+
+A full native Flutter port of the app (same package id `app.userheaven.hisabnikash`, same fixed debug key, same
+Supabase backend and record formats, so web, Capacitor APK and Flutter app share one account's data). See
+`flutter_app/README.md`. Rules:
+
+- **No over-the-air updates.** Every UI/logic change to `flutter_app/` needs a new APK + AAB (build, sign the AAB
+  with the upload key, send both). Changes under `src/` do not reach the Flutter app and vice versa: when you change
+  shared behaviour (sync rules, account types, entry-form storage, data shapes) change **both** and keep the JSON
+  shapes identical (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`).
+- `lib/core/catalog_data.dart` is generated from the web catalogs (`python3 flutter_app/tools/gen_catalog.py`).
+- Run `flutter analyze` and `flutter test` in `flutter_app/` before finishing.
+
 ## Auto-updater must never interrupt the user
 
 `useAppUpdater` (`src/lib/appUpdate.ts`) reloads the page / switches the APK bundle after a deploy. It only

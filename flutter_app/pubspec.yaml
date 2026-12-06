@@ -1,0 +1,45 @@
+name: hisabnikash
+description: "হিসাব নিকাশ: shop, savings group, family, school and salon accounts. Native Flutter app."
+publish_to: "none"
+version: 2.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.8.0
+  shared_preferences: ^2.3.0
+  provider: ^6.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/img/logo.png
+  fonts:
+    - family: AnekBangla
+      fonts:
+        - asset: assets/fonts/AnekBangla-400.ttf
+          weight: 400
+        - asset: assets/fonts/AnekBangla-500.ttf
+          weight: 500
+        - asset: assets/fonts/AnekBangla-600.ttf
+          weight: 600
+        - asset: assets/fonts/AnekBangla-700.ttf
+          weight: 700
+        - asset: assets/fonts/AnekBangla-800.ttf
+          weight: 800
+    - family: AnekBanglaLatin
+      fonts:
+        - asset: assets/fonts/AnekBanglaLatin-400.ttf
+          weight: 400
+        - asset: assets/fonts/AnekBanglaLatin-500.ttf
+          weight: 500
+        - asset: assets/fonts/AnekBanglaLatin-700.ttf
+          weight: 700
