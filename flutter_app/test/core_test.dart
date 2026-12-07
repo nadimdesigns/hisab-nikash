@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hisabnikash/core/catalog_agri.dart';
 import 'package:hisabnikash/core/flavor.dart';
 import 'package:hisabnikash/core/format.dart';
 import 'package:hisabnikash/core/models.dart';
@@ -53,6 +54,16 @@ void main() {
       expect(flavors['betanboi']!.name, 'বেতন বই');
     });
     test('the default build is the shop app', () => expect(flavor.id, 'dokan'));
+  });
+
+  group('agriculture type', () {
+    test('is a shop type with its own catalog', () {
+      expect(profileKeyFor('agriculture'), ProfileKey.retail);
+      expect(isRetailShopType('agriculture'), isTrue);
+      expect(shopTypes.any((t) => t.id == 'agriculture' && t.title == 'কৃষি পণ্য'), isTrue);
+      expect(allCatalogs['agriculture']!.map((c) => c.category), containsAll(['বীজ', 'সার', 'কীটনাশক ও ওষুধ']));
+      expect(allCatalogs['agriculture']!.expand((c) => c.items).every((t) => units.any((u) => u.code == t.unit)), isTrue);
+    });
   });
 
   group('profiles', () {
