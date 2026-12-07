@@ -31,10 +31,7 @@ class _PeoplePageState extends State<PeoplePage> {
     return SafeArea(
       bottom: false,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
-        Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Row(children: [
-          Expanded(child: Text(p.peopleLabel, style: ts(22, weight: FontWeight.w800))),
-          FilledButton.icon(onPressed: () => _add(context), icon: const Icon(Icons.person_add_alt_1, size: 18), label: Text('নতুন', style: ts(14, weight: FontWeight.w700))),
-        ])),
+        Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Text(p.peopleLabel, style: ts(22, weight: FontWeight.w800))),
         const SizedBox(height: 12),
         if (totalDue > 0)
           ToneCard(
@@ -48,6 +45,8 @@ class _PeoplePageState extends State<PeoplePage> {
           ),
         const SizedBox(height: 12),
         TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.customerWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
+        const SizedBox(height: 12),
+        FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => _add(context), icon: const Icon(Icons.person_add_alt_1, size: 20), label: Text('নতুন ${p.customerWord}', style: ts(15, weight: FontWeight.w700))),
         const SizedBox(height: 12),
         if (all.isEmpty)
           EmptyState(emoji: p.peopleIcon, text: 'এখনো কোনো ${p.customerWord} নেই')

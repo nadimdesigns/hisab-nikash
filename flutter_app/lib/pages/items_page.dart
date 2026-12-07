@@ -34,14 +34,17 @@ class _ItemsPageState extends State<ItemsPage> {
     return SafeArea(
       bottom: false,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
-        Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Row(children: [
-          Expanded(child: Text(p.itemsLabel, style: ts(22, weight: FontWeight.w800))),
-          if (p.isRetail && catalogFor(s.shopType).isNotEmpty)
-            TextButton(onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
-          FilledButton.icon(onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 18), label: Text('${p.itemWord} যোগ', style: ts(14, weight: FontWeight.w700))),
-        ])),
+        Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Text(p.itemsLabel, style: ts(22, weight: FontWeight.w800))),
         const SizedBox(height: 12),
         TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 20), label: Text('${p.itemWord} যোগ', style: ts(15, weight: FontWeight.w700)))),
+          if (p.isRetail && catalogFor(s.shopType).isNotEmpty) ...[
+            const SizedBox(width: 10),
+            OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
+          ],
+        ]),
         if (cats.length > 1) ...[
           const SizedBox(height: 10),
           SizedBox(
@@ -57,7 +60,7 @@ class _ItemsPageState extends State<ItemsPage> {
         ],
         const SizedBox(height: 12),
         if (s.products.isEmpty)
-          EmptyState(emoji: p.itemsIcon, text: 'এখনো কিছু যোগ করা হয়নি।\n"${p.itemWord} যোগ" চাপুন।')
+          EmptyState(emoji: p.itemsIcon, text: 'এখনো কিছু যোগ করা হয়নি।')
         else if (list.isEmpty)
           const EmptyState(emoji: '🔍', text: 'কিছু পাওয়া যায়নি')
         else
@@ -115,7 +118,7 @@ class _ItemsPageState extends State<ItemsPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _EditSheet(existing: m),
+      builder: (_) => ProductEditSheet(existing: m),
     );
   }
 }
@@ -189,14 +192,14 @@ class _CatalogSheetState extends State<_CatalogSheet> {
   }
 }
 
-class _EditSheet extends StatefulWidget {
-  const _EditSheet({this.existing});
+class ProductEditSheet extends StatefulWidget {
+  const ProductEditSheet({super.key, this.existing});
   final Product? existing;
   @override
-  State<_EditSheet> createState() => _EditSheetState();
+  State<ProductEditSheet> createState() => ProductEditSheetState();
 }
 
-class _EditSheetState extends State<_EditSheet> {
+class ProductEditSheetState extends State<ProductEditSheet> {
   late final name = TextEditingController(text: widget.existing?.name);
   late final category = TextEditingController(text: widget.existing?.category);
   late final sell = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.sellPrice));

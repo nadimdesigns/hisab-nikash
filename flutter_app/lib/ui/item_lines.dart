@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/format.dart';
 import '../core/models.dart';
+import '../core/store.dart';
 import '../core/theme.dart';
+import '../pages/items_page.dart' show ProductEditSheet;
+import 'package:provider/provider.dart';
 import 'widgets.dart';
 
 /// One chosen item of an invoice / purchase.
@@ -128,7 +131,9 @@ class _PickerState extends State<_Picker> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final list = widget.products.where((p) {
+    // Read live so a product added from this sheet shows up right away.
+    final all = context.watch<ShopStore>().products;
+    final list = all.where((p) {
       if (widget.taken.contains(p.id)) return false;
       final s = q.trim().toLowerCase();
       return s.isEmpty || p.name.toLowerCase().contains(s) || p.category.toLowerCase().contains(s) || (p.aliases ?? const []).any((a) => a.toLowerCase().contains(s));
@@ -142,9 +147,25 @@ class _PickerState extends State<_Picker> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: TextField(autofocus: false, onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${widget.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (_) => const ProductEditSheet(),
+                ),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text('নতুন ${widget.itemWord} যোগ করুন', style: ts(14, weight: FontWeight.w700)),
+              ),
+            ),
+          ),
           Expanded(
             child: list.isEmpty
-                ? EmptyState(emoji: '📦', text: widget.products.isEmpty ? 'আগে ${widget.itemWord} যোগ করুন' : 'কিছু পাওয়া যায়নি')
+                ? EmptyState(emoji: '📦', text: all.isEmpty ? 'এখনো কোনো ${widget.itemWord} নেই — উপরের বোতামে যোগ করুন' : 'কিছু পাওয়া যায়নি')
                 : ListView.builder(
                     itemCount: list.length,
                     itemBuilder: (_, i) {
