@@ -50,6 +50,7 @@ void main() {
       File('$out/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
     }
 
+    Widget themed(ThemeMode m) => MultiProvider(
           providers: [
             ChangeNotifierProvider(create: (_) => AppState(prefs)),
             ChangeNotifierProvider.value(value: store),
