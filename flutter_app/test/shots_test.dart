@@ -12,7 +12,6 @@ import 'package:hisabnikash/core/cloud_sync.dart';
 import 'package:hisabnikash/core/models.dart';
 import 'package:hisabnikash/core/store.dart';
 import 'package:hisabnikash/core/theme.dart';
-import 'package:hisabnikash/pages/login_page.dart';
 import 'package:hisabnikash/ui/balance_card.dart';
 import 'package:hisabnikash/ui/shell.dart';
 import 'package:provider/provider.dart';
@@ -51,16 +50,6 @@ void main() {
       File('$out/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
     }
 
-    Widget app(Widget home) => MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (_) => AppState(prefs)),
-            ChangeNotifierProvider.value(value: store),
-            ChangeNotifierProvider(create: (_) => AuthService(prefs)),
-            ChangeNotifierProvider(create: (c) => CloudSync(prefs, c.read<AuthService>(), store)),
-          ],
-          child: RepaintBoundary(key: key, child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(Brightness.light), home: home)),
-        );
-    Widget themed(ThemeMode m) => MultiProvider(
           providers: [
             ChangeNotifierProvider(create: (_) => AppState(prefs)),
             ChangeNotifierProvider.value(value: store),
