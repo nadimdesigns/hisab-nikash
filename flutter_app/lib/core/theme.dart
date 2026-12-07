@@ -118,6 +118,7 @@ const _fallback = ['AnekBanglaLatin'];
 ThemeData buildTheme(Brightness b) {
   final dark = b == Brightness.dark;
   final c = AppColors(dark);
+  final tint = toneColors(Tone.brand, dark);
   final base = ThemeData(
     brightness: b,
     useMaterial3: true,
@@ -132,7 +133,16 @@ ThemeData buildTheme(Brightness b) {
   return base.copyWith(
     textTheme: text,
     primaryTextTheme: text,
-    dividerColor: c.border,
+    // Primary-tinted lines (like the web tint cards) for dividers and secondary buttons.
+    dividerColor: tint.border,
+    dividerTheme: DividerThemeData(color: tint.border, thickness: 1),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: tint.fg,
+        side: BorderSide(color: tint.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.field,
