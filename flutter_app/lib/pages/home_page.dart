@@ -67,14 +67,14 @@ class _HomePageState extends State<HomePage> {
     return SafeArea(
       bottom: false,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
-        Row(children: [
+        Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(formatDate(DateTime.now(), 'MMMM d, yyyy'), style: ts(12.5, color: c.muted)),
               Text(p.tagline, style: ts(21, weight: FontWeight.w800)),
             ]),
           ),
-        ]),
+        ])),
         const SizedBox(height: 14),
         PillTabs(labels: _periodNames.values.toList(), index: Period.values.indexOf(period), onChanged: (i) => setState(() => period = Period.values[i])),
         const SizedBox(height: 14),

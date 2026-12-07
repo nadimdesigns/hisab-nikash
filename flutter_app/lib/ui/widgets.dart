@@ -249,6 +249,9 @@ class EmptyState extends StatelessWidget {
       );
 }
 
+/// Space kept free at the right of a page header for the floating account button (see shell.dart).
+const double kAvatarGutter = 44;
+
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.trailing});
   final String text;

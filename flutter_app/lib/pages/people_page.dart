@@ -31,10 +31,10 @@ class _PeoplePageState extends State<PeoplePage> {
     return SafeArea(
       bottom: false,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
-        Row(children: [
+        Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Row(children: [
           Expanded(child: Text(p.peopleLabel, style: ts(22, weight: FontWeight.w800))),
           FilledButton.icon(onPressed: () => _add(context), icon: const Icon(Icons.person_add_alt_1, size: 18), label: Text('নতুন', style: ts(14, weight: FontWeight.w700))),
-        ]),
+        ])),
         const SizedBox(height: 12),
         if (totalDue > 0)
           ToneCard(
