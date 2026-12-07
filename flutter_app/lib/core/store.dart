@@ -39,6 +39,8 @@ class ShopStore extends ChangeNotifier {
   List<PaymentEntry> payments = [];
   Map<String, CustomerProfile> customerProfiles = {};
   String? shopType;
+  /// The shop's own name (edited on the account page). Null = the default, the profile's tagline.
+  String? shopName;
   bool loaded = false;
 
   Profile get profile => profileFor(shopType);
@@ -58,6 +60,7 @@ class ShopStore extends ChangeNotifier {
       payments = [];
       customerProfiles = {};
       shopType = null;
+      shopName = null;
       notifyListeners();
       return;
     }
@@ -85,6 +88,7 @@ class ShopStore extends ChangeNotifier {
       customerProfiles = {};
     }
     shopType = _prefs.getString(_k('shop-type'));
+    shopName = _prefs.getString(_k('shop-name'));
     loaded = true;
     notifyListeners();
   }
@@ -132,6 +136,28 @@ class ShopStore extends ChangeNotifier {
     shopType = type;
     if (accountId != null) _prefs.setString(_k('shop-type'), type);
     if (announce) notifyListeners();
+  }
+
+  /// The name shown on the home page: the edited name, else the default (e.g. দোকানের হিসাব).
+  String get displayName => (shopName != null && shopName!.trim().isNotEmpty) ? shopName!.trim() : profile.tagline;
+
+  /// Saves the shop name (empty = back to the default). [fromSync] only stores it, a local edit also syncs.
+  void setShopName(String? name, {bool fromSync = false}) {
+    final v = (name == null || name.trim().isEmpty) ? null : name.trim();
+    if (v == shopName) return;
+    shopName = v;
+    if (accountId != null) {
+      if (v == null) {
+        _prefs.remove(_k('shop-name'));
+      } else {
+        _prefs.setString(_k('shop-name'), v);
+      }
+    }
+    if (fromSync) {
+      notifyListeners();
+    } else {
+      _changed();
+    }
   }
 
   /// Gives a brand-new account its starting items (called once, at signup, before the first screen).

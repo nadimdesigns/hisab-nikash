@@ -31,6 +31,26 @@ class AccountPage extends StatelessWidget {
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
         Text('অ্যাকাউন্ট', style: ts(22, weight: FontWeight.w800)),
         const SizedBox(height: 14),
+        if (isRetailShopType(store.shopType)) ...[
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(18, 14, 8, 14),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('দোকানের নাম', style: ts(13, color: c.muted)),
+                  const SizedBox(height: 4),
+                  Text(store.displayName, style: ts(17, weight: FontWeight.w800)),
+                ]),
+              ),
+              IconButton(
+                tooltip: 'নাম বদলান',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => _editName(context, store),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+        ],
         AppCard(
           padding: const EdgeInsets.all(18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -69,6 +89,30 @@ class AccountPage extends StatelessWidget {
       ]),
     );
   }
+}
+
+Future<void> _editName(BuildContext context, ShopStore store) async {
+  final ctrl = TextEditingController(text: store.displayName);
+  final name = await showDialog<String>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text('দোকানের নাম', style: ts(17, weight: FontWeight.w700)),
+      content: TextField(
+        controller: ctrl,
+        autofocus: true,
+        maxLength: 40,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(hintText: 'দোকানের নাম লিখুন'),
+        onSubmitted: (v) => Navigator.pop(c, v),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c), child: Text('বাতিল', style: ts(14, weight: FontWeight.w600))),
+        TextButton(onPressed: () => Navigator.pop(c, ctrl.text), child: Text('সেভ', style: ts(14, weight: FontWeight.w700))),
+      ],
+    ),
+  );
+  if (name == null || name.trim().isEmpty) return;
+  store.setShopName(name);
 }
 
 class _Row extends StatelessWidget {

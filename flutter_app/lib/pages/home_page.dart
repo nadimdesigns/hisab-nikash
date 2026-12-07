@@ -71,7 +71,7 @@ class _HomePageState extends State<HomePage> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(formatDate(DateTime.now(), 'MMMM d, yyyy'), style: ts(12.5, color: c.muted)),
-              Text(p.tagline, style: ts(21, weight: FontWeight.w800)),
+              Text(s.displayName, style: ts(21, weight: FontWeight.w800)),
             ]),
           ),
         ])),

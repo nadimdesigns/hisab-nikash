@@ -59,3 +59,16 @@ final List<CatalogCategory> agricultureCatalog = [
 
 /// Item catalogs by account type: the generated shop catalogs plus the agriculture one.
 final Map<String, List<CatalogCategory>> allCatalogs = {...shopCatalog, 'agriculture': agricultureCatalog};
+
+/// Three real starting products for a new shop account: the first item of the first three categories of its
+/// shop type's catalog (so the stock page is not empty and shows items of that kind of shop).
+List<TemplateItem> defaultProductsFor(String type) {
+  final cats = allCatalogs[type] ?? allCatalogs['other'] ?? const <CatalogCategory>[];
+  final out = <TemplateItem>[];
+  for (final c in cats) {
+    if (c.items.isEmpty) continue;
+    out.add(c.items.first);
+    if (out.length == 3) break;
+  }
+  return out;
+}

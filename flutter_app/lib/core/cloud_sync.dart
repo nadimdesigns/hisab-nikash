@@ -110,6 +110,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       live[keyOf('profiles', e.key)] = stableJson(e.value.toJson());
     }
     if (_store.shopType != null) live[keyOf('meta', 'shopType')] = stableJson({'value': _store.shopType});
+    if (_store.shopName != null) live[keyOf('meta', 'shopName')] = stableJson({'value': _store.shopName});
     return live;
   }
 
@@ -135,6 +136,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       final t = v is Map ? v['value'] : null;
       // Only fills a gap: the account's type is settled by the server copy, never swapped by a sync.
       if (t is String && _store.shopType == null) _store.setShopType(t);
+      final n = recordsOf(live, meta, 'meta').where((r) => r.id == 'shopName').firstOrNull?.value;
+      final name = n is Map ? n['value'] : null;
+      if (name is String && name != _store.shopName) _store.setShopName(name, fromSync: true);
     }
   }
 

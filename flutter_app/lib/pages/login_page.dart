@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/auth.dart';
+import '../core/catalog_agri.dart';
 import '../core/catalog_data.dart';
 import '../core/flavor.dart';
 import '../core/profiles.dart';
@@ -92,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
     }
     if (existing == false && !r.alreadyRegistered && r.userId != null) {
       // Only a brand-new account takes the onboarding choices (type + starting items).
-      store.seedNewAccount(r.userId!, type, isRetailShopType(type) ? const [] : (starterItemsByType[type] ?? const []));
+      store.seedNewAccount(r.userId!, type, isRetailShopType(type) ? defaultProductsFor(type) : (starterItemsByType[type] ?? const []));
       if (flavor.isShop) await auth.saveShopType(type); // permanent: every device that signs in gets this type
     }
     if (mounted) setState(() => busy = false);
