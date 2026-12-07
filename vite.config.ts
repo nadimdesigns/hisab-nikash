@@ -13,6 +13,17 @@ const APP_VERSION =
 // "web" (live site) or "apk" (bundle shipped in / delivered to the Android app).
 const APP_TARGET = process.env.VITE_APP_TARGET === "apk" ? "apk" : "web";
 
+// The APK keeps shop data on the device and never talks to Supabase from the bundle's
+// first paint, so drop the web-only preconnect hint from its index.html.
+const stripSupabasePreconnect = () => ({
+  name: "strip-supabase-preconnect",
+  apply: "build" as const,
+  transformIndexHtml(html: string) {
+    if (APP_TARGET !== "apk") return html;
+    return html.replace(/[ \t]*<link rel="preconnect" href="https:\/\/[^"]*supabase\.co"[^>]*>\n?/g, "");
+  },
+});
+
 // Emits version.json next to the build output so a running app can ask "is there a newer build?".
 const versionFile = () => {
   let outDir = "dist";
@@ -43,7 +54,7 @@ export default defineConfig(({ mode }) => ({
     // A plain boolean literal, so the bundler can drop whichever target's code is unused.
     __IS_APK__: JSON.stringify(APP_TARGET === "apk"),
   },
-  plugins: [react(), mode === "development" && componentTagger(), versionFile()].filter(Boolean),
+  plugins: [react(), mode === "development" && componentTagger(), versionFile(), stripSupabasePreconnect()].filter(Boolean),
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
