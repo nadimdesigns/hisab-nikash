@@ -26,7 +26,7 @@ class ToneCard extends StatelessWidget {
   }
 }
 
-/// A plain white (dark: translucent) card.
+/// A primary-tinted card (same look as the web tint cards).
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.margin, this.onTap});
   final Widget child;
@@ -36,14 +36,15 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    // Like the web tint cards: primary-tinted fill and a slightly darker own-tint border.
+    final t = context.tone(Tone.brand);
     final box = Container(
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: context.isDark ? Colors.white.withValues(alpha: .05) : Colors.white,
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.cardStart, t.cardEnd]),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.border),
+        border: Border.all(color: t.border),
       ),
       child: child,
     );
