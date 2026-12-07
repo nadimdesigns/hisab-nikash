@@ -34,12 +34,12 @@ class _ItemsPageState extends State<ItemsPage> {
     return SafeArea(
       bottom: false,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
-        Row(children: [
+        Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Row(children: [
           Expanded(child: Text(p.itemsLabel, style: ts(22, weight: FontWeight.w800))),
           if (p.isRetail && catalogFor(s.shopType).isNotEmpty)
             TextButton(onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
           FilledButton.icon(onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 18), label: Text('${p.itemWord} যোগ', style: ts(14, weight: FontWeight.w700))),
-        ]),
+        ])),
         const SizedBox(height: 12),
         TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
         if (cats.length > 1) ...[

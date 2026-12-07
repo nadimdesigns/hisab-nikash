@@ -50,11 +50,11 @@ class _ShellState extends State<Shell> {
           IndexedStack(index: index, children: pages),
           Positioned(
             top: 0,
-            right: 8,
+            right: 6,
             child: SafeArea(
               child: IconButton(
                 onPressed: () => _go(index == 5 ? 0 : 5),
-                icon: Icon(index == 5 ? Icons.close : Icons.account_circle_outlined, color: context.colors.muted),
+                icon: Icon(index == 5 ? Icons.close : Icons.account_circle_outlined, color: context.colors.foreground, size: 28),
                 tooltip: 'অ্যাকাউন্ট',
               ),
             ),
