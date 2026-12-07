@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 
-const validShopTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'other', 'salon', 'samity', 'personal', 'education', 'service'};
+const validShopTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'agriculture', 'other', 'salon', 'samity', 'personal', 'education', 'service'};
 
 String authEmailFor(String phone) => '${phone.replaceAll(RegExp(r'\D'), '')}@$phoneDomain';
 String authPasswordFor(String pin) => 'H1$pin';

@@ -146,6 +146,10 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
   (sync rules, entry-form storage, data shapes) change **both** and keep the JSON shapes identical
   (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`). Launcher icons live in
   `flutter_app/android/app/src/<flavor>/res/mipmap-*`, in-app logos in `assets/img/logo_<flavor>.png`.
+- The shop app also has an **agriculture** type (`agriculture`, কৃষি পণ্য: seeds, fertilizer, pesticide, tools, feed,
+  crops; catalog in `lib/core/catalog_agri.dart`, not in the web app). It behaves like every other shop type.
+- The home balance card (`lib/ui/balance_card.dart`) mirrors the web `BalanceCard.tsx`: blue in light, gold in dark;
+  change both together.
 - `lib/core/catalog_data.dart` is generated from the web catalogs (`python3 flutter_app/tools/gen_catalog.py`).
 - Run `flutter analyze` and `flutter test` in `flutter_app/` before finishing.
 

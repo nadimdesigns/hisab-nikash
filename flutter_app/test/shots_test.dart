@@ -13,6 +13,7 @@ import 'package:hisabnikash/core/models.dart';
 import 'package:hisabnikash/core/store.dart';
 import 'package:hisabnikash/core/theme.dart';
 import 'package:hisabnikash/pages/login_page.dart';
+import 'package:hisabnikash/ui/balance_card.dart';
 import 'package:hisabnikash/ui/shell.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,13 +60,21 @@ void main() {
           ],
           child: RepaintBoundary(key: key, child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(Brightness.light), home: home)),
         );
-    await tester.pumpWidget(app(const LoginPage()));
-    await shot('login');
-    await tester.pumpWidget(app(const Shell()));
-    await shot('home');
-    await tester.tap(find.text('আয়').last);
-    await shot('entry');
-    await tester.tap(find.text('সঞ্চয়').last);
-    await shot('savings');
+    Widget themed(ThemeMode m) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => AppState(prefs)),
+            ChangeNotifierProvider.value(value: store),
+            ChangeNotifierProvider(create: (_) => AuthService(prefs)),
+            ChangeNotifierProvider(create: (c) => CloudSync(prefs, c.read<AuthService>(), store)),
+          ],
+          child: RepaintBoundary(key: key, child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(Brightness.light), darkTheme: buildTheme(Brightness.dark), themeMode: m, home: const Shell())),
+        );
+    await tester.pumpWidget(themed(ThemeMode.light));
+    await tester.tap(find.byType(BalanceCard));
+    await shot('home_light');
+    await tester.pumpWidget(themed(ThemeMode.dark));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await shot('home_dark');
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/catalog_agri.dart';
 import '../core/catalog_data.dart';
 import '../core/format.dart';
 import '../core/models.dart';
@@ -96,7 +97,7 @@ class _ItemsPageState extends State<ItemsPage> {
     );
   }
 
-  List<CatalogCategory> catalogFor(String? type) => shopCatalog[type ?? 'other'] ?? shopCatalog['other'] ?? const [];
+  List<CatalogCategory> catalogFor(String? type) => allCatalogs[type ?? 'other'] ?? allCatalogs['other'] ?? const [];
 
   void _catalog(BuildContext context) {
     final s = context.read<ShopStore>();

@@ -6,6 +6,7 @@ import '../core/models.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../core/txns.dart';
+import '../ui/balance_card.dart';
 import '../ui/bar_chart.dart';
 import '../ui/txn_tile.dart';
 import '../ui/widgets.dart';
@@ -61,9 +62,6 @@ class _HomePageState extends State<HomePage> {
     final totals = totalsFor(sales, purchases);
     final recent = buildTxns(sales: sales, purchases: purchases, payments: payments).take(5).toList();
     final low = p.tracksStock ? s.products.where((m) => m.stock <= m.reorderLevel).toList() : <Product>[];
-    final positive = totals.net >= 0;
-    final tone = positive ? Tone.green : Tone.rose;
-    final t = context.tone(tone);
     final stockValue = s.products.fold(0.0, (a, m) => a + m.stock * m.costPrice);
 
     return SafeArea(
@@ -80,20 +78,16 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 14),
         PillTabs(labels: _periodNames.values.toList(), index: Period.values.indexOf(period), onChanged: (i) => setState(() => period = Period.values[i])),
         const SizedBox(height: 14),
-        ToneCard(
-          tone: tone,
-          padding: const EdgeInsets.all(20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${_periodNames[period]}র ${p.isPersonal ? 'সঞ্চয়' : (p.isRetail ? 'নিট ব্যালেন্স' : p.profitLabel)}', style: ts(13, weight: FontWeight.w600, color: t.fg)),
-            const SizedBox(height: 4),
-            Text(currency(totals.net), style: ts(34, weight: FontWeight.w800, color: t.fg, height: 1.15)),
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(child: _Mini(label: p.isPersonal ? 'আয়' : 'আয় / জমা', value: currency(totals.income), tone: Tone.green)),
-              const SizedBox(width: 10),
-              Expanded(child: _Mini(label: 'খরচ', value: currency(totals.expense), tone: Tone.rose)),
-            ]),
-          ]),
+        BalanceCard(
+          // The amounts stay hidden until the card is tapped (like the web app); a new period starts hidden again.
+          key: ValueKey('balance-${period.name}'),
+          net: totals.net,
+          income: totals.income,
+          expense: totals.expense,
+          title: p.isSamity ? 'সমিতি তহবিল' : (p.isSalon ? 'সেলুন ক্যাশবক্স' : (p.isEducation ? 'প্রতিষ্ঠান তহবিল' : 'হিসাব নিকাশ')),
+          subtitle: p.isSamity ? 'মোট ফান্ড · ট্যাপ' : (p.isSalon ? 'নিট আয় · ট্যাপ' : (p.isEducation ? 'নিট ব্যালেন্স · ট্যাপ' : 'Net Balance · Tap')),
+          incomeLabel: p.isSamity ? 'মোট জমা' : (p.isSalon ? 'মোট বিল' : (p.isEducation ? 'ফি আদায়' : 'আয়')),
+          expenseLabel: p.isSamity ? 'উত্তোলন' : (p.isSalon ? 'সেলুন খরচ' : (p.isEducation ? 'প্রতিষ্ঠান খরচ' : 'খরচ')),
         ),
         const SizedBox(height: 12),
         if (p.isRetail || p.isEducation || p.isSalon)
@@ -125,26 +119,6 @@ class _HomePageState extends State<HomePage> {
         ],
         SectionTitle('সাম্প্রতিক লেনদেন', trailing: GestureDetector(onTap: widget.onSeeAll, child: Text('সব দেখুন', style: ts(13, weight: FontWeight.w600, color: Brand.b600)))),
         if (recent.isEmpty) const EmptyState(emoji: '🧾', text: 'এখনো কোনো লেনদেন নেই। নিচের বাটন থেকে প্রথম এন্ট্রি যোগ করুন।') else for (final x in recent) TxnTile(txn: x),
-      ]),
-    );
-  }
-}
-
-class _Mini extends StatelessWidget {
-  const _Mini({required this.label, required this.value, required this.tone});
-  final String label;
-  final String value;
-  final Tone tone;
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tone(tone);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: context.isDark ? Colors.white.withValues(alpha: .07) : Colors.white.withValues(alpha: .75), borderRadius: BorderRadius.circular(16)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: ts(11.5, color: context.colors.muted)),
-        const SizedBox(height: 2),
-        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: ts(17, weight: FontWeight.w800, color: t.fg))),
       ]),
     );
   }

@@ -232,8 +232,8 @@ const Map<ProfileKey, Profile> profiles = {
   ProfileKey.education: _education,
 };
 
-const _retailTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'other'};
-const allShopTypes = ['grocery', 'pharmacy', 'tea_stall', 'raw_market', 'other', 'salon', 'samity', 'personal', 'education', 'service'];
+const _retailTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'agriculture', 'other'};
+const allShopTypes = ['grocery', 'pharmacy', 'tea_stall', 'raw_market', 'agriculture', 'other', 'salon', 'samity', 'personal', 'education', 'service'];
 
 bool isRetailShopType(String? t) => t != null && _retailTypes.contains(t);
 bool isKnownShopType(Object? t) => t is String && allShopTypes.contains(t);
@@ -279,6 +279,7 @@ const shopTypes = [
   TypeChoice('pharmacy', 'ফার্মেসী', '💊'),
   TypeChoice('tea_stall', 'টি স্টোর', '☕'),
   TypeChoice('raw_market', 'কাঁচা বাজার', '🥬'),
+  TypeChoice('agriculture', 'কৃষি পণ্য', '🌾'),
   TypeChoice('other', 'অন্যান্য দোকান', '🏪'),
 ];
 
