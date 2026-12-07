@@ -63,7 +63,7 @@ ToneColors toneColors(Tone t, bool dark) {
       return ToneColors(
         cardStart: dark ? Brand.rose500.withValues(alpha: .15) : Brand.rose100,
         cardEnd: dark ? Brand.rose500.withValues(alpha: .05) : Brand.rose50,
-        border: dark ? Brand.rose500.withValues(alpha: .125) : Brand.rose200,
+        border: dark ? Brand.rose500.withValues(alpha: .28) : Brand.rose200,
         fg: dark ? const Color(0xFFFDA4AF) : Brand.rose600,
         solid: Brand.rose600,
         ctaStart: Brand.rose500,
@@ -85,7 +85,7 @@ ToneColors toneColors(Tone t, bool dark) {
       return ToneColors(
         cardStart: dark ? Brand.b500.withValues(alpha: .15) : Brand.b100,
         cardEnd: dark ? Brand.b500.withValues(alpha: .05) : Brand.b50,
-        border: dark ? Brand.b500.withValues(alpha: .125) : Brand.b200,
+        border: dark ? Brand.b500.withValues(alpha: .28) : Brand.b200,
         fg: dark ? Brand.b300 : Brand.b700,
         solid: Brand.b900,
         ctaStart: Brand.b500,
