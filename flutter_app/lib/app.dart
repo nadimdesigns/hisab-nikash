@@ -25,7 +25,7 @@ class HisabApp extends StatelessWidget {
       darkTheme: buildTheme(Brightness.dark),
       // The system navigation bar stays dark in light and dark mode, like the app's own bottom bar.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
+        value: SystemUiOverlayStyle(
           systemNavigationBarColor: Brand.navBottom,
           systemNavigationBarDividerColor: Brand.navBottom,
           systemNavigationBarIconBrightness: Brightness.light,

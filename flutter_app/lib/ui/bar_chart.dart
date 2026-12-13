@@ -40,7 +40,7 @@ class _P extends CustomPainter {
     final h = size.height - labelH;
     final slot = size.width / bars.length;
     final w = (slot * .6).clamp(3.0, 26.0);
-    final paint = Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Brand.b400, Brand.b600]).createShader(Rect.fromLTWH(0, 0, size.width, h));
+    final paint = Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Brand.b400, Brand.b600]).createShader(Rect.fromLTWH(0, 0, size.width, h));
     final grid = Paint()..color = muted.withValues(alpha: .18)..strokeWidth = 1;
     canvas.drawLine(Offset(0, h), Offset(size.width, h), grid);
     canvas.drawLine(Offset(0, h / 2), Offset(size.width, h / 2), grid);
