@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 
+import 'flavor.dart';
+
 /// The web app's colors and gradients, so both look the same.
 class Brand {
-  static const b50 = Color(0xFFEEF6FF);
-  static const b100 = Color(0xFFD9EBFF);
-  static const b200 = Color(0xFFB8DBFF);
-  static const b300 = Color(0xFF85C2FF);
-  static const b400 = Color(0xFF46A3FF);
-  static const b500 = Color(0xFF0075FB);
-  static const b600 = Color(0xFF0062DC);
-  static const b700 = Color(0xFF0050B8);
-  static const b800 = Color(0xFF0A418F);
-  static const b900 = Color(0xFF0C3770);
-  static const b950 = Color(0xFF082049);
+  // The "brand" scale is built from the app's own primary color (`flavor.primary`, the main color of its icon
+  // gradient). Same steps as the old fixed blue: tints mix with white, shades mix with black, b500 is the color itself.
+  static Color _tint(double t) => Color.lerp(flavor.primary, const Color(0xFFFFFFFF), t)!;
+  static Color _shade(double k) => Color.lerp(const Color(0xFF000000), flavor.primary, k)!;
+  static final b50 = _tint(.94);
+  static final b100 = _tint(.86);
+  static final b200 = _tint(.72);
+  static final b300 = _tint(.50);
+  static final b400 = _tint(.27);
+  static final b500 = flavor.primary;
+  static final b600 = _shade(.86);
+  static final b700 = _shade(.73);
+  static final b800 = _shade(.57);
+  static final b900 = _shade(.45);
+  static final b950 = _shade(.29);
 
   static const rose50 = Color(0xFFFFF1F2);
   static const rose100 = Color(0xFFFFE4E6);
@@ -28,9 +34,10 @@ class Brand {
   static const em600 = Color(0xFF059669);
   static const em700 = Color(0xFF047857);
 
-  static const navTop = Color(0xFF061C42);
-  static const navBottom = Color(0xFF020C22);
-  static const sidebar = Color(0xFF0A1226);
+  // The dark nav bar / sidebar: a very dark shade of the same primary.
+  static final navTop = _shade(.26);
+  static final navBottom = _shade(.135);
+  static final sidebar = _shade(.16);
 }
 
 /// A color family for cards, pills and buttons: blue (default), rose (money out) and green (money in).
@@ -124,7 +131,7 @@ ThemeData buildTheme(Brightness b) {
     useMaterial3: true,
     fontFamily: _fontFamily,
     colorScheme: ColorScheme.fromSeed(seedColor: Brand.b500, brightness: b).copyWith(
-      primary: dark ? const Color(0xFF3D9BFF) : Brand.b500,
+      primary: dark ? Brand.b400 : Brand.b500,
       surface: c.surface,
     ),
     scaffoldBackgroundColor: c.background,
@@ -151,7 +158,7 @@ ThemeData buildTheme(Brightness b) {
       hintStyle: TextStyle(color: c.muted.withValues(alpha: .8), fontFamily: _fontFamily, fontFamilyFallback: _fallback),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.border)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: dark ? c.border : const Color(0xFFEDEDED))),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Brand.b500, width: 1.5)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Brand.b500, width: 1.5)),
     ),
     snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: dark ? const Color(0xFF1E293B) : Colors.white, contentTextStyle: TextStyle(color: c.foreground, fontFamily: _fontFamily)),
     dialogTheme: DialogThemeData(backgroundColor: c.surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),

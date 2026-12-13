@@ -35,7 +35,7 @@ class _EntryPageState extends State<EntryPage> {
     final t = tab.clamp(0, labels.length - 1);
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+      child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Text(p.isRetail ? 'নতুন এন্ট্রি' : (t == 0 ? p.cashTitle : p.secondTitle), style: ts(22, weight: FontWeight.w800)),
         const SizedBox(height: 12),
         PillTabs(labels: labels, index: t, tones: tones, onChanged: (i) => setState(() => tab = i)),
