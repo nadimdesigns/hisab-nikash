@@ -75,10 +75,7 @@ class _AccountingPageState extends State<AccountingPage> {
 
   void _detail(BuildContext context, Txn x) {
     final sale = x.sale;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => Padding(
+    showAppSheet<void>(context, builder: (_) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(x.title, style: ts(18, weight: FontWeight.w800)),

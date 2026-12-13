@@ -30,11 +30,7 @@ class ItemLines extends StatelessWidget {
   final Tone tone;
 
   Future<void> _add(BuildContext context) async {
-    final picked = await showModalBottomSheet<Product>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _Picker(products: products, tracksStock: tracksStock && !purchase, taken: lines.map((l) => l.product.id).toSet(), itemWord: itemWord),
+    final picked = await showAppSheet<Product>(context, builder: (_) => _Picker(products: products, tracksStock: tracksStock && !purchase, taken: lines.map((l) => l.product.id).toSet(), itemWord: itemWord),
     );
     if (picked == null) return;
     lines.add(Line(picked, price: purchase ? picked.costPrice : picked.sellPrice));
@@ -152,11 +148,7 @@ class _PickerState extends State<_Picker> {
             child: SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (_) => const ProductEditSheet(),
+                onPressed: () => showAppSheet<void>(context, builder: (_) => const ProductEditSheet(),
                 ),
                 icon: const Icon(Icons.add, size: 18),
                 label: Text('নতুন ${widget.itemWord} যোগ করুন', style: ts(14, weight: FontWeight.w700)),

@@ -81,11 +81,7 @@ class _PeoplePageState extends State<PeoplePage> {
     final store = context.read<ShopStore>();
     final name = TextEditingController();
     final phone = TextEditingController();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
+    showAppSheet<void>(context, builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('নতুন ${store.profile.customerWord}', style: ts(18, weight: FontWeight.w800)),
@@ -151,11 +147,7 @@ class PersonPage extends StatelessWidget {
   void _receive(BuildContext context, double due) {
     final store = context.read<ShopStore>();
     final amount = TextEditingController(text: due == due.roundToDouble() ? '${due.toInt()}' : '$due');
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
+    showAppSheet<void>(context, builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('$nameর কাছ থেকে আদায়', style: ts(18, weight: FontWeight.w800)),
