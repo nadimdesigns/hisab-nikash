@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'app_state.dart';
@@ -22,6 +23,16 @@ class HisabApp extends StatelessWidget {
       themeMode: app.themeMode,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
+      // The system navigation bar stays dark in light and dark mode, like the app's own bottom bar.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          systemNavigationBarColor: Brand.navBottom,
+          systemNavigationBarDividerColor: Brand.navBottom,
+          systemNavigationBarIconBrightness: Brightness.light,
+          systemNavigationBarContrastEnforced: false,
+        ),
+        child: child!,
+      ),
       home: const _Root(),
     );
   }

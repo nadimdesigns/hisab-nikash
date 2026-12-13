@@ -10,10 +10,16 @@ import 'core/auth.dart';
 import 'core/cloud_sync.dart';
 import 'core/config.dart';
 import 'core/store.dart';
+import 'core/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    systemNavigationBarColor: Brand.navBottom,
+    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarContrastEnforced: false,
+  ));
   final prefs = await SharedPreferences.getInstance();
   try {
     await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);

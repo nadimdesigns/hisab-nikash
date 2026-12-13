@@ -308,3 +308,12 @@ class EmojiBadge extends StatelessWidget {
     );
   }
 }
+
+/// Bottom sheet that keeps its content (and its CTA) clear of the system navigation bar.
+Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder}) => showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (c) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(c).bottom + 8), child: builder(c)),
+    );

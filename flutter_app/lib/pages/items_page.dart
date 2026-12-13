@@ -105,20 +105,12 @@ class _ItemsPageState extends State<ItemsPage> {
   void _catalog(BuildContext context) {
     final s = context.read<ShopStore>();
     final cats = catalogFor(s.shopType);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _CatalogSheet(categories: cats, store: s),
+    showAppSheet<void>(context, builder: (_) => _CatalogSheet(categories: cats, store: s),
     );
   }
 
   void _edit(BuildContext context, Product? m) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => ProductEditSheet(existing: m),
+    showAppSheet<void>(context, builder: (_) => ProductEditSheet(existing: m),
     );
   }
 }

@@ -122,7 +122,6 @@ class _Nav extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: const LinearGradient(colors: [Brand.b400, Brand.b600]),
                     border: Border.all(color: Brand.navBottom, width: 4),
-                    boxShadow: [BoxShadow(color: Brand.b500.withValues(alpha: .5), blurRadius: 14)],
                   ),
                   child: p.saleIcon == null ? Text('৳', style: ts(26, weight: FontWeight.w800, color: Colors.white)) : Text(p.saleIcon!, style: const TextStyle(fontSize: 24)),
                 ),
