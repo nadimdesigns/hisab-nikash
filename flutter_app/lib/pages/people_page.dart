@@ -30,7 +30,7 @@ class _PeoplePageState extends State<PeoplePage> {
     final totalDue = all.fold(0.0, (a, e) => a + e.due);
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+      child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Text(p.peopleLabel, style: ts(22, weight: FontWeight.w800))),
         const SizedBox(height: 12),
         if (totalDue > 0)
@@ -187,7 +187,7 @@ class _Savings extends StatelessWidget {
     }
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+      child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Text('সঞ্চয়', style: ts(22, weight: FontWeight.w800)),
         const SizedBox(height: 14),
         ToneCard(

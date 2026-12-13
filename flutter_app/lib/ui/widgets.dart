@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
@@ -317,3 +319,8 @@ Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder
       useSafeArea: true,
       builder: (c) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(c).bottom + 8), child: builder(c)),
     );
+
+/// Bottom padding for a scrolling tab page, so its last card ends 20 above the bottom nav bar and never touches it.
+/// The shell uses `extendBody`, so `MediaQuery.padding.bottom` already includes the nav bar's real height (system
+/// gesture / 3-button bar too); 140 is the floor (the old fixed 120 + 20) for the rare case it does not.
+double pageBottomPad(BuildContext context) => math.max(140, MediaQuery.of(context).padding.bottom + 20);

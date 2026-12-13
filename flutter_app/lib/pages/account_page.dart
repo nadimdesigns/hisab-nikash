@@ -28,7 +28,7 @@ class AccountPage extends StatelessWidget {
     };
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+      child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Text('অ্যাকাউন্ট', style: ts(22, weight: FontWeight.w800)),
         const SizedBox(height: 14),
         if (isRetailShopType(store.shopType)) ...[

@@ -34,7 +34,7 @@ class _AccountingPageState extends State<AccountingPage> {
 
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+      child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Text(p.accountingLabel, style: ts(22, weight: FontWeight.w800)),
         const SizedBox(height: 12),
         PillTabs(labels: const ['আজ', 'এই মাস', 'এই বছর', 'সকল'], index: Period.values.indexOf(period), onChanged: (i) => setState(() => period = Period.values[i])),
