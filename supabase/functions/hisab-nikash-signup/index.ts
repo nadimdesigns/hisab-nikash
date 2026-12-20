@@ -66,11 +66,14 @@ Deno.serve(async (req: Request) => {
     email: `${phone}@hisabnikash.com`,
     password: `H1${pin}`,
     email_confirm: true,
+    // Also stored in auth.users.phone (same digits as before the @), so it shows in the phone column.
+    phone,
+    phone_confirm: true,
   });
 
   if (error) {
     const exists = /already|registered|exists/i.test(error.message) ||
-      (error as { code?: string }).code === "email_exists";
+      ["email_exists", "phone_exists"].includes((error as { code?: string }).code ?? "");
     if (exists) return json({ error: "already_registered" }, 409);
     console.error("createUser failed", error.message);
     return json({ error: "signup_failed" }, 500);
