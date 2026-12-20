@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Phone + PIN signup for Hisab Nikash.
 //
-// Accounts are stored as <digits>@hisabnikash.com with password "H1<pin>" (the
+// Accounts are stored as <digits>@hisabnikash.com (shop app) or <digits>@<app>.hisabnikash.com with password "H1<pin>" (the
 // same mapping the client uses to sign in). No mail is ever sent: the user is
 // created already-confirmed through the admin API, so nothing depends on the
 // project's "Confirm email" setting and no auth.users trigger is needed.
@@ -12,6 +12,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // tracked in hisab_nikash_signup_attempts (service role only).
 
 const MAX_PER_HOUR = 10;
+const APPS = ["dokan", "samity", "ayobyay", "betanboi", "norsundor"];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -29,7 +30,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  let body: { phone?: unknown; pin?: unknown };
+  let body: { phone?: unknown; pin?: unknown; app?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -40,6 +41,12 @@ Deno.serve(async (req: Request) => {
   const pin = String(body.pin ?? "");
   if (!/^01[3-9]\d{8}$/.test(phone)) return json({ error: "invalid_phone" }, 400);
   if (!/^\d{4}$/.test(pin)) return json({ error: "invalid_pin" }, 400);
+
+  // Every app has its own accounts: dokan (and the web app, which sends no app) = <phone>@hisabnikash.com,
+  // the others <phone>@<app>.hisabnikash.com, so the same phone number can sign up once in each app.
+  const app = String(body.app ?? "dokan");
+  if (!APPS.includes(app)) return json({ error: "invalid_app" }, 400);
+  const isDokan = app === "dokan";
 
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -63,12 +70,13 @@ Deno.serve(async (req: Request) => {
     .lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
 
   const { error } = await admin.auth.admin.createUser({
-    email: `${phone}@hisabnikash.com`,
+    email: isDokan ? `${phone}@hisabnikash.com` : `${phone}@${app}.hisabnikash.com`,
     password: `H1${pin}`,
     email_confirm: true,
-    // Also stored in auth.users.phone (same digits as before the @), so it shows in the phone column.
-    phone,
-    phone_confirm: true,
+    user_metadata: { app, phone },
+    // auth.users.phone is unique, so only the shop app (dokan) fills it; the other apps keep the number
+    // in the email and in user_metadata.
+    ...(isDokan ? { phone, phone_confirm: true } : {}),
   });
 
   if (error) {

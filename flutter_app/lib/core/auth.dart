@@ -5,10 +5,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'flavor.dart';
 
 const validShopTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'agriculture', 'other', 'salon', 'samity', 'personal', 'education', 'service'};
 
-String authEmailFor(String phone) => '${phone.replaceAll(RegExp(r'\D'), '')}@$phoneDomain';
+/// Each of the five apps has its own accounts: the shop app (dokan) keeps `<phone>@hisabnikash.com`, the others
+/// use `<phone>@<app>.hisabnikash.com`, so one phone number can sign up separately in every app.
+String authEmailFor(String phone) {
+  final digits = phone.replaceAll(RegExp(r'\D'), '');
+  return flavor.id == 'dokan' ? '$digits@$phoneDomain' : '$digits@${flavor.id}.$phoneDomain';
+}
 String authPasswordFor(String pin) => 'H1$pin';
 
 /// "01XXXXXXXXX" from whatever was typed (10 digits get the leading 0).
@@ -77,7 +83,7 @@ class AuthService extends ChangeNotifier {
 
   Future<bool> phoneHasAccount(String phone) async {
     try {
-      final r = await client.rpc('hisab_nikash_phone_has_account', params: {'_phone': phone});
+      final r = await client.rpc('hisab_nikash_phone_has_account', params: {'_phone': phone, '_app': flavor.id});
       return r == true;
     } catch (_) {
       return false;
@@ -102,7 +108,7 @@ class AuthService extends ChangeNotifier {
   Future<AuthResult> signUp(String phone, String pin) async {
     var already = false;
     try {
-      final r = await client.functions.invoke('hisab-nikash-signup', body: {'phone': phone.replaceAll(RegExp(r'\D'), ''), 'pin': pin});
+      final r = await client.functions.invoke('hisab-nikash-signup', body: {'phone': phone.replaceAll(RegExp(r'\D'), ''), 'pin': pin, 'app': flavor.id});
       if (r.status >= 400) {
         final d = r.data;
         final code = d is Map ? d['error']?.toString() : null;

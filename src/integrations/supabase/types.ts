@@ -628,7 +628,7 @@ export type Database = {
         Returns: boolean
       }
       hisab_nikash_phone_has_account: {
-        Args: { _phone: string }
+        Args: { _phone: string; _app?: string }
         Returns: boolean
       }
       hisab_nikash_sync_push: {
