@@ -1,13 +1,14 @@
-"""Turn the five supplied app-icon images into the Flutter apps' launcher icons and in-app logos.
+"""Turn the four supplied app-icon images into the Flutter apps' launcher icons and in-app logos.
 
-usage (from flutter_app/):  python3 -I tools/make_icons.py <dir with dokan.png samity.png ayobyay.png betanboi.png norsundor.png>
+usage (from flutter_app/):  python3 -I tools/make_icons.py <dir with <flavor>.png for dokan samity ayobyay norsundor>
+(only the flavors that have a file in the folder are changed, the others are left as they are)
 
 * opaque dark corners (a square icon exported on black) are cut out to transparent, with the dark edge fringe removed;
 * stray specks outside the icon are dropped (only the main shape is kept);
 * the shape is cropped to its own bounding box and fitted to the full width and height of a square canvas (no padding),
   then written as the legacy launcher icons (`ic_launcher.png` + `ic_launcher_round.png`, every density) under
   `android/app/src/<flavor>/res/mipmap-*` and as the 384 px in-app logo `assets/img/logo_<flavor>.png`.
-After changing an icon also update `AppFlavor.primary` (lib/core/flavor.dart): the median of the icon's edge ring.
+After changing an icon also update `AppFlavor.gradStart` / `primary` / `gradEnd` (lib/core/flavor.dart): the two ends and the middle of the icon's box gradient.
 """
 import sys
 from pathlib import Path
@@ -15,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-FLAVORS = ['dokan', 'samity', 'ayobyay', 'betanboi', 'norsundor']
+FLAVORS = ['dokan', 'samity', 'ayobyay', 'norsundor']
 DENSITY = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
 APP = Path(__file__).resolve().parent.parent
 
@@ -58,6 +59,8 @@ def fit_full(im: Image.Image) -> Image.Image:
 
 def main(src_dir: str) -> None:
     for flavor in FLAVORS:
+        if not (Path(src_dir) / f'{flavor}.png').exists():
+            continue
         raw = Image.open(Path(src_dir) / f'{flavor}.png')
         full = fit_full(clean(raw))
         print(flavor, 'source', raw.size, '-> master', full.size)

@@ -7,7 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 import 'flavor.dart';
 
-const validShopTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'agriculture', 'other', 'salon', 'samity', 'personal', 'education', 'service'};
+const validShopTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'wholesale', 'fashion', 'agriculture', 'other', 'salon', 'samity', 'personal', 'education', 'service'};
 
 /// Each of the five apps has its own accounts: the shop app (dokan) keeps `<phone>@hisabnikash.com`, the others
 /// use `<phone>@<app>.hisabnikash.com`, so one phone number can sign up separately in every app.

@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisabnikash/core/catalog_agri.dart';
+import 'package:hisabnikash/core/auth.dart';
 import 'package:hisabnikash/core/flavor.dart';
 import 'package:hisabnikash/core/format.dart';
 import 'package:hisabnikash/core/models.dart';
 import 'package:hisabnikash/core/profiles.dart';
+import 'package:hisabnikash/core/roles.dart';
 import 'package:hisabnikash/core/store.dart';
 import 'package:hisabnikash/core/sync_core.dart';
 import 'package:hisabnikash/core/txns.dart';
@@ -44,14 +46,14 @@ void main() {
   });
 
   group('flavors', () {
-    test('five apps, each with its own table, push function and account type', () {
-      expect(flavors.keys, ['dokan', 'samity', 'ayobyay', 'betanboi', 'norsundor']);
-      expect(flavors.values.map((f) => f.table).toSet().length, 5);
-      expect(flavors.values.map((f) => f.pushRpc).toSet().length, 5);
+    test('four apps, each with its own table, push function and account type', () {
+      expect(flavors.keys, ['dokan', 'samity', 'ayobyay', 'norsundor']);
+      expect(flavors.values.map((f) => f.table).toSet().length, 4);
+      expect(flavors.values.map((f) => f.pushRpc).toSet().length, 4);
       expect(flavors['dokan']!.table, 'hisab_nikash_records');
       expect(flavors['dokan']!.isShop, isTrue);
-      expect({for (final f in flavors.values.where((f) => !f.isShop)) f.id: f.fixedType}, {'samity': 'samity', 'ayobyay': 'personal', 'betanboi': 'education', 'norsundor': 'salon'});
-      expect(flavors['betanboi']!.name, 'বেতন বই');
+      expect({for (final f in flavors.values.where((f) => !f.isShop)) f.id: f.fixedType}, {'samity': 'samity', 'ayobyay': 'personal', 'norsundor': 'salon'});
+      expect(flavors.containsKey('betanboi'), isFalse, reason: 'বেতন বই lives in nadimdesigns/beton-boi');
     });
     test('the default build is the shop app', () => expect(flavor.id, 'dokan'));
   });
@@ -66,6 +68,54 @@ void main() {
     });
   });
 
+  group('shop types', () {
+    test('the picker offers পাইকারি বাজার and ফ্যাশন / কসমেটিকস instead of কাঁচা বাজার and টি স্টোর', () {
+      expect(shopTypes.map((t) => t.id), ['grocery', 'pharmacy', 'wholesale', 'fashion', 'agriculture', 'other']);
+      expect(shopTypes.firstWhere((t) => t.id == 'wholesale').title, 'পাইকারি বাজার');
+      expect(shopTypes.firstWhere((t) => t.id == 'fashion').title, 'ফ্যাশন / কসমেটিকস');
+      for (final t in shopTypes) {
+        expect(t.emoji, isNotEmpty);
+      }
+    });
+
+    test('accounts that already have the old types keep working as shops, with their old names', () {
+      for (final t in ['tea_stall', 'raw_market', 'wholesale', 'fashion']) {
+        expect(isRetailShopType(t), isTrue, reason: t);
+        expect(isKnownShopType(t), isTrue, reason: t);
+        expect(validShopTypes.contains(t), isTrue, reason: t);
+        expect(profileKeyFor(t), ProfileKey.retail);
+      }
+      expect(typeTitle('tea_stall'), 'টি স্টোর');
+      expect(typeTitle('raw_market'), 'কাঁচা বাজার');
+      expect(typeTitle('wholesale'), 'পাইকারি বাজার');
+      expect(allCatalogs['tea_stall'], isNotEmpty);
+      expect(allCatalogs['raw_market'], isNotEmpty);
+    });
+
+    for (final type in ['wholesale', 'fashion']) {
+      test('$type has its own catalog with real starting products', () async {
+        final cats = allCatalogs[type]!;
+        expect(cats.length, greaterThanOrEqualTo(4));
+        final ids = <String>{};
+        for (final c in cats) {
+          expect(c.items.length, greaterThanOrEqualTo(5), reason: c.category);
+          for (final i in c.items) {
+            expect(ids.add(i.id), isTrue, reason: 'duplicate id ${i.id}');
+            expect(i.category, c.category);
+            expect(units.any((u) => u.code == i.unit), isTrue, reason: '${i.name}: ${i.unit}');
+            expect(i.sellPrice, greaterThan(i.costPrice), reason: i.name);
+          }
+        }
+        final start = defaultProductsFor(type);
+        expect(start.length, 3);
+        expect(start.map((e) => e.category).toSet().length, 3, reason: 'one item from each of the first three categories');
+        final s = await newStore(type);
+        s.seedNewAccount('u2', type, start);
+        expect(s.products.map((p) => p.name).toSet(), start.map((e) => e.name).toSet());
+      });
+    }
+  });
+
   group('profiles', () {
     test('every shop type is a plain shop; others have their own words', () {
       for (final t in ['grocery', 'pharmacy', 'tea_stall', 'raw_market', 'other', null, 'weird']) {
@@ -74,6 +124,54 @@ void main() {
       expect(profileKeyFor('samity'), ProfileKey.samity);
       expect(profileFor('personal').peopleLabel, 'সঞ্চয়');
       expect(profileFor('education').customerWord, 'শিক্ষার্থী');
+    });
+
+    test('the shop app calls its customers সদস্য; salons keep কাস্টমার', () {
+      expect(profileFor('grocery').peopleLabel, 'সদস্য');
+      expect(profileFor('grocery').customerWord, 'সদস্য');
+      expect(profileFor('salon').customerWord, 'কাস্টমার');
+    });
+  });
+
+  group('roles', () {
+    test('four roles; the three listed ones are the people tabs', () {
+      expect(AccountRole.values.map((r) => r.label), ['অ্যাডমিন', 'সদস্য', 'কর্মচারী', 'সরবরাহকারী']);
+      expect(AccountRole.listed, [AccountRole.customer, AccountRole.employee, AccountRole.supplier]);
+    });
+
+    test('employees and suppliers are listed, edited, removed and kept across a reload', () async {
+      final s = await newStore('grocery');
+      s.upsertPerson(RolePerson(role: AccountRole.employee, name: 'রফিক', phone: '01711111111', title: 'সেলসম্যান'));
+      s.upsertPerson(RolePerson(role: AccountRole.supplier, name: 'করিম ট্রেডার্স', title: 'করিম কোম্পানি'));
+      s.upsertPerson(RolePerson(role: AccountRole.employee, name: 'রফিক', phone: '01722222222'));
+      expect(s.employees.length, 1);
+      expect(s.employees.first.phone, '01722222222');
+      expect(s.customers.where((c) => c.name == 'রফিক'), isEmpty, reason: 'an employee is not a customer');
+      expect(s.customerProfiles, isEmpty);
+      final again = ShopStore(await SharedPreferences.getInstance())..load('u1');
+      expect(again.roster.map((e) => '${e.role.id}:${e.name}').toSet(), {'employee:রফিক', 'supplier:করিম ট্রেডার্স'});
+      s.removePerson(AccountRole.employee, 'রফিক');
+      expect(s.employees, isEmpty);
+    });
+
+    test('suppliers include everyone bought from, with what was bought', () async {
+      final s = await newStore('grocery');
+      s.recordPurchase(supplier: 'আলম', items: [PurchaseItem(productId: 'entry:x', name: 'চাল', qty: 2, unitCost: 100)]);
+      s.recordPurchase(supplier: 'আলম', items: [PurchaseItem(productId: 'entry:y', name: 'ডাল', qty: 1, unitCost: 50)]);
+      s.upsertPerson(RolePerson(role: AccountRole.supplier, name: 'নতুন সরবরাহকারী'));
+      final rows = s.suppliers;
+      expect(rows.map((r) => r.name), ['আলম', 'নতুন সরবরাহকারী']);
+      expect(rows.first.purchases, 2);
+      expect(rows.first.total, 250);
+      expect(rows.last.purchases, 0);
+    });
+
+    test('a person record keeps fields it does not know and rejects other roles', () {
+      final p = RolePerson.fromJson({'role': 'employee', 'name': 'সুমন', 'future': 1})!;
+      expect(p.toJson()['future'], 1);
+      expect(p.recordId, 'person:employee:সুমন');
+      expect(RolePerson.fromJson({'role': 'customer', 'name': 'x'}), isNull);
+      expect(RolePerson.fromJson({'role': 'supplier', 'name': ' '}), isNull);
     });
   });
 

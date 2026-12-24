@@ -12,7 +12,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // tracked in hisab_nikash_signup_attempts (service role only).
 
 const MAX_PER_HOUR = 10;
-const APPS = ["dokan", "samity", "ayobyay", "betanboi", "norsundor"];
+const APPS = ["dokan", "samity", "ayobyay", "norsundor"];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -74,9 +74,8 @@ Deno.serve(async (req: Request) => {
     password: `H1${pin}`,
     email_confirm: true,
     user_metadata: { app, phone },
-    // auth.users.phone is unique, so only the shop app (dokan) fills it; the other apps keep the number
-    // in the email and in user_metadata.
-    ...(isDokan ? { phone, phone_confirm: true } : {}),
+    // The number lives in the email and in user_metadata. auth.users.phone stays empty on purpose: the admin API only
+    // accepts E.164 there ("+8801..."), which made every signup that sent the local 01... form fail.
   });
 
   if (error) {

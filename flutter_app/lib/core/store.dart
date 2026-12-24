@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
 import 'profiles.dart';
+import 'roles.dart';
 
 String newId() {
   const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
@@ -38,6 +39,8 @@ class ShopStore extends ChangeNotifier {
   List<DueEntry> dues = [];
   List<PaymentEntry> payments = [];
   Map<String, CustomerProfile> customerProfiles = {};
+  /// Employees and suppliers the admin listed (shop accounts), see roles.dart.
+  List<RolePerson> roster = [];
   String? shopType;
   /// The shop's own name (edited on the account page). Null = the default, the profile's tagline.
   String? shopName;
@@ -87,6 +90,14 @@ class ShopStore extends ChangeNotifier {
     } catch (_) {
       customerProfiles = {};
     }
+    try {
+      final raw = _prefs.getString(_k('roster'));
+      roster = raw == null
+          ? []
+          : (jsonDecode(raw) as List).whereType<Map>().map((e) => RolePerson.fromJson(e.cast<String, dynamic>())).whereType<RolePerson>().toList();
+    } catch (_) {
+      roster = [];
+    }
     shopType = _prefs.getString(_k('shop-type'));
     shopName = _prefs.getString(_k('shop-name'));
     loaded = true;
@@ -101,6 +112,7 @@ class ShopStore extends ChangeNotifier {
     _prefs.setString(_k('dues'), jsonEncode(dues.map((e) => e.toJson()).toList()));
     _prefs.setString(_k('payments'), jsonEncode(payments.map((e) => e.toJson()).toList()));
     _prefs.setString(_k('profiles'), jsonEncode(customerProfiles.map((k, v) => MapEntry(k, v.toJson()))));
+    _prefs.setString(_k('roster'), jsonEncode(roster.map((e) => e.toJson()).toList()));
   }
 
   /// For screens that changed a list directly: save and announce.
@@ -120,6 +132,7 @@ class ShopStore extends ChangeNotifier {
     List<DueEntry>? newDues,
     List<PaymentEntry>? newPayments,
     Map<String, CustomerProfile>? newProfiles,
+    List<RolePerson>? newRoster,
   }) {
     if (newProducts != null) products = newProducts;
     if (newSales != null) sales = newSales;
@@ -127,6 +140,7 @@ class ShopStore extends ChangeNotifier {
     if (newDues != null) dues = newDues;
     if (newPayments != null) payments = newPayments;
     if (newProfiles != null) customerProfiles = newProfiles;
+    if (newRoster != null) roster = newRoster;
     _save();
     notifyListeners();
   }
@@ -319,6 +333,47 @@ class ShopStore extends ChangeNotifier {
       cur.notes = profile.notes ?? cur.notes;
     }
     _changed();
+  }
+
+  /// Adds or updates an employee / supplier (same role + name = the same person).
+  void upsertPerson(RolePerson person) {
+    final i = roster.indexWhere((e) => e.role == person.role && e.name == person.name);
+    if (i < 0) {
+      roster.add(person);
+    } else {
+      roster[i] = person;
+    }
+    _changed();
+  }
+
+  void removePerson(AccountRole role, String name) {
+    roster.removeWhere((e) => e.role == role && e.name == name);
+    _changed();
+  }
+
+  List<RolePerson> get employees =>
+      roster.where((e) => e.role == AccountRole.employee).toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+  RolePerson? personOf(AccountRole role, String name) => roster.where((e) => e.role == role && e.name == name).firstOrNull;
+
+  /// The sellers the shop buys from: everyone in past purchases plus the suppliers the admin listed, most bought from first.
+  List<SupplierRow> get suppliers {
+    final map = <String, SupplierRow>{};
+    for (final p in purchases) {
+      final n = p.supplier.trim();
+      if (n.isEmpty) continue;
+      final cur = map.putIfAbsent(n, () => SupplierRow(n));
+      cur.purchases += 1;
+      cur.total += p.total;
+      if (cur.lastDate == null || DateTime.parse(p.date).isAfter(DateTime.parse(cur.lastDate!))) cur.lastDate = p.date;
+    }
+    for (final e in roster.where((e) => e.role == AccountRole.supplier)) {
+      map.putIfAbsent(e.name, () => SupplierRow(e.name));
+    }
+    for (final r in map.values) {
+      r.person = personOf(AccountRole.supplier, r.name);
+    }
+    return map.values.toList()..sort((a, b) => b.total != a.total ? b.total.compareTo(a.total) : a.name.compareTo(b.name));
   }
 
   /// Names of the people the account already knows (past entries and saved profiles), sorted.

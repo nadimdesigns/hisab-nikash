@@ -24,7 +24,6 @@ flutter:
     - assets/img/logo_dokan.png
     - assets/img/logo_samity.png
     - assets/img/logo_ayobyay.png
-    - assets/img/logo_betanboi.png
     - assets/img/logo_norsundor.png
     - shorebird.yaml
   fonts:

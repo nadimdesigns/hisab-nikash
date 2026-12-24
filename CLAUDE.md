@@ -124,9 +124,9 @@ item) and **খরচ** (rose; stored as a purchase of one item, the person goes
 (income counts what was received). The style guide shows both. Other types keep the item-picker card (`NewInvoiceCard`) and the
 customers page.
 
-## Native Flutter apps (`flutter_app/`): five apps from one codebase
+## Native Flutter apps (`flutter_app/`): four apps from one codebase
 
-The app is split into five native Flutter apps (Gradle product flavors + `--dart-define=APP_FLAVOR=<id>`,
+The app is split into four native Flutter apps (Gradle product flavors + `--dart-define=APP_FLAVOR=<id>`,
 `lib/core/flavor.dart`). Same Supabase project, same record JSON shapes and sync rules as the web app.
 
 | App | flavor | package id | account type | cloud table / push function |
@@ -134,12 +134,20 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
 | হিসাব নিকাশ (shops) | `dokan` | `app.userheaven.hisabnikash` (same as the Capacitor APK, installs over it) | shop types | `hisab_nikash_records` / `hisab_nikash_sync_push` (shared with the web app) |
 | সমিতি | `samity` | `app.userheaven.samity` | samity | `hisab_nikash_samity_records` / `..._samity_sync_push` |
 | আয়-ব্যয় | `ayobyay` | `app.userheaven.ayobyay` | personal | `hisab_nikash_ayo_byay_records` / `..._ayo_byay_sync_push` |
-| বেতন বই | `betanboi` | `app.userheaven.betanboi` | education | `hisab_nikash_betan_boi_records` / `..._betan_boi_sync_push` |
 | নর-সুন্দর | `norsundor` | `app.userheaven.norsundor` | salon | `hisab_nikash_nor_sundor_records` / `..._nor_sundor_sync_push` |
 
-- Accounts (phone + PIN) are shared by all apps; each app reads and writes only its own table. The four non-shop apps
+**বেতন বই (`betanboi`, `app.userheaven.betanboi`, education) is no longer in this repo.** It moved to its own repository,
+`nadimdesigns/beton-boi`, and to its own Supabase project, **Masterzee** (`ysriezqpoxgnzdvgvunb`; table, push function, login
+helper and signup function are in that repo's `supabase/`). Nothing of it was ever stored in UserHeaven (the per-app tables
+were never created there), so no data was copied. The `betan_boi` lines in
+`supabase/migrations/20261206120000_hisab_nikash_app_tables.sql` and `betanboi` in the `APPS` list of the signup function
+here are leftovers: do not rely on them. This repo's `education` profile code stays (shared Dart code, covered by the tests).
+
+- Accounts (phone + PIN) are shared by all apps; each app reads and writes only its own table. The three non-shop apps
   skip the type step and never touch `user_metadata.shop_type`. The tables came from
-  `supabase/migrations/20261206120000_hisab_nikash_app_tables.sql` (applied to UserHeaven).
+  `supabase/migrations/20261206120000_hisab_nikash_app_tables.sql`; on UserHeaven they were created on 2026-12-24 for samity, ayo_byay and
+  nor_sundor only (no betan_boi), together with signup function version 3 of `hisab-nikash-signup` (per-app accounts; it must not send
+  `phone` to the admin API, which only takes E.164).
 - **No over-the-air updates.** Every change to `flutter_app/` needs new APKs + AABs for the affected apps (build them all
   with `flutter build apk|appbundle --release --flavor <f> --dart-define=APP_FLAVOR=<f>`, sign the AABs with the upload
   key, send them). Changes under `src/` do not reach the Flutter apps and vice versa: when you change shared behaviour
@@ -147,10 +155,23 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
   (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`). Launcher icons live in
   `flutter_app/android/app/src/<flavor>/res/mipmap-*`, in-app logos in `assets/img/logo_<flavor>.png`.
   The icons are the full-bleed legacy launcher icons (shape cropped to the whole canvas, transparent rounded corners, no
-  padding); to change them put the five images in one folder as `<flavor>.png` and run
+  padding); to change them put the four images in one folder as `<flavor>.png` and run
   `python3 -I flutter_app/tools/make_icons.py <folder>` (it also writes the in-app logos), then update `AppFlavor.primary`.
 - The shop app also has an **agriculture** type (`agriculture`, কৃষি পণ্য: seeds, fertilizer, pesticide, tools, feed,
   crops; catalog in `lib/core/catalog_agri.dart`, not in the web app). It behaves like every other shop type.
+- The shop app's signup picker (`shopTypes`, `lib/core/profiles.dart`) is: মুদি / ভ্যারাইটিজ স্টোর, ফার্মেসী, **পাইকারি বাজার**
+  (`wholesale` 📦), **ফ্যাশন / কসমেটিকস** (`fashion` 👗), কৃষি পণ্য, অন্যান্য দোকান. They replaced টি স্টোর (`tea_stall`) and কাঁচা
+  বাজার (`raw_market`); accounts that already have those two keep working as shops (`legacyShopTypes` keeps their names, the
+  generated catalogs still have them). The catalogs of `wholesale` / `fashion` are in `lib/core/catalog_more.dart` (Flutter only,
+  like agriculture; `allCatalogs` in `catalog_agri.dart`). Note the web app does not know these types (`src/lib/accountType.ts`
+  `VALID`), see the agriculture type, which has the same gap.
+- **Shop app roles** (`lib/core/roles.dart`): four roles, `AccountRole.admin` (the signed-in account), `customer` (shown as **সদস্য**,
+  the shop profile's `peopleLabel` / `customerWord`), `employee` (কর্মচারী) and `supplier` (সরবরাহকারী). The People page of the shop
+  profile has three pill tabs, one list each (`pages/people_page.dart`, `pages/role_people.dart`); the account page lists the four
+  roles. The admin creates the people. Customers stay `CustomerProfile`s (web-compatible); employees and suppliers are `RolePerson`s
+  kept in `ShopStore.roster` and synced as `meta` records `person:<role>:<name>` (the web app ignores them, so they never show up as
+  customers there, and no server change is needed); the supplier list also shows everyone in past purchases. **Own logins for the
+  customer / employee / supplier roles do not exist yet** (that needs server work: accounts created by the admin, row-level access).
 - The home balance card (`lib/ui/balance_card.dart`) mirrors the web `BalanceCard.tsx`: blue in light, gold in dark;
   change both together.
 - **Each app has its own branding colors**, read from the rounded box (background gradient) of its launcher icon:
