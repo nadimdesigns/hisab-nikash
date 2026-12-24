@@ -151,6 +151,12 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
   `python3 -I flutter_app/tools/make_icons.py <folder>` (it also writes the in-app logos), then update `AppFlavor.primary`.
 - The shop app also has an **agriculture** type (`agriculture`, কৃষি পণ্য: seeds, fertilizer, pesticide, tools, feed,
   crops; catalog in `lib/core/catalog_agri.dart`, not in the web app). It behaves like every other shop type.
+- The shop app's signup picker (`shopTypes`, `lib/core/profiles.dart`) is: মুদি / ভ্যারাইটিজ স্টোর, ফার্মেসী, **পাইকারি বাজার**
+  (`wholesale` 📦), **ফ্যাশন / কসমেটিকস** (`fashion` 👗), কৃষি পণ্য, অন্যান্য দোকান. They replaced টি স্টোর (`tea_stall`) and কাঁচা
+  বাজার (`raw_market`); accounts that already have those two keep working as shops (`legacyShopTypes` keeps their names, the
+  generated catalogs still have them). The catalogs of `wholesale` / `fashion` are in `lib/core/catalog_more.dart` (Flutter only,
+  like agriculture; `allCatalogs` in `catalog_agri.dart`). Note the web app does not know these types (`src/lib/accountType.ts`
+  `VALID`), see the agriculture type, which has the same gap.
 - **Shop app roles** (`lib/core/roles.dart`): four roles, `AccountRole.admin` (the signed-in account), `customer` (shown as **সদস্য**,
   the shop profile's `peopleLabel` / `customerWord`), `employee` (কর্মচারী) and `supplier` (সরবরাহকারী). The People page of the shop
   profile has three pill tabs, one list each (`pages/people_page.dart`, `pages/role_people.dart`); the account page lists the four

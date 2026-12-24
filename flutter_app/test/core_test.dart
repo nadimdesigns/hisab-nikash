@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisabnikash/core/catalog_agri.dart';
+import 'package:hisabnikash/core/auth.dart';
 import 'package:hisabnikash/core/flavor.dart';
 import 'package:hisabnikash/core/format.dart';
 import 'package:hisabnikash/core/models.dart';
@@ -65,6 +66,54 @@ void main() {
       expect(allCatalogs['agriculture']!.map((c) => c.category), containsAll(['বীজ', 'সার', 'কীটনাশক ও ওষুধ']));
       expect(allCatalogs['agriculture']!.expand((c) => c.items).every((t) => units.any((u) => u.code == t.unit)), isTrue);
     });
+  });
+
+  group('shop types', () {
+    test('the picker offers পাইকারি বাজার and ফ্যাশন / কসমেটিকস instead of কাঁচা বাজার and টি স্টোর', () {
+      expect(shopTypes.map((t) => t.id), ['grocery', 'pharmacy', 'wholesale', 'fashion', 'agriculture', 'other']);
+      expect(shopTypes.firstWhere((t) => t.id == 'wholesale').title, 'পাইকারি বাজার');
+      expect(shopTypes.firstWhere((t) => t.id == 'fashion').title, 'ফ্যাশন / কসমেটিকস');
+      for (final t in shopTypes) {
+        expect(t.emoji, isNotEmpty);
+      }
+    });
+
+    test('accounts that already have the old types keep working as shops, with their old names', () {
+      for (final t in ['tea_stall', 'raw_market', 'wholesale', 'fashion']) {
+        expect(isRetailShopType(t), isTrue, reason: t);
+        expect(isKnownShopType(t), isTrue, reason: t);
+        expect(validShopTypes.contains(t), isTrue, reason: t);
+        expect(profileKeyFor(t), ProfileKey.retail);
+      }
+      expect(typeTitle('tea_stall'), 'টি স্টোর');
+      expect(typeTitle('raw_market'), 'কাঁচা বাজার');
+      expect(typeTitle('wholesale'), 'পাইকারি বাজার');
+      expect(allCatalogs['tea_stall'], isNotEmpty);
+      expect(allCatalogs['raw_market'], isNotEmpty);
+    });
+
+    for (final type in ['wholesale', 'fashion']) {
+      test('$type has its own catalog with real starting products', () async {
+        final cats = allCatalogs[type]!;
+        expect(cats.length, greaterThanOrEqualTo(4));
+        final ids = <String>{};
+        for (final c in cats) {
+          expect(c.items.length, greaterThanOrEqualTo(5), reason: c.category);
+          for (final i in c.items) {
+            expect(ids.add(i.id), isTrue, reason: 'duplicate id ${i.id}');
+            expect(i.category, c.category);
+            expect(units.any((u) => u.code == i.unit), isTrue, reason: '${i.name}: ${i.unit}');
+            expect(i.sellPrice, greaterThan(i.costPrice), reason: i.name);
+          }
+        }
+        final start = defaultProductsFor(type);
+        expect(start.length, 3);
+        expect(start.map((e) => e.category).toSet().length, 3, reason: 'one item from each of the first three categories');
+        final s = await newStore(type);
+        s.seedNewAccount('u2', type, start);
+        expect(s.products.map((p) => p.name).toSet(), start.map((e) => e.name).toSet());
+      });
+    }
   });
 
   group('profiles', () {

@@ -232,8 +232,10 @@ const Map<ProfileKey, Profile> profiles = {
   ProfileKey.education: _education,
 };
 
-const _retailTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'agriculture', 'other'};
-const allShopTypes = ['grocery', 'pharmacy', 'tea_stall', 'raw_market', 'agriculture', 'other', 'salon', 'samity', 'personal', 'education', 'service'];
+// 'tea_stall' and 'raw_market' are no longer offered at signup (পাইকারি বাজার and ফ্যাশন / কসমেটিকস replaced them) but
+// accounts that already have them keep working as shops.
+const _retailTypes = {'grocery', 'pharmacy', 'tea_stall', 'raw_market', 'wholesale', 'fashion', 'agriculture', 'other'};
+const allShopTypes = ['grocery', 'pharmacy', 'tea_stall', 'raw_market', 'wholesale', 'fashion', 'agriculture', 'other', 'salon', 'samity', 'personal', 'education', 'service'];
 
 bool isRetailShopType(String? t) => t != null && _retailTypes.contains(t);
 bool isKnownShopType(Object? t) => t is String && allShopTypes.contains(t);
@@ -277,14 +279,20 @@ const motherTypes = [
 const shopTypes = [
   TypeChoice('grocery', 'মুদি / ভ্যারাইটিজ স্টোর', '🛒'),
   TypeChoice('pharmacy', 'ফার্মেসী', '💊'),
-  TypeChoice('tea_stall', 'টি স্টোর', '☕'),
-  TypeChoice('raw_market', 'কাঁচা বাজার', '🥬'),
+  TypeChoice('wholesale', 'পাইকারি বাজার', '📦'),
+  TypeChoice('fashion', 'ফ্যাশন / কসমেটিকস', '👗'),
   TypeChoice('agriculture', 'কৃষি পণ্য', '🌾'),
   TypeChoice('other', 'অন্যান্য দোকান', '🏪'),
 ];
 
+/// Shop types that are no longer in the signup picker; their accounts keep the old name.
+const legacyShopTypes = [
+  TypeChoice('tea_stall', 'টি স্টোর', '☕'),
+  TypeChoice('raw_market', 'কাঁচা বাজার', '🥬'),
+];
+
 String typeTitle(String id) {
-  for (final c in [...shopTypes, ...motherTypes]) {
+  for (final c in [...shopTypes, ...legacyShopTypes, ...motherTypes]) {
     if (c.id == id) return c.title;
   }
   return 'দোকানের হিসাব';

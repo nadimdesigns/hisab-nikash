@@ -1,6 +1,7 @@
 // The catalog of the agriculture shop type (কৃষি পণ্য): seeds, fertilizer, pesticide, tools, feed and crops.
 // Not generated: the web app has no such type. Same shape as the generated shop catalogs.
 import 'catalog_data.dart';
+import 'catalog_more.dart';
 import 'models.dart';
 
 TemplateItem _i(String cat, int n, String name, String unit, double cost, double sell, double stock, double reorder) =>
@@ -57,8 +58,13 @@ final List<CatalogCategory> agricultureCatalog = [
   ]),
 ];
 
-/// Item catalogs by account type: the generated shop catalogs plus the agriculture one.
-final Map<String, List<CatalogCategory>> allCatalogs = {...shopCatalog, 'agriculture': agricultureCatalog};
+/// Item catalogs by account type: the generated shop catalogs plus the agriculture, wholesale and fashion ones.
+final Map<String, List<CatalogCategory>> allCatalogs = {
+  ...shopCatalog,
+  'agriculture': agricultureCatalog,
+  'wholesale': wholesaleCatalog,
+  'fashion': fashionCatalog,
+};
 
 /// Three real starting products for a new shop account: the first item of the first three categories of its
 /// shop type's catalog (so the stock page is not empty and shows items of that kind of shop).
