@@ -137,11 +137,11 @@ The app is split into four native Flutter apps (Gradle product flavors + `--dart
 | নর-সুন্দর | `norsundor` | `app.userheaven.norsundor` | salon | `hisab_nikash_nor_sundor_records` / `..._nor_sundor_sync_push` |
 
 **বেতন বই (`betanboi`, `app.userheaven.betanboi`, education) is no longer in this repo.** It moved to its own repository,
-`nadimdesigns/beton-boi` (a standalone Flutter project, same flavor id, package id, signing key and cloud table, so installed
-copies update in place). Its server side stays **here**: the `hisab_nikash_betan_boi_records` table and push function in
-`supabase/migrations/20261206120000_hisab_nikash_app_tables.sql`, and `betanboi` in the `APPS` list of the
-`hisab-nikash-signup` edge function. Do not remove those. App code changes for বেতন বই go to the beton-boi repo; this repo's
-`education` profile code stays (shared Dart code, covered by the tests).
+`nadimdesigns/beton-boi`, and to its own Supabase project, **Masterzee** (`ysriezqpoxgnzdvgvunb`; table, push function, login
+helper and signup function are in that repo's `supabase/`). Nothing of it was ever stored in UserHeaven (the per-app tables
+were never created there), so no data was copied. The `betan_boi` lines in
+`supabase/migrations/20261206120000_hisab_nikash_app_tables.sql` and `betanboi` in the `APPS` list of the signup function
+here are leftovers: do not rely on them. This repo's `education` profile code stays (shared Dart code, covered by the tests).
 
 - Accounts (phone + PIN) are shared by all apps; each app reads and writes only its own table. The three non-shop apps
   skip the type step and never touch `user_metadata.shop_type`. The tables came from
