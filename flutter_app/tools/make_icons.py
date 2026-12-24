@@ -1,6 +1,6 @@
-"""Turn the five supplied app-icon images into the Flutter apps' launcher icons and in-app logos.
+"""Turn the four supplied app-icon images into the Flutter apps' launcher icons and in-app logos.
 
-usage (from flutter_app/):  python3 -I tools/make_icons.py <dir with <flavor>.png for dokan samity ayobyay betanboi norsundor>
+usage (from flutter_app/):  python3 -I tools/make_icons.py <dir with <flavor>.png for dokan samity ayobyay norsundor>
 (only the flavors that have a file in the folder are changed, the others are left as they are)
 
 * opaque dark corners (a square icon exported on black) are cut out to transparent, with the dark edge fringe removed;
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-FLAVORS = ['dokan', 'samity', 'ayobyay', 'betanboi', 'norsundor']
+FLAVORS = ['dokan', 'samity', 'ayobyay', 'norsundor']
 DENSITY = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
 APP = Path(__file__).resolve().parent.parent
 

@@ -124,9 +124,9 @@ item) and **খরচ** (rose; stored as a purchase of one item, the person goes
 (income counts what was received). The style guide shows both. Other types keep the item-picker card (`NewInvoiceCard`) and the
 customers page.
 
-## Native Flutter apps (`flutter_app/`): five apps from one codebase
+## Native Flutter apps (`flutter_app/`): four apps from one codebase
 
-The app is split into five native Flutter apps (Gradle product flavors + `--dart-define=APP_FLAVOR=<id>`,
+The app is split into four native Flutter apps (Gradle product flavors + `--dart-define=APP_FLAVOR=<id>`,
 `lib/core/flavor.dart`). Same Supabase project, same record JSON shapes and sync rules as the web app.
 
 | App | flavor | package id | account type | cloud table / push function |
@@ -134,10 +134,16 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
 | হিসাব নিকাশ (shops) | `dokan` | `app.userheaven.hisabnikash` (same as the Capacitor APK, installs over it) | shop types | `hisab_nikash_records` / `hisab_nikash_sync_push` (shared with the web app) |
 | সমিতি | `samity` | `app.userheaven.samity` | samity | `hisab_nikash_samity_records` / `..._samity_sync_push` |
 | আয়-ব্যয় | `ayobyay` | `app.userheaven.ayobyay` | personal | `hisab_nikash_ayo_byay_records` / `..._ayo_byay_sync_push` |
-| বেতন বই | `betanboi` | `app.userheaven.betanboi` | education | `hisab_nikash_betan_boi_records` / `..._betan_boi_sync_push` |
 | নর-সুন্দর | `norsundor` | `app.userheaven.norsundor` | salon | `hisab_nikash_nor_sundor_records` / `..._nor_sundor_sync_push` |
 
-- Accounts (phone + PIN) are shared by all apps; each app reads and writes only its own table. The four non-shop apps
+**বেতন বই (`betanboi`, `app.userheaven.betanboi`, education) is no longer in this repo.** It moved to its own repository,
+`nadimdesigns/beton-boi` (a standalone Flutter project, same flavor id, package id, signing key and cloud table, so installed
+copies update in place). Its server side stays **here**: the `hisab_nikash_betan_boi_records` table and push function in
+`supabase/migrations/20261206120000_hisab_nikash_app_tables.sql`, and `betanboi` in the `APPS` list of the
+`hisab-nikash-signup` edge function. Do not remove those. App code changes for বেতন বই go to the beton-boi repo; this repo's
+`education` profile code stays (shared Dart code, covered by the tests).
+
+- Accounts (phone + PIN) are shared by all apps; each app reads and writes only its own table. The three non-shop apps
   skip the type step and never touch `user_metadata.shop_type`. The tables came from
   `supabase/migrations/20261206120000_hisab_nikash_app_tables.sql` (applied to UserHeaven).
 - **No over-the-air updates.** Every change to `flutter_app/` needs new APKs + AABs for the affected apps (build them all
@@ -147,7 +153,7 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
   (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`). Launcher icons live in
   `flutter_app/android/app/src/<flavor>/res/mipmap-*`, in-app logos in `assets/img/logo_<flavor>.png`.
   The icons are the full-bleed legacy launcher icons (shape cropped to the whole canvas, transparent rounded corners, no
-  padding); to change them put the five images in one folder as `<flavor>.png` and run
+  padding); to change them put the four images in one folder as `<flavor>.png` and run
   `python3 -I flutter_app/tools/make_icons.py <folder>` (it also writes the in-app logos), then update `AppFlavor.primary`.
 - The shop app also has an **agriculture** type (`agriculture`, কৃষি পণ্য: seeds, fertilizer, pesticide, tools, feed,
   crops; catalog in `lib/core/catalog_agri.dart`, not in the web app). It behaves like every other shop type.

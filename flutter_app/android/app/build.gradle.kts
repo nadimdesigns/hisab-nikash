@@ -30,7 +30,7 @@ android {
         resValues = true
     }
 
-    // Five apps from one codebase. The Dart side picks its behavior with --dart-define=APP_FLAVOR=<flavor>.
+    // Four apps from one codebase (বেতন বই moved to nadimdesigns/beton-boi). The Dart side picks its behavior with --dart-define=APP_FLAVOR=<flavor>.
     // The shop app keeps the package id of the earlier Capacitor app, so it installs over it.
     flavorDimensions += "app"
     productFlavors {
@@ -48,11 +48,6 @@ android {
             dimension = "app"
             applicationId = "app.userheaven.ayobyay"
             resValue("string", "app_name", "আয়-ব্যয়")
-        }
-        create("betanboi") {
-            dimension = "app"
-            applicationId = "app.userheaven.betanboi"
-            resValue("string", "app_name", "বেতন বই")
         }
         create("norsundor") {
             dimension = "app"

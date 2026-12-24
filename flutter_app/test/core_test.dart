@@ -46,14 +46,14 @@ void main() {
   });
 
   group('flavors', () {
-    test('five apps, each with its own table, push function and account type', () {
-      expect(flavors.keys, ['dokan', 'samity', 'ayobyay', 'betanboi', 'norsundor']);
-      expect(flavors.values.map((f) => f.table).toSet().length, 5);
-      expect(flavors.values.map((f) => f.pushRpc).toSet().length, 5);
+    test('four apps, each with its own table, push function and account type', () {
+      expect(flavors.keys, ['dokan', 'samity', 'ayobyay', 'norsundor']);
+      expect(flavors.values.map((f) => f.table).toSet().length, 4);
+      expect(flavors.values.map((f) => f.pushRpc).toSet().length, 4);
       expect(flavors['dokan']!.table, 'hisab_nikash_records');
       expect(flavors['dokan']!.isShop, isTrue);
-      expect({for (final f in flavors.values.where((f) => !f.isShop)) f.id: f.fixedType}, {'samity': 'samity', 'ayobyay': 'personal', 'betanboi': 'education', 'norsundor': 'salon'});
-      expect(flavors['betanboi']!.name, 'বেতন বই');
+      expect({for (final f in flavors.values.where((f) => !f.isShop)) f.id: f.fixedType}, {'samity': 'samity', 'ayobyay': 'personal', 'norsundor': 'salon'});
+      expect(flavors.containsKey('betanboi'), isFalse, reason: 'বেতন বই lives in nadimdesigns/beton-boi');
     });
     test('the default build is the shop app', () => expect(flavor.id, 'dokan'));
   });

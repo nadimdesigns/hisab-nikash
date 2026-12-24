@@ -1,4 +1,4 @@
-// The five apps are one codebase built in five flavors (--dart-define=APP_FLAVOR=<id>, Gradle flavor of the same
+// The four apps are one codebase built in four flavors (--dart-define=APP_FLAVOR=<id>, Gradle flavor of the same
 // name). A flavor fixes the app's name, icon, the kind of account it keeps (its profile) and its own cloud table.
 // Accounts (phone + PIN) are shared by all apps; each app only reads and writes its own table.
 import 'dart:ui' show Color;
@@ -76,18 +76,6 @@ const flavors = <String, AppFlavor>{
     pushRpc: 'hisab_nikash_ayo_byay_sync_push',
     fixedType: 'personal',
     subtitle: 'ব্যক্তিগত / পারিবারিক হিসাব',
-  ),
-  'betanboi': AppFlavor(
-    id: 'betanboi',
-    name: 'বেতন বই',
-    logo: 'assets/img/logo_betanboi.png',
-    primary: Color(0xFF0A7BFA),
-    gradStart: Color(0xFF0146FA),
-    gradEnd: Color(0xFF1FD5FA),
-    table: 'hisab_nikash_betan_boi_records',
-    pushRpc: 'hisab_nikash_betan_boi_sync_push',
-    fixedType: 'education',
-    subtitle: 'স্কুল, কোচিং ও মাদ্রাসা হিসাব',
   ),
   'norsundor': AppFlavor(
     id: 'norsundor',
