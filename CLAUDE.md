@@ -145,7 +145,9 @@ here are leftovers: do not rely on them. This repo's `education` profile code st
 
 - Accounts (phone + PIN) are shared by all apps; each app reads and writes only its own table. The three non-shop apps
   skip the type step and never touch `user_metadata.shop_type`. The tables came from
-  `supabase/migrations/20261206120000_hisab_nikash_app_tables.sql` (applied to UserHeaven).
+  `supabase/migrations/20261206120000_hisab_nikash_app_tables.sql`; on UserHeaven they were created on 2026-12-24 for samity, ayo_byay and
+  nor_sundor only (no betan_boi), together with signup function version 3 of `hisab-nikash-signup` (per-app accounts; it must not send
+  `phone` to the admin API, which only takes E.164).
 - **No over-the-air updates.** Every change to `flutter_app/` needs new APKs + AABs for the affected apps (build them all
   with `flutter build apk|appbundle --release --flavor <f> --dart-define=APP_FLAVOR=<f>`, sign the AABs with the upload
   key, send them). Changes under `src/` do not reach the Flutter apps and vice versa: when you change shared behaviour
