@@ -153,10 +153,12 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
   crops; catalog in `lib/core/catalog_agri.dart`, not in the web app). It behaves like every other shop type.
 - The home balance card (`lib/ui/balance_card.dart`) mirrors the web `BalanceCard.tsx`: blue in light, gold in dark;
   change both together.
-- **Each app has its own primary color**, taken from the background gradient of its launcher icon (the median of the icon's
-  edge ring): `AppFlavor.primary` in `lib/core/flavor.dart`. `Brand` (`lib/core/theme.dart`) builds the whole `b50…b950` scale,
-  the dark nav bar / sidebar and the light balance card from it (tints mix with white, shades with black, `b500` is the color
-  itself); nothing in the screens hard-codes a blue. If an icon changes, update `primary` there. The web app keeps its own blue.
+- **Each app has its own branding colors**, read from the rounded box (background gradient) of its launcher icon:
+  `AppFlavor.gradStart` / `gradEnd` (the two ends of the gradient) and `primary` (the middle) in `lib/core/flavor.dart`.
+  `Brand` (`lib/core/theme.dart`) builds from them the `b50…b950` scale (from `primary`), the dark nav bar (dark `gradStart`
+  -> dark `gradEnd`), the buttons, the bottom-nav centre button, the light balance card and the chart bars (`Brand.start`,
+  `Brand.end`, `Brand.deep()` darkens a bright end until white text reads). Nothing in the screens hard-codes a blue. If an
+  icon changes, update all three there. The web app keeps its own blue.
 - `lib/core/catalog_data.dart` is generated from the web catalogs (`python3 flutter_app/tools/gen_catalog.py`).
 - Run `flutter analyze` and `flutter test` in `flutter_app/` before finishing.
 

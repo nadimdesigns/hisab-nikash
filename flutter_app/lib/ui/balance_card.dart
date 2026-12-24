@@ -40,8 +40,8 @@ class _BalanceCardState extends State<BalanceCard> {
   static const _amber400 = Color(0xFFFBBF24);
   static const _amber500 = Color(0xFFF59E0B);
 
-  // The light-mode card: shades of the app's own primary color (was a fixed blue).
-  static Color _lightShade(double k) => Color.lerp(const Color(0xFF000000), Brand.b500, k)!;
+  // The light-mode card: the app's own icon gradient (start -> primary -> end), darkened so white text reads well.
+  static Color _shadeOf(Color c, double k) => Color.lerp(const Color(0xFF000000), Brand.deep(c, maxLum: .25), k)!;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +92,7 @@ class _BalanceCardState extends State<BalanceCard> {
                 stops: dark ? const [0, .26, .50, .72, 1] : const [0, .30, .52, .74, 1],
                 colors: dark
                     ? const [Color(0xFF0F0A02), Color(0xFF4D3508), Color(0xFF8E6518), Color(0xFF7A560F), Color(0xFF0F0A02)]
-                    : [_lightShade(.08), _lightShade(.62), _lightShade(.80), _lightShade(.62), _lightShade(.08)],
+                    : [_shadeOf(Brand.start, .55), _shadeOf(Brand.start, 1), _shadeOf(Brand.b500, 1), _shadeOf(Brand.end, 1), _shadeOf(Brand.end, .55)],
               ),
               boxShadow: dark ? [BoxShadow(color: const Color(0xFFD6A028).withValues(alpha: .38), blurRadius: 30, spreadRadius: -10, offset: const Offset(0, 10))] : null,
             ),

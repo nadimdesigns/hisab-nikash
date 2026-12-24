@@ -34,9 +34,27 @@ class Brand {
   static const em600 = Color(0xFF059669);
   static const em700 = Color(0xFF047857);
 
-  // The dark nav bar / sidebar: a very dark shade of the same primary.
-  static final navTop = _shade(.26);
-  static final navBottom = _shade(.135);
+  /// The two ends of the app's icon gradient (see `AppFlavor`): `Brand.start` -> `Brand.b500` -> `Brand.end`.
+  static final start = flavor.gradStart;
+  static final end = flavor.gradEnd;
+
+  /// [c] darkened (keeping its hue) until white text on it reads well: a bright cyan or magenta end of the icon
+  /// gradient becomes a deep teal / purple here. [maxLum] is the highest relative luminance allowed.
+  static Color deep(Color c, {double maxLum = .2}) {
+    for (var k = 1.0; k > .2; k -= .04) {
+      final m = Color.lerp(const Color(0xFF000000), c, k)!;
+      if (m.computeLuminance() <= maxLum) return m;
+    }
+    return Color.lerp(const Color(0xFF000000), c, .2)!;
+  }
+
+  /// The app's icon gradient (top-left -> bottom-right), at full brightness: bars, accents, the nav button.
+  static LinearGradient get iconGradient =>
+      LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [start, b500, end]);
+
+  // The dark nav bar / sidebar: very dark shades of the icon gradient's ends (top -> bottom).
+  static final navTop = Color.lerp(const Color(0xFF000000), start, .26)!;
+  static final navBottom = Color.lerp(const Color(0xFF000000), end, .15)!;
   static final sidebar = _shade(.16);
 }
 
@@ -95,8 +113,8 @@ ToneColors toneColors(Tone t, bool dark) {
         border: dark ? Brand.b500.withValues(alpha: .28) : Brand.b200,
         fg: dark ? Brand.b300 : Brand.b700,
         solid: Brand.b900,
-        ctaStart: Brand.b500,
-        ctaEnd: Brand.b700,
+        ctaStart: Brand.deep(Brand.start, maxLum: .26),
+        ctaEnd: Brand.deep(Brand.end, maxLum: .20),
         tabTrack: dark ? Brand.b500.withValues(alpha: .15) : Brand.b100.withValues(alpha: .6),
       );
   }

@@ -125,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 22),
-                    decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: context.isDark ? [Brand.b950.withValues(alpha: .6), Brand.b900.withValues(alpha: .2)] : [Brand.b100, Brand.b50])),
+                    decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: context.isDark ? [Brand.start.withValues(alpha: .28), Brand.end.withValues(alpha: .14)] : [Color.lerp(Brand.start, Colors.white, .84)!, Color.lerp(Brand.end, Colors.white, .86)!])),
                     child: Column(children: [
                       Image.asset(flavor.logo, width: 84, height: 84),
                       const SizedBox(height: 10),
