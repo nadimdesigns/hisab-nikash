@@ -66,7 +66,7 @@ class _HomePageState extends State<HomePage> {
 
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+      child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

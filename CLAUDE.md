@@ -146,10 +146,17 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
   (sync rules, entry-form storage, data shapes) change **both** and keep the JSON shapes identical
   (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`). Launcher icons live in
   `flutter_app/android/app/src/<flavor>/res/mipmap-*`, in-app logos in `assets/img/logo_<flavor>.png`.
+  The icons are the full-bleed legacy launcher icons (shape cropped to the whole canvas, transparent rounded corners, no
+  padding); to change them put the five images in one folder as `<flavor>.png` and run
+  `python3 -I flutter_app/tools/make_icons.py <folder>` (it also writes the in-app logos), then update `AppFlavor.primary`.
 - The shop app also has an **agriculture** type (`agriculture`, কৃষি পণ্য: seeds, fertilizer, pesticide, tools, feed,
   crops; catalog in `lib/core/catalog_agri.dart`, not in the web app). It behaves like every other shop type.
 - The home balance card (`lib/ui/balance_card.dart`) mirrors the web `BalanceCard.tsx`: blue in light, gold in dark;
   change both together.
+- **Each app has its own primary color**, taken from the background gradient of its launcher icon (the median of the icon's
+  edge ring): `AppFlavor.primary` in `lib/core/flavor.dart`. `Brand` (`lib/core/theme.dart`) builds the whole `b50…b950` scale,
+  the dark nav bar / sidebar and the light balance card from it (tints mix with white, shades with black, `b500` is the color
+  itself); nothing in the screens hard-codes a blue. If an icon changes, update `primary` there. The web app keeps its own blue.
 - `lib/core/catalog_data.dart` is generated from the web catalogs (`python3 flutter_app/tools/gen_catalog.py`).
 - Run `flutter analyze` and `flutter test` in `flutter_app/` before finishing.
 

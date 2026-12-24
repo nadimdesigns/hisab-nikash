@@ -1,11 +1,14 @@
 // The five apps are one codebase built in five flavors (--dart-define=APP_FLAVOR=<id>, Gradle flavor of the same
 // name). A flavor fixes the app's name, icon, the kind of account it keeps (its profile) and its own cloud table.
 // Accounts (phone + PIN) are shared by all apps; each app only reads and writes its own table.
+import 'dart:ui' show Color;
+
 class AppFlavor {
   const AppFlavor({
     required this.id,
     required this.name,
     required this.logo,
+    required this.primary,
     required this.table,
     required this.pushRpc,
     required this.fixedType,
@@ -15,6 +18,10 @@ class AppFlavor {
   final String id;
   final String name;
   final String logo;
+
+  /// The app's primary color: the main color of the background gradient of its launcher icon / logo
+  /// (the median of the icon's edge ring). `Brand` in `theme.dart` builds the whole blue-scale from it.
+  final Color primary;
 
   /// The Supabase table with this app's records and the function that pushes into it.
   final String table;
@@ -32,6 +39,7 @@ const flavors = <String, AppFlavor>{
     id: 'dokan',
     name: 'হিসাব নিকাশ',
     logo: 'assets/img/logo_dokan.png',
+    primary: Color(0xFF2046F9),
     table: 'hisab_nikash_records',
     pushRpc: 'hisab_nikash_sync_push',
     fixedType: null,
@@ -41,6 +49,7 @@ const flavors = <String, AppFlavor>{
     id: 'samity',
     name: 'সমিতি',
     logo: 'assets/img/logo_samity.png',
+    primary: Color(0xFF2F4EFF),
     table: 'hisab_nikash_samity_records',
     pushRpc: 'hisab_nikash_samity_sync_push',
     fixedType: 'samity',
@@ -50,6 +59,7 @@ const flavors = <String, AppFlavor>{
     id: 'ayobyay',
     name: 'আয়-ব্যয়',
     logo: 'assets/img/logo_ayobyay.png',
+    primary: Color(0xFF6F7EF4),
     table: 'hisab_nikash_ayo_byay_records',
     pushRpc: 'hisab_nikash_ayo_byay_sync_push',
     fixedType: 'personal',
@@ -59,6 +69,7 @@ const flavors = <String, AppFlavor>{
     id: 'betanboi',
     name: 'বেতন বই',
     logo: 'assets/img/logo_betanboi.png',
+    primary: Color(0xFF0295F9),
     table: 'hisab_nikash_betan_boi_records',
     pushRpc: 'hisab_nikash_betan_boi_sync_push',
     fixedType: 'education',
@@ -68,6 +79,7 @@ const flavors = <String, AppFlavor>{
     id: 'norsundor',
     name: 'নর-সুন্দর',
     logo: 'assets/img/logo_norsundor.png',
+    primary: Color(0xFF1999FF),
     table: 'hisab_nikash_nor_sundor_records',
     pushRpc: 'hisab_nikash_nor_sundor_sync_push',
     fixedType: 'salon',

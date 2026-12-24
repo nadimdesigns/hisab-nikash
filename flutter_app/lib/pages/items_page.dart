@@ -33,7 +33,7 @@ class _ItemsPageState extends State<ItemsPage> {
     }).toList();
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 120), children: [
+      child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Text(p.itemsLabel, style: ts(22, weight: FontWeight.w800))),
         const SizedBox(height: 12),
         TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),

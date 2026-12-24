@@ -100,7 +100,7 @@ class _Nav extends StatelessWidget {
     }
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Brand.navTop, Brand.navBottom]),
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -120,7 +120,7 @@ class _Nav extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(colors: [Brand.b400, Brand.b600]),
+                    gradient: LinearGradient(colors: [Brand.b400, Brand.b600]),
                     border: Border.all(color: Brand.navBottom, width: 4),
                   ),
                   child: p.saleIcon == null ? Text('৳', style: ts(26, weight: FontWeight.w800, color: Colors.white)) : Text(p.saleIcon!, style: const TextStyle(fontSize: 24)),
