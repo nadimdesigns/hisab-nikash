@@ -220,14 +220,14 @@ class PillTabs extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: i == index ? (context.isDark ? Colors.white.withValues(alpha: .14) : Colors.white) : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: i == index && !context.isDark ? [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 6)] : null,
                 ),
-                child: Text(labels[i], style: ts(13.5, weight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? context.tone(tones?[i] ?? Tone.brand).fg : context.colors.muted)),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(labels[i], maxLines: 1, style: ts(13.5, weight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? context.tone(tones?[i] ?? Tone.brand).fg : context.colors.muted))),
               ),
             ),
           ),

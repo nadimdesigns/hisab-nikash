@@ -3,13 +3,15 @@ import 'package:provider/provider.dart';
 
 import '../core/format.dart';
 import '../core/models.dart';
+import '../core/roles.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../core/txns.dart';
 import '../ui/txn_tile.dart';
 import '../ui/widgets.dart';
+import 'role_people.dart';
 
-/// Customers / members / students (with what each owes). Personal accounts see their savings here instead.
+/// Customers / members / students (with what each owes); the shop app adds employee and supplier tabs. Personal accounts see their savings here instead.
 class PeoplePage extends StatefulWidget {
   const PeoplePage({super.key});
   @override
@@ -18,6 +20,7 @@ class PeoplePage extends StatefulWidget {
 
 class _PeoplePageState extends State<PeoplePage> {
   String q = '';
+  int tab = 0; // shop app: 0 সদস্য, 1 কর্মচারী, 2 সরবরাহকারী
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +36,24 @@ class _PeoplePageState extends State<PeoplePage> {
       child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Text(p.peopleLabel, style: ts(22, weight: FontWeight.w800))),
         const SizedBox(height: 12),
+        if (p.isRetail) ...[
+          PillTabs(
+            labels: [
+              '${AccountRole.customer.label} (${bnNumber(all.length)})',
+              '${AccountRole.employee.label} (${bnNumber(s.employees.length)})',
+              '${AccountRole.supplier.label} (${bnNumber(s.suppliers.length)})',
+            ],
+            index: tab,
+            onChanged: (i) => setState(() {
+              tab = i;
+              q = '';
+            }),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (p.isRetail && tab != 0)
+          ...roleSection(context, AccountRole.listed[tab], q, (v) => setState(() => q = v))
+        else ...[
         if (totalDue > 0)
           ToneCard(
             tone: Tone.rose,
@@ -73,6 +94,7 @@ class _PeoplePageState extends State<PeoplePage> {
                   Icon(Icons.chevron_right, color: c.muted),
               ]),
             ),
+        ],
       ]),
     );
   }

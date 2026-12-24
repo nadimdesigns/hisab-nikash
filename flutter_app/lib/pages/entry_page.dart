@@ -101,6 +101,7 @@ class _SimpleFormState extends State<_SimpleForm> {
     return switch (p.key) {
       ProfileKey.samity => 'সদস্যের নাম',
       ProfileKey.education => 'শিক্ষার্থীর নাম',
+      ProfileKey.retail => '${p.customerWord}ের নাম (ঐচ্ছিক)',
       _ => 'কাস্টমারের নাম (ঐচ্ছিক)',
     };
   }
@@ -206,7 +207,7 @@ class _InvoiceFormState extends State<_InvoiceForm> {
   void save() {
     final store = context.read<ShopStore>();
     if (lines.isEmpty) return toast(context, 'কমপক্ষে একটি পণ্য যোগ করুন', error: true);
-    if (widget.credit && customer.text.trim().isEmpty) return toast(context, 'কাস্টমারের নাম লিখুন', error: true);
+    if (widget.credit && customer.text.trim().isEmpty) return toast(context, '${store.profile.customerWord}ের নাম লিখুন', error: true);
     final adv = widget.credit ? (_num(paid.text) ?? 0) : null;
     final sale = store.recordSale(
       customer: customer.text.trim().isEmpty ? 'অজানা' : customer.text.trim(),
@@ -235,10 +236,10 @@ class _InvoiceFormState extends State<_InvoiceForm> {
       padding: const EdgeInsets.all(18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SuggestField(
-          label: widget.credit ? 'কাস্টমারের নাম' : 'কাস্টমারের নাম (ঐচ্ছিক)',
+          label: widget.credit ? '${store.profile.customerWord}ের নাম' : '${store.profile.customerWord}ের নাম (ঐচ্ছিক)',
           controller: customer,
           suggestions: store.customerNames,
-          hint: 'কাস্টমারের নাম লিখুন',
+          hint: '${store.profile.customerWord}ের নাম লিখুন',
           focusColor: t.ctaStart,
         ),
         const SizedBox(height: 14),
@@ -292,7 +293,7 @@ class _PaymentFormState extends State<_PaymentForm> {
       tone: Tone.green,
       padding: const EdgeInsets.all(18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SuggestField(label: 'কাস্টমারের নাম', controller: who, suggestions: debtors, hint: 'যার কাছ থেকে টাকা পেলেন', focusColor: t.ctaStart, onChanged: (_) => setState(() {})),
+        SuggestField(label: '${store.profile.customerWord}ের নাম', controller: who, suggestions: debtors, hint: 'যার কাছ থেকে টাকা পেলেন', focusColor: t.ctaStart, onChanged: (_) => setState(() {})),
         if (current > 0) Padding(padding: const EdgeInsets.only(top: 8, left: 4), child: Text('মোট বাকি ${currency(current)}', style: ts(13, weight: FontWeight.w600, color: Brand.rose600))),
         const SizedBox(height: 14),
         LabeledField(label: 'টাকার পরিমাণ', controller: amount, number: true, hint: 'টাকার পরিমাণ লিখুন', focusColor: t.ctaStart),
@@ -306,7 +307,7 @@ class _PaymentFormState extends State<_PaymentForm> {
           onPressed: () {
             final v = _num(amount.text);
             final name = who.text.trim();
-            if (name.isEmpty) return toast(context, 'কাস্টমারের নাম লিখুন', error: true);
+            if (name.isEmpty) return toast(context, '${store.profile.customerWord}ের নাম লিখুন', error: true);
             if (v == null || v <= 0) return toast(context, 'টাকার পরিমাণ লিখুন', error: true);
             final applied = store.applyCustomerPayment(name, v, note: note.text);
             toast(context, 'আদায় সংরক্ষিত হয়েছে', detail: '$name · ${currency(applied)}');

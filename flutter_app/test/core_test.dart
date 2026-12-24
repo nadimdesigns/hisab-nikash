@@ -4,6 +4,7 @@ import 'package:hisabnikash/core/flavor.dart';
 import 'package:hisabnikash/core/format.dart';
 import 'package:hisabnikash/core/models.dart';
 import 'package:hisabnikash/core/profiles.dart';
+import 'package:hisabnikash/core/roles.dart';
 import 'package:hisabnikash/core/store.dart';
 import 'package:hisabnikash/core/sync_core.dart';
 import 'package:hisabnikash/core/txns.dart';
@@ -74,6 +75,54 @@ void main() {
       expect(profileKeyFor('samity'), ProfileKey.samity);
       expect(profileFor('personal').peopleLabel, 'সঞ্চয়');
       expect(profileFor('education').customerWord, 'শিক্ষার্থী');
+    });
+
+    test('the shop app calls its customers সদস্য; salons keep কাস্টমার', () {
+      expect(profileFor('grocery').peopleLabel, 'সদস্য');
+      expect(profileFor('grocery').customerWord, 'সদস্য');
+      expect(profileFor('salon').customerWord, 'কাস্টমার');
+    });
+  });
+
+  group('roles', () {
+    test('four roles; the three listed ones are the people tabs', () {
+      expect(AccountRole.values.map((r) => r.label), ['অ্যাডমিন', 'সদস্য', 'কর্মচারী', 'সরবরাহকারী']);
+      expect(AccountRole.listed, [AccountRole.customer, AccountRole.employee, AccountRole.supplier]);
+    });
+
+    test('employees and suppliers are listed, edited, removed and kept across a reload', () async {
+      final s = await newStore('grocery');
+      s.upsertPerson(RolePerson(role: AccountRole.employee, name: 'রফিক', phone: '01711111111', title: 'সেলসম্যান'));
+      s.upsertPerson(RolePerson(role: AccountRole.supplier, name: 'করিম ট্রেডার্স', title: 'করিম কোম্পানি'));
+      s.upsertPerson(RolePerson(role: AccountRole.employee, name: 'রফিক', phone: '01722222222'));
+      expect(s.employees.length, 1);
+      expect(s.employees.first.phone, '01722222222');
+      expect(s.customers.where((c) => c.name == 'রফিক'), isEmpty, reason: 'an employee is not a customer');
+      expect(s.customerProfiles, isEmpty);
+      final again = ShopStore(await SharedPreferences.getInstance())..load('u1');
+      expect(again.roster.map((e) => '${e.role.id}:${e.name}').toSet(), {'employee:রফিক', 'supplier:করিম ট্রেডার্স'});
+      s.removePerson(AccountRole.employee, 'রফিক');
+      expect(s.employees, isEmpty);
+    });
+
+    test('suppliers include everyone bought from, with what was bought', () async {
+      final s = await newStore('grocery');
+      s.recordPurchase(supplier: 'আলম', items: [PurchaseItem(productId: 'entry:x', name: 'চাল', qty: 2, unitCost: 100)]);
+      s.recordPurchase(supplier: 'আলম', items: [PurchaseItem(productId: 'entry:y', name: 'ডাল', qty: 1, unitCost: 50)]);
+      s.upsertPerson(RolePerson(role: AccountRole.supplier, name: 'নতুন সরবরাহকারী'));
+      final rows = s.suppliers;
+      expect(rows.map((r) => r.name), ['আলম', 'নতুন সরবরাহকারী']);
+      expect(rows.first.purchases, 2);
+      expect(rows.first.total, 250);
+      expect(rows.last.purchases, 0);
+    });
+
+    test('a person record keeps fields it does not know and rejects other roles', () {
+      final p = RolePerson.fromJson({'role': 'employee', 'name': 'সুমন', 'future': 1})!;
+      expect(p.toJson()['future'], 1);
+      expect(p.recordId, 'person:employee:সুমন');
+      expect(RolePerson.fromJson({'role': 'customer', 'name': 'x'}), isNull);
+      expect(RolePerson.fromJson({'role': 'supplier', 'name': ' '}), isNull);
     });
   });
 

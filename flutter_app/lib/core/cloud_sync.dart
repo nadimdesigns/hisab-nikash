@@ -9,6 +9,7 @@ import 'auth.dart';
 import 'config.dart';
 import 'flavor.dart';
 import 'models.dart';
+import 'roles.dart';
 import 'store.dart';
 import 'sync_core.dart';
 
@@ -109,6 +110,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     for (final e in _store.customerProfiles.entries) {
       live[keyOf('profiles', e.key)] = stableJson(e.value.toJson());
     }
+    for (final e in _store.roster) {
+      live[keyOf('meta', e.recordId)] = stableJson(e.toJson());
+    }
     if (_store.shopType != null) live[keyOf('meta', 'shopType')] = stableJson({'value': _store.shopType});
     if (_store.shopName != null) live[keyOf('meta', 'shopName')] = stableJson({'value': _store.shopName});
     return live;
@@ -129,6 +133,12 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
               for (final r in recordsOf(live, meta, 'profiles'))
                 if (r.value is Map) r.id: CustomerProfile.fromJson((r.value as Map).cast<String, dynamic>())
             }
+          : null,
+      newRoster: changed.contains('meta')
+          ? [
+              for (final r in recordsOf(live, meta, 'meta'))
+                if (RolePerson.isRecordId(r.id) && r.value is Map) ...[RolePerson.fromJson((r.value as Map).cast<String, dynamic>())].whereType<RolePerson>()
+            ]
           : null,
     );
     if (changed.contains('meta')) {

@@ -151,6 +151,13 @@ The app is split into five native Flutter apps (Gradle product flavors + `--dart
   `python3 -I flutter_app/tools/make_icons.py <folder>` (it also writes the in-app logos), then update `AppFlavor.primary`.
 - The shop app also has an **agriculture** type (`agriculture`, কৃষি পণ্য: seeds, fertilizer, pesticide, tools, feed,
   crops; catalog in `lib/core/catalog_agri.dart`, not in the web app). It behaves like every other shop type.
+- **Shop app roles** (`lib/core/roles.dart`): four roles, `AccountRole.admin` (the signed-in account), `customer` (shown as **সদস্য**,
+  the shop profile's `peopleLabel` / `customerWord`), `employee` (কর্মচারী) and `supplier` (সরবরাহকারী). The People page of the shop
+  profile has three pill tabs, one list each (`pages/people_page.dart`, `pages/role_people.dart`); the account page lists the four
+  roles. The admin creates the people. Customers stay `CustomerProfile`s (web-compatible); employees and suppliers are `RolePerson`s
+  kept in `ShopStore.roster` and synced as `meta` records `person:<role>:<name>` (the web app ignores them, so they never show up as
+  customers there, and no server change is needed); the supplier list also shows everyone in past purchases. **Own logins for the
+  customer / employee / supplier roles do not exist yet** (that needs server work: accounts created by the admin, row-level access).
 - The home balance card (`lib/ui/balance_card.dart`) mirrors the web `BalanceCard.tsx`: blue in light, gold in dark;
   change both together.
 - **Each app has its own branding colors**, read from the rounded box (background gradient) of its launcher icon:
