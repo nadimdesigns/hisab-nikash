@@ -11,5 +11,7 @@ GeneratedPluginRegistrant.java
 # See https://flutter.dev/to/reference-keystore
 key.properties
 **/*.keystore
+# The fixed debug key every APK is signed with (not a secret); release / upload keys stay out of the repo.
+!app/hisab-debug.keystore
 **/*.jks
 /build/

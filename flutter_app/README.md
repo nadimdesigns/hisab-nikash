@@ -10,8 +10,8 @@ light / dark theme.
 so one phone number shows one shop on the web, in the old APK and in this app. Shop data also lives on the device
 (SharedPreferences, per account), so the app opens and works offline; edits sync when the network returns.
 
-**Four apps, one codebase** (see `lib/core/flavor.dart` and the table in the root `CLAUDE.md`): হিসাব নিকাশ (shops),
-সমিতি, আয়-ব্যয়, নর-সুন্দর (বেতন বই, the fifth, moved to `nadimdesigns/beton-boi` and its own Supabase project). Each has its own package id, name, icon and cloud table. The shop app keeps the
+**Four apps, one codebase** (see `lib/core/flavor.dart` and the table in the root `CLAUDE.md`): দোকানদার (shops),
+সমিতি জোট, আয় ব্যয়, ঘ্যাচাং (বেতন বই, the fifth, moved to `nadimdesigns/beton-boi` and its own Supabase project). Each has its own package id, name, icon and cloud table. The shop app keeps the
 package id and the fixed debug key of the Capacitor APK, so it installs over the old app. The old app's local-only data is not readable by the native app: after logging in, everything that
 was synced comes back from the cloud.
 
@@ -38,4 +38,5 @@ flutter build apk --release --flavor <f> --dart-define=APP_FLAVOR=<f> --target-p
 flutter build appbundle --release --flavor <f> --dart-define=APP_FLAVOR=<f> ...   # signed with the upload key when KEYSTORE_FILE/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD are set
 ```
 
-A native app has no over-the-air UI update: every UI change needs a new APK / AAB (CI: `.github/workflows/build-flutter-apk.yml`).
+Dart / asset changes can ship over the air as Shorebird patches, only to builds made with `shorebird release` (see the root
+`CLAUDE.md`). Native changes need a new APK / AAB (the CI workflow `.github/workflows/build-flutter-apk.yml` makes plain, unpatchable builds).

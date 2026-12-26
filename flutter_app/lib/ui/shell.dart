@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/cloud_sync.dart';
 import '../core/profiles.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
@@ -10,6 +11,7 @@ import '../pages/entry_page.dart';
 import '../pages/home_page.dart';
 import '../pages/items_page.dart';
 import '../pages/people_page.dart';
+import 'pull_to_update.dart';
 
 /// Five tabs: home, items (or money out), the centre entry button, accounting, people (or savings); the account
 /// page opens from the top-right button. Which words and icons show depends on the account type.
@@ -47,7 +49,10 @@ class _ShellState extends State<Shell> {
       child: Scaffold(
         extendBody: true,
         body: Stack(children: [
-          IndexedStack(index: index, children: pages),
+          PullToUpdate(
+            onRefresh: () => context.read<CloudSync>().syncNow(),
+            child: IndexedStack(index: index, children: pages),
+          ),
           Positioned(
             top: 0,
             right: 6,

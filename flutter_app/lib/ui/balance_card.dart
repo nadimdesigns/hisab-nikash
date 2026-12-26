@@ -12,7 +12,7 @@ class BalanceCard extends StatefulWidget {
     required this.net,
     required this.income,
     required this.expense,
-    this.title = 'হিসাব নিকাশ',
+    this.title = 'দোকানদার',
     this.subtitle = 'Net Balance · Tap',
     this.incomeLabel = 'আয়',
     this.expenseLabel = 'খরচ',
