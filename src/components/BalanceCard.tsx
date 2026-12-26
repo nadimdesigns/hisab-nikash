@@ -15,7 +15,7 @@ export function BalanceCard({
   income,
   expense,
   defaultRevealed,
-  title = "হিসাব নিকাশ",
+  title = "দোকানদার",
   subtitle = "Net Balance · Tap",
   incomeLabel = "আয়",
   expenseLabel = "খরচ",

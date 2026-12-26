@@ -9,7 +9,7 @@
  * payment status must read the same on a badge as in a filter.
  */
 
-export const APP_NAME = "হিসাব নিকাশ";
+export const APP_NAME = "দোকানদার";
 export const APP_TAGLINE = "মুদি দোকানের হিসাব";
 
 /**

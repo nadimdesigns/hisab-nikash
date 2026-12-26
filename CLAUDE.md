@@ -187,7 +187,7 @@ here are leftovers: do not rely on them. This repo's `education` profile code st
   `Brand` (`lib/core/theme.dart`) builds from them the `b50…b950` scale (from `primary`), the dark nav bar (dark `gradStart`
   -> dark `gradEnd`), the buttons, the bottom-nav centre button, the light balance card and the chart bars (`Brand.start`,
   `Brand.end`, `Brand.deep()` darkens a bright end until white text reads). Nothing in the screens hard-codes a blue. If an
-  icon changes, update all three there. The web app keeps its own name (হিসাব নিকাশ) and blue.
+  icon changes, update all three there. The web app is also named দোকানদার and uses the shop app's cart icon (`public/`), but keeps its own blue theme.
 - `lib/core/catalog_data.dart` is generated from the web catalogs (`python3 flutter_app/tools/gen_catalog.py`).
 - Run `flutter analyze` and `flutter test` in `flutter_app/` before finishing.
 
