@@ -9,6 +9,7 @@ import '../core/profiles.dart';
 import '../core/roles.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
+import '../core/updater.dart';
 import '../ui/widgets.dart';
 
 class AccountPage extends StatelessWidget {
@@ -62,6 +63,8 @@ class AccountPage extends StatelessWidget {
             _Row('হিসাবের ধরন', '${store.profile.homeIcon}  ${typeTitle(store.shopType ?? 'other')}'),
             const Divider(height: 24),
             _Row('ক্লাউড সিঙ্ক', '☁️ $syncText'),
+            const Divider(height: 24),
+            const _VersionRow(),
             const Divider(height: 24),
             _Row('অ্যাপ সংস্করণ', appVersionLabel),
           ]),
@@ -128,6 +131,23 @@ class _Row extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(child: Text(value, textAlign: TextAlign.right, style: ts(14.5, weight: FontWeight.w600))),
       ]);
+}
+
+/// The installed release and the running over-the-air patch, so an update can be checked on the phone.
+class _VersionRow extends StatefulWidget {
+  const _VersionRow();
+  @override
+  State<_VersionRow> createState() => _VersionRowState();
+}
+
+class _VersionRowState extends State<_VersionRow> {
+  final Future<int?> patch = ShorebirdAppUpdater().currentPatch();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int?>(
+        future: patch,
+        builder: (context, snap) => _Row('অ্যাপ সংস্করণ', snap.data == null ? appVersion : '$appVersion · আপডেট ${snap.data}'),
+      );
 }
 
 /// The four roles of a shop account: the signed-in admin and the three kinds of people the admin keeps.

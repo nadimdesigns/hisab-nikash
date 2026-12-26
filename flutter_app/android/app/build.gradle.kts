@@ -37,22 +37,22 @@ android {
         create("dokan") {
             dimension = "app"
             applicationId = "app.userheaven.hisabnikash"
-            resValue("string", "app_name", "হিসাব নিকাশ")
+            resValue("string", "app_name", "দোকানদার")
         }
         create("samity") {
             dimension = "app"
             applicationId = "app.userheaven.samity"
-            resValue("string", "app_name", "সমিতি")
+            resValue("string", "app_name", "সমিতি জোট")
         }
         create("ayobyay") {
             dimension = "app"
             applicationId = "app.userheaven.ayobyay"
-            resValue("string", "app_name", "আয়-ব্যয়")
+            resValue("string", "app_name", "আয় ব্যয়")
         }
         create("norsundor") {
             dimension = "app"
             applicationId = "app.userheaven.norsundor"
-            resValue("string", "app_name", "নর-সুন্দর")
+            resValue("string", "app_name", "ঘ্যাচাং")
         }
     }
 

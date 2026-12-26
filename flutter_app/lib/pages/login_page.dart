@@ -5,6 +5,7 @@ import '../core/auth.dart';
 import '../core/catalog_agri.dart';
 import '../core/catalog_data.dart';
 import '../core/flavor.dart';
+import '../ui/pull_to_update.dart';
 import '../core/profiles.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
@@ -109,8 +110,10 @@ class _LoginPageState extends State<LoginPage> {
     final c = context.colors;
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        child: PullToUpdate(
+          child: Center(
           child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
@@ -137,6 +140,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/flavor.dart';
 import '../core/format.dart';
 import '../core/models.dart';
 import '../core/store.dart';
@@ -84,7 +85,7 @@ class _HomePageState extends State<HomePage> {
           net: totals.net,
           income: totals.income,
           expense: totals.expense,
-          title: p.isSamity ? 'সমিতি তহবিল' : (p.isSalon ? 'সেলুন ক্যাশবক্স' : (p.isEducation ? 'প্রতিষ্ঠান তহবিল' : 'হিসাব নিকাশ')),
+          title: p.isSamity ? 'সমিতি তহবিল' : (p.isSalon ? 'সেলুন ক্যাশবক্স' : (p.isEducation ? 'প্রতিষ্ঠান তহবিল' : flavor.name)),
           subtitle: p.isSamity ? 'মোট ফান্ড · ট্যাপ' : (p.isSalon ? 'নিট আয় · ট্যাপ' : (p.isEducation ? 'নিট ব্যালেন্স · ট্যাপ' : 'Net Balance · Tap')),
           incomeLabel: p.isSamity ? 'মোট জমা' : (p.isSalon ? 'মোট বিল' : (p.isEducation ? 'ফি আদায়' : 'আয়')),
           expenseLabel: p.isSamity ? 'উত্তোলন' : (p.isSalon ? 'সেলুন খরচ' : (p.isEducation ? 'প্রতিষ্ঠান খরচ' : 'খরচ')),
