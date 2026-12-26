@@ -37,7 +37,7 @@ export default function Privacy() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-8 text-foreground">
       <h1 className="text-2xl font-bold">গোপনীয়তা নীতি</h1>
-      <p className="mt-1 text-sm text-muted-foreground">হিসাব নিকাশ · সর্বশেষ হালনাগাদ: ২২ নভেম্বর ২০২৬</p>
+      <p className="mt-1 text-sm text-muted-foreground">দোকানদার · সর্বশেষ হালনাগাদ: ২২ নভেম্বর ২০২৬</p>
       {SECTIONS.map((s) => (
         <section key={s.title} className="mt-6">
           <h2 className="text-lg font-semibold">{s.title}</h2>

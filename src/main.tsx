@@ -34,7 +34,7 @@ async function start() {
       shownSkip = withSkip;
       rootEl.innerHTML =
         '<div style="min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#02102a;color:#fff;font-family:sans-serif">' +
-        '<img src="/logo.webp?v=7" alt="হিসাব নিকাশ" class="splash-heartbeat" style="width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 12px 28px rgba(0,0,0,0.45))" />' +
+        '<img src="/logo.webp?v=8" alt="দোকানদার" class="splash-heartbeat" style="width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 12px 28px rgba(0,0,0,0.45))" />' +
         (withSkip ? '<button id="skip-update" style="padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:13px">এড়িয়ে যান</button>' : "") +
         "</div>";
       document.getElementById("skip-update")?.addEventListener("click", () => skip());
