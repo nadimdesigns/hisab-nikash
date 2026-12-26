@@ -5,13 +5,12 @@
 # Your app_id is the unique identifier assigned to your app.
 # It is used to identify your app when requesting patches from Shorebird's servers.
 # It is not a secret and can be shared publicly.
-app_id: a9a35a32-c8fb-4fc8-9338-6bdb44e94e22
+app_id: d1b3039c-d45c-4955-bc14-3bac95424eec
 flavors:
-  ayobyay: a9a35a32-c8fb-4fc8-9338-6bdb44e94e22
-  betanboi: b07a1140-5bb1-4c87-867c-0b04e8e43d04
-  dokan: 1e290ef2-37b9-4b7c-952d-19fb44f7ec5c
-  norsundor: 064b9096-0960-4e99-a529-4a5b355fb1a4
-  samity: 0513253f-f6ab-43bc-8fda-8ae46c18bbf6
+  ayobyay: d1b3039c-d45c-4955-bc14-3bac95424eec
+  dokan: 9740ecdf-caed-447a-9cb2-698b92a3a6eb
+  norsundor: ec507a1f-bee5-4cc4-a4e7-5c8df4945c8e
+  samity: 7d644d5b-2359-4261-abf4-e9e447b42cc3
 
 # auto_update controls if Shorebird should automatically update in the background on launch.
 # If auto_update: false, you will need to use package:shorebird_code_push to trigger updates.
