@@ -155,9 +155,13 @@ here are leftovers: do not rely on them. This repo's `education` profile code st
   patched; after that `shorebird patch android --flavor <f> --release-version=<v> -- --dart-define=APP_FLAVOR=<f>` for each
   affected app. Never `--allow-native-diffs`: anything under `android/`, a new plugin, the launcher icon or the app name needs
   new APKs + AABs (bump `version:` in `pubspec.yaml` and `appVersion` in `updater.dart`; release APKs are signed with the fixed
-  debug key, AABs re-signed with the upload key). **Status 2026-12-26: not live yet.** The app ids in `shorebird.yaml` do not
-  exist on the owner's Shorebird account, whose plan (5 active apps) is full; the owner has to make room, then
-  `shorebird init --force` writes the new ids before the first release. Changes under `src/` do not reach the Flutter apps and
+  debug key, AABs re-signed with the upload key). **Live since 2026-12-26:** the four apps (`Hisab Nikash (<flavor>)`, ids in `shorebird.yaml`) are on the owner's
+  Shorebird account **nadimdesigns@gmail.com** (organization "UserHeaven Apps"; check `api.shorebird.dev/api/v1/users/me`
+  before releasing, another account was once connected by mistake), release `2.1.0+301`. `shorebird patch` takes no
+  `--target-platform`. The Play upload key is **not** in the repo: the owner holds `upload-key-KEEP-PRIVATE.zip`
+  (alias `upload`); ask for it before signing a new AAB, never generate another one. Deliver the files to the owner as
+  `Dokandar`, `Samiti Jowt`, `Ay Bey`, `Ghachang` (`.apk` / `.aab`). The update flow was checked end to end on an
+  emulator with the shop app (swipe, popup, close, reopen shows the patch). Changes under `src/` do not reach the Flutter apps and
   vice versa: when you change shared behaviour
   (sync rules, entry-form storage, data shapes) change **both** and keep the JSON shapes identical
   (`lib/core/models.dart`, `sync_core.dart` mirror `src/store`, `cloudSyncCore.ts`). Launcher icons live in
