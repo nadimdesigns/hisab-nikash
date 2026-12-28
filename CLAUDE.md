@@ -193,7 +193,7 @@ here are leftovers: do not rely on them. This repo's `education` profile code st
   `Brand.end`, `Brand.deep()` darkens a bright end until white text reads). Nothing in the screens hard-codes a blue. If an
   icon changes, update all three there. The web app is also named দোকানদার and uses the shop app's cart icon (`public/`), but keeps its own blue theme.
 - **Salon (ঘ্যাচাং) "সেবা" page has no search box:** category pills + a two-column grid of picture cards (`lib/ui/salon_services.dart`).
-  The menu and usual prices are in `lib/core/salon_menu.dart`; pictures are the owner's square service photos (haircut, beard, colour, straight) embedded in
+  The menu and usual prices are in `lib/core/salon_menu.dart`; pictures are the owner's square service photos (haircut, beard, colour, straight, facial) embedded in
   `lib/core/salon_photos.dart` (base64) or drawn in code (`lib/ui/salon_art.dart`); no asset files, so they ship in a Shorebird patch. A menu service becomes a `Product` only when the owner saves a price; a product with the same name
   supplies the card's price. The starting salon services are in the menu under the same names except the two retired ones
   (`isRetiredService`). Delete is the ⋮ menu of a card's sheet: a menu service is remembered in `ShopStore.hiddenServices`, synced as
