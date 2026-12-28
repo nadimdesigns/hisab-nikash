@@ -3,15 +3,19 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/salon_menu.dart';
+import '../core/salon_photos.dart';
 
-/// The picture of a salon service, drawn in code (no image files, so it works offline and ships in an update patch).
+/// The picture of a salon service: the owner's photo, else drawn in code (no image files, so it works offline and ships
+/// in an update patch).
 /// Everything is laid out on a 120 x 100 board and scaled to fill the box.
 class SalonArt extends StatelessWidget {
   const SalonArt(this.spec, {super.key});
   final SalonArtSpec spec;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _SalonPainter(spec, Theme.of(context).brightness == Brightness.dark), size: Size.infinite);
+  Widget build(BuildContext context) => spec.photo != null
+      ? Image.memory(salonHaircutPhotos[spec.photo!], fit: BoxFit.cover, gaplessPlayback: true)
+      : CustomPaint(painter: _SalonPainter(spec, Theme.of(context).brightness == Brightness.dark), size: Size.infinite);
 }
 
 class _SalonPainter extends CustomPainter {

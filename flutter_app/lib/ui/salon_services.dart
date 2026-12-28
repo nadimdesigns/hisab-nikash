@@ -86,7 +86,7 @@ class _SalonServicesState extends State<SalonServices> {
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.cardStart, t.cardEnd]), borderRadius: BorderRadius.circular(18)),
         foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: t.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AspectRatio(aspectRatio: 1.2, child: SalonArt(e.art)),
+          AspectRatio(aspectRatio: 1, child: SalonArt(e.art)),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

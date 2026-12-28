@@ -12,11 +12,14 @@ enum BeardStyle { none, stubble, short, full, goatee, moustache }
 enum SalonProp { none, scissors, wash, foam, razor, brush, cucumber, mask, sparkle, iron, hands, backHands, manicure, turban, thread, drops }
 
 class SalonArtSpec {
-  const SalonArtSpec({this.hair = HairStyle.classic, this.beard = BeardStyle.none, this.prop = SalonProp.none, this.hairColor = 0xFF2B2320, this.streak});
+  const SalonArtSpec({this.hair = HairStyle.classic, this.beard = BeardStyle.none, this.prop = SalonProp.none, this.hairColor = 0xFF2B2320, this.streak, this.photo});
   final HairStyle hair;
   final BeardStyle beard;
   final SalonProp prop;
   final int hairColor;
+
+  /// Index into `salonHaircutPhotos`; the card shows the photo instead of the drawing.
+  final int? photo;
 
   /// Colour of highlighted strands, if any.
   final int? streak;
@@ -38,13 +41,14 @@ class SalonCategory {
 
 const salonMenu = <SalonCategory>[
   SalonCategory('চুল কাটা', '✂️', [
-    SalonService('চুল কাটা / হেয়ারকাট', 120, SalonArtSpec(prop: SalonProp.scissors)),
-    SalonService('ফেড কাট', 150, SalonArtSpec(hair: HairStyle.fade)),
-    SalonService('আন্ডারকাট', 150, SalonArtSpec(hair: HairStyle.undercut)),
-    SalonService('স্পাইক কাট', 150, SalonArtSpec(hair: HairStyle.spike)),
-    SalonService('পম্পাডোর স্টাইল', 180, SalonArtSpec(hair: HairStyle.pompadour)),
-    SalonService('সাইড পার্ট', 150, SalonArtSpec(hair: HairStyle.sidePart)),
-    SalonService('আর্মি / ক্রু কাট', 100, SalonArtSpec(hair: HairStyle.crew)),
+    SalonService('চুল কাটা / হেয়ারকাট', 120, SalonArtSpec(photo: 0)),
+    SalonService('ফেড কাট', 150, SalonArtSpec(photo: 1)),
+    SalonService('কার্লি হেয়ার কাট', 150, SalonArtSpec(photo: 2)),
+    SalonService('সাইড পার্ট', 150, SalonArtSpec(photo: 3)),
+    SalonService('স্পাইক কাট', 150, SalonArtSpec(photo: 4)),
+    SalonService('আর্মি / ক্রু কাট', 100, SalonArtSpec(photo: 5)),
+    SalonService('পম্পাডোর স্টাইল', 180, SalonArtSpec(photo: 6)),
+    SalonService('টেক্সচার্ড ক্রপ', 150, SalonArtSpec(photo: 7)),
     SalonService('বাচ্চাদের চুল কাটা', 100, SalonArtSpec(hair: HairStyle.kid)),
     SalonService('হেয়ার ওয়াশ ও শ্যাম্পু', 100, SalonArtSpec(prop: SalonProp.wash)),
   ]),
