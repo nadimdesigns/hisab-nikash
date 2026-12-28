@@ -101,10 +101,10 @@ const salonMenu = <SalonCategory>[
     SalonService('হেড ও শোল্ডার ম্যাসাজ', 200, SalonArtSpec(photo: 47)),
   ]),
   SalonCategory('স্পেশাল', '⭐', [
-    SalonService('হেয়ার স্পা ও ডিপ কন্ডিশনিং', 700, SalonArtSpec(hair: HairStyle.long, prop: SalonProp.wash)),
-    SalonService('ম্যানিকিওর ও পেডিকিওর', 450, SalonArtSpec(prop: SalonProp.manicure)),
-    SalonService('বর সাজ', 2500, SalonArtSpec(beard: BeardStyle.short, prop: SalonProp.turban)),
-    SalonService('থ্রেডিং', 50, SalonArtSpec(hair: HairStyle.sidePart, prop: SalonProp.thread)),
+    SalonService('হেয়ার স্পা ও ডিপ কন্ডিশনিং', 700, SalonArtSpec(photo: 48)),
+    SalonService('ট্রিমার ফিনিশিং', 50, SalonArtSpec(photo: 49)),
+    SalonService('ম্যানিকিওর ও পেডিকিওর', 450, SalonArtSpec(photo: 50)),
+    SalonService('থ্রেডিং', 50, SalonArtSpec(photo: 51)),
   ]),
 ];
 
