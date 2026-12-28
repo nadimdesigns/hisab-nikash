@@ -28,6 +28,7 @@ class _ItemsPageState extends State<ItemsPage> {
     final p = s.profile;
     final c = context.colors;
     final cats = s.products.map((e) => e.category).where((e) => e.isNotEmpty).toSet().toList()..sort();
+    if (cat.isNotEmpty && !cats.contains(cat)) cat = '';
     final list = s.products.where((m) {
       if (cat.isNotEmpty && m.category != cat) return false;
       final t = q.trim().toLowerCase();
@@ -64,7 +65,13 @@ class _ItemsPageState extends State<ItemsPage> {
               for (final k in ['', ...cats])
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(label: Text(k.isEmpty ? 'সব' : k, style: ts(13, weight: FontWeight.w600)), selected: cat == k, onSelected: (_) => setState(() => cat = k)),
+                  child: ChoiceChip(
+                    showCheckmark: !p.isRetail,
+                    shape: p.isRetail ? const StadiumBorder() : null,
+                    label: Text(k.isEmpty ? 'সব' : (p.isRetail ? '${categoryEmoji(k, s.products.firstWhere((m) => m.category == k).name)} $k' : k), style: ts(13, weight: FontWeight.w600)),
+                    selected: cat == k,
+                    onSelected: (_) => setState(() => cat = k),
+                  ),
                 ),
             ]),
           ),
@@ -129,11 +136,18 @@ class _ItemsPageState extends State<ItemsPage> {
 
   List<CatalogCategory> catalogFor(String? type) => allCatalogs[type ?? 'other'] ?? allCatalogs['other'] ?? const [];
 
-  void _catalog(BuildContext context) {
+  Future<void> _catalog(BuildContext context) async {
     final s = context.read<ShopStore>();
     final cats = catalogFor(s.shopType);
-    showAppSheet<void>(context, builder: (_) => _CatalogSheet(categories: cats, store: s),
-    );
+    String? added;
+    await showAppSheet<void>(context, builder: (_) => _CatalogSheet(categories: cats, store: s, onAdded: (c) => added = c));
+    // Back on the stock page, open the pill of the category that was just added to.
+    if (mounted && added != null) {
+      setState(() {
+        cat = added!;
+        q = '';
+      });
+    }
   }
 
   void _edit(BuildContext context, Product? m) {
@@ -155,16 +169,55 @@ class _ItemsPageState extends State<ItemsPage> {
 }
 
 class _CatalogSheet extends StatefulWidget {
-  const _CatalogSheet({required this.categories, required this.store});
+  const _CatalogSheet({required this.categories, required this.store, required this.onAdded});
   final List<CatalogCategory> categories;
   final ShopStore store;
+  final ValueChanged<String> onAdded;
   @override
   State<_CatalogSheet> createState() => _CatalogSheetState();
 }
 
 class _CatalogSheetState extends State<_CatalogSheet> {
-  final picked = <String>{};
   int cat = 0;
+
+  /// How far a swipe that began at the top of the cards has pulled past it.
+  double _pull = 0;
+  bool _atTop = false;
+  bool _closing = false;
+
+  /// The cards take every vertical drag, so the sheet cannot be dragged by them: a downward swipe on them closes it
+  /// here. A swipe that starts further down only scrolls up.
+  bool _onScroll(ScrollNotification n) {
+    if (n is ScrollStartNotification) {
+      _atTop = n.metrics.pixels <= n.metrics.minScrollExtent;
+      _pull = 0;
+    } else if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0 && _atTop && !_closing) {
+      _pull -= n.overscroll;
+      if (_pull > 60) {
+        _closing = true;
+        Navigator.pop(context);
+      }
+    }
+    return false;
+  }
+
+  void _add(TemplateItem t) {
+    widget.store.addProducts([
+      Product(
+        id: 'p-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}-${newId().substring(0, 4)}',
+        name: t.name,
+        sku: '',
+        category: t.category,
+        unit: t.unit,
+        stock: t.initialStock,
+        reorderLevel: t.reorderLevel,
+        costPrice: t.costPrice,
+        sellPrice: t.sellPrice,
+      ),
+    ]);
+    widget.onAdded(t.category);
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +235,9 @@ class _CatalogSheetState extends State<_CatalogSheet> {
         ),
         const SizedBox(height: 10),
         Expanded(
-          child: ListView(key: ValueKey(cat), padding: const EdgeInsets.symmetric(horizontal: 12), children: gridRows([
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: ListView(key: ValueKey(cat), physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()), padding: const EdgeInsets.symmetric(horizontal: 12), children: gridRows([
             for (final t in cur.items)
               ItemCard(
                 key: ValueKey('catalog-${t.id}'),
@@ -190,37 +245,16 @@ class _CatalogSheetState extends State<_CatalogSheet> {
                 category: t.category,
                 price: currency(t.sellPrice),
                 note: have.contains(t.name) ? 'যোগ আছে' : unitLabel(t.unit),
-                selected: picked.contains(t.id) || have.contains(t.name),
-                onTap: have.contains(t.name) ? null : () => setState(() => picked.contains(t.id) ? picked.remove(t.id) : picked.add(t.id)),
+                selected: have.contains(t.name),
+                onTap: have.contains(t.name) ? null : () => _add(t),
+                onAdd: () => _add(t),
               ),
-          ])),
+            ])),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Cta(
-            label: picked.isEmpty ? 'বাছাই করুন' : '${bnNumber(picked.length)}টি যোগ করুন',
-            onPressed: picked.isEmpty
-                ? null
-                : () {
-                    final all = widget.categories.expand((e) => e.items).where((t) => picked.contains(t.id));
-                    var i = 0;
-                    widget.store.addProducts([
-                      for (final t in all)
-                        Product(
-                          id: 'p-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}-${i++}',
-                          name: t.name,
-                          sku: '',
-                          category: t.category,
-                          unit: t.unit,
-                          stock: t.initialStock,
-                          reorderLevel: t.reorderLevel,
-                          costPrice: t.costPrice,
-                          sellPrice: t.sellPrice,
-                        ),
-                    ]);
-                    Navigator.pop(context);
-                  },
-          ),
+          child: Cta(label: 'হয়ে গেছে', onPressed: () => Navigator.pop(context)),
         ),
       ]),
     );
