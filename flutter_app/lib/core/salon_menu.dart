@@ -91,10 +91,14 @@ const salonMenu = <SalonCategory>[
     SalonService('হট টাওয়েল ক্লিনআপ', 150, SalonArtSpec(photo: 39)),
   ]),
   SalonCategory('ম্যাসাজ', '💆', [
-    SalonService('হেড ও শোল্ডার ম্যাসাজ', 200, SalonArtSpec(prop: SalonProp.hands)),
-    SalonService('অয়েল হেড ম্যাসাজ', 150, SalonArtSpec(hair: HairStyle.crew, prop: SalonProp.drops)),
-    SalonService('ফেস ম্যাসাজ', 150, SalonArtSpec(hair: HairStyle.sidePart, prop: SalonProp.hands)),
-    SalonService('ঘাড় ও পিঠ ম্যাসাজ', 300, SalonArtSpec(hair: HairStyle.fade, prop: SalonProp.backHands)),
+    SalonService('হেড ম্যাসাজ', 150, SalonArtSpec(photo: 40)),
+    SalonService('অয়েল হেড ম্যাসাজ', 200, SalonArtSpec(photo: 41)),
+    SalonService('ঘাড় ও কাঁধ ম্যাসাজ', 200, SalonArtSpec(photo: 42)),
+    SalonService('ফুল ব্যাক অয়েল ম্যাসাজ', 500, SalonArtSpec(photo: 43)),
+    SalonService('পিঠ ম্যাসাজ', 300, SalonArtSpec(photo: 44)),
+    SalonService('পা ম্যাসাজ', 300, SalonArtSpec(photo: 45)),
+    SalonService('ফুট রিফ্লেক্সোলজি', 350, SalonArtSpec(photo: 46)),
+    SalonService('হেড ও শোল্ডার ম্যাসাজ', 200, SalonArtSpec(photo: 47)),
   ]),
   SalonCategory('স্পেশাল', '⭐', [
     SalonService('হেয়ার স্পা ও ডিপ কন্ডিশনিং', 700, SalonArtSpec(hair: HairStyle.long, prop: SalonProp.wash)),
