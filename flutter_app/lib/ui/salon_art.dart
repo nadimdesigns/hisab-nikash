@@ -14,7 +14,7 @@ class SalonArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => spec.photo != null
-      ? Image.memory(salonHaircutPhotos[spec.photo!], fit: BoxFit.cover, gaplessPlayback: true)
+      ? Image.memory(salonPhotos[spec.photo!], fit: BoxFit.cover, gaplessPlayback: true)
       : CustomPaint(painter: _SalonPainter(spec, Theme.of(context).brightness == Brightness.dark), size: Size.infinite);
 }
 
