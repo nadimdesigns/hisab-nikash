@@ -32,6 +32,13 @@ class _ItemsPageState extends State<ItemsPage> {
       final t = q.trim().toLowerCase();
       return t.isEmpty || m.name.toLowerCase().contains(t) || m.category.toLowerCase().contains(t);
     }).toList();
+    final addRow = Row(children: [
+          Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 20), label: Text('${p.itemWord} যোগ', style: ts(15, weight: FontWeight.w700)))),
+          if (p.isRetail && catalogFor(s.shopType).isNotEmpty) ...[
+            const SizedBox(width: 10),
+            OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
+          ],
+        ]);
     return SafeArea(
       bottom: false,
       child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
@@ -41,17 +48,14 @@ class _ItemsPageState extends State<ItemsPage> {
           TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
         ],
         const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 20), label: Text('${p.itemWord} যোগ', style: ts(15, weight: FontWeight.w700)))),
-          if (p.isRetail && catalogFor(s.shopType).isNotEmpty) ...[
-            const SizedBox(width: 10),
-            OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
-          ],
-        ]),
         if (p.isSalon) ...[
-          const SizedBox(height: 12),
           const SalonServices(),
-        ] else if (cats.length > 1) ...[
+          const SizedBox(height: 12),
+          addRow, // below all the service cards
+        ] else ...[
+          addRow,
+        ],
+        if (!p.isSalon && cats.length > 1) ...[
           const SizedBox(height: 10),
           SizedBox(
             height: 36,

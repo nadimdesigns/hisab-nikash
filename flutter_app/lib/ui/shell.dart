@@ -59,7 +59,17 @@ class _ShellState extends State<Shell> {
             child: SafeArea(
               child: IconButton(
                 onPressed: () => _go(index == 5 ? 0 : 5),
-                icon: Icon(index == 5 ? Icons.close : Icons.account_circle_outlined, color: context.colors.foreground, size: 28),
+                // A circle in the app icon's gradient (deepened so the white icon stands out on it).
+                icon: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Brand.deep(Brand.start, maxLum: .3), Brand.deep(Brand.end, maxLum: .26)]),
+                  ),
+                  child: Icon(index == 5 ? Icons.close : Icons.person_outline_rounded, color: Colors.white, size: 24),
+                ),
+                padding: const EdgeInsets.all(5),
                 tooltip: 'অ্যাকাউন্ট',
               ),
             ),
