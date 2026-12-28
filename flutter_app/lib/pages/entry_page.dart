@@ -159,7 +159,10 @@ class _SimpleFormState extends State<_SimpleForm> {
     final tone = expense ? Tone.rose : Tone.green;
     final t = context.tone(tone);
     final people = store.customerNames;
-    final items = {...store.products.map((e) => e.name.trim()).where((e) => e.isNotEmpty), if (p.isSalon && !expense) ...salonServiceNames}.toList();
+    final items = {
+      ...store.products.where((e) => !(p.isSalon && isRetiredService(e))).map((e) => e.name.trim()).where((e) => e.isNotEmpty),
+      if (p.isSalon && !expense) ...salonServiceNames(store.hiddenServices),
+    }.toList();
     return ToneCard(
       tone: tone,
       padding: const EdgeInsets.all(20),

@@ -113,6 +113,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     for (final e in _store.roster) {
       live[keyOf('meta', e.recordId)] = stableJson(e.toJson());
     }
+    for (final name in _store.hiddenServices) {
+      live[keyOf('meta', 'hidden:$name')] = stableJson({'name': name});
+    }
     if (_store.shopType != null) live[keyOf('meta', 'shopType')] = stableJson({'value': _store.shopType});
     if (_store.shopName != null) live[keyOf('meta', 'shopName')] = stableJson({'value': _store.shopName});
     return live;
@@ -139,6 +142,12 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
               for (final r in recordsOf(live, meta, 'meta'))
                 if (RolePerson.isRecordId(r.id) && r.value is Map) ...[RolePerson.fromJson((r.value as Map).cast<String, dynamic>())].whereType<RolePerson>()
             ]
+          : null,
+      newHiddenServices: changed.contains('meta')
+          ? {
+              for (final r in recordsOf(live, meta, 'meta'))
+                if (r.id.startsWith('hidden:')) r.id.substring('hidden:'.length)
+            }
           : null,
     );
     if (changed.contains('meta')) {

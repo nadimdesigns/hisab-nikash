@@ -20,25 +20,31 @@ class _SalonServicesState extends State<SalonServices> {
   String tab = salonMenu.first.name;
 
   void _edit(SalonEntry e) {
-    showAppSheet<void>(context, builder: (_) => ProductEditSheet(existing: e.product, initialName: e.name, initialCategory: tab == ownServicesTab ? '' : tab, initialPrice: e.price));
+    showAppSheet<void>(context, builder: (_) => ProductEditSheet(existing: e.product, initialName: e.name, initialCategory: tab == ownServicesTab ? '' : tab, initialPrice: e.price, onDelete: () => _remove(e)));
   }
 
-  /// Removes the owner's service; a menu service goes back to its usual price.
-  Future<void> _remove(SalonEntry e) async {
-    final m = e.product;
-    if (m == null) return;
+  /// Takes the service off the page: the owner's own record is deleted and a menu service is hidden.
+  Future<bool> _remove(SalonEntry e) async {
     final store = context.read<ShopStore>();
     final messenger = ScaffoldMessenger.of(context);
-    if (!await confirm(context, '${m.name} মুছবেন?', yes: 'মুছুন')) return;
-    final index = store.products.indexWhere((x) => x.id == m.id);
-    store.deleteProduct(m.id);
+    if (!await confirm(context, '${e.name} মুছবেন?', yes: 'মুছুন')) return false;
+    final m = e.product;
+    final index = m == null ? -1 : store.products.indexWhere((x) => x.id == m.id);
+    if (m != null) store.deleteProduct(m.id);
+    final menu = isMenuService(e.name);
+    if (menu) store.hideService(e.name);
     messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text('${m.name} মোছা হয়েছে', style: ts(14)), action: SnackBarAction(label: 'ফিরিয়ে আনুন', onPressed: () => store.restoreProduct(m, index))));
+    messenger.showSnackBar(SnackBar(content: Text('${e.name} মোছা হয়েছে', style: ts(14)), action: SnackBarAction(label: 'ফিরিয়ে আনুন', onPressed: () {
+      if (menu) store.unhideService(e.name);
+      if (m != null) store.restoreProduct(m, index);
+    })));
+    return true;
   }
 
   @override
   Widget build(BuildContext context) {
-    final tabs = salonTabs(context.watch<ShopStore>().products);
+    final store = context.watch<ShopStore>();
+    final tabs = salonTabs(store.products, store.hiddenServices);
     final current = tabs.containsKey(tab) ? tab : tabs.keys.first;
     final list = tabs[current]!;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -70,7 +76,7 @@ class _SalonServicesState extends State<SalonServices> {
             ]),
           ),
         ),
-      Text('দাম বদলাতে কার্ডে চাপ দিন, মুছতে চেপে ধরুন।', textAlign: TextAlign.center, style: ts(12, color: context.colors.muted)),
+      Text('দাম বদলাতে বা মুছতে কার্ডে চাপ দিন।', textAlign: TextAlign.center, style: ts(12, color: context.colors.muted)),
     ]);
   }
 
@@ -80,7 +86,6 @@ class _SalonServicesState extends State<SalonServices> {
       key: ValueKey('service-${e.product?.id ?? e.name}'),
       behavior: HitTestBehavior.opaque,
       onTap: () => _edit(e),
-      onLongPress: () => _remove(e),
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.cardStart, t.cardEnd]), borderRadius: BorderRadius.circular(18)),

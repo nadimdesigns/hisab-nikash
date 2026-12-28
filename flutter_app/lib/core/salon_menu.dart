@@ -49,8 +49,6 @@ const salonMenu = <SalonCategory>[
     SalonService('আর্মি / ক্রু কাট', 100, SalonArtSpec(photo: 5)),
     SalonService('পম্পাডোর স্টাইল', 180, SalonArtSpec(photo: 6)),
     SalonService('টেক্সচার্ড ক্রপ', 150, SalonArtSpec(photo: 7)),
-    SalonService('বাচ্চাদের চুল কাটা', 100, SalonArtSpec(hair: HairStyle.kid)),
-    SalonService('হেয়ার ওয়াশ ও শ্যাম্পু', 100, SalonArtSpec(prop: SalonProp.wash)),
   ]),
   SalonCategory('দাড়ি ও শেভ', '🪒', [
     SalonService('দাড়ি কাটা / শেভিং', 60, SalonArtSpec(prop: SalonProp.razor, beard: BeardStyle.stubble)),
@@ -97,6 +95,14 @@ const salonMenu = <SalonCategory>[
   ]),
 ];
 
+/// Starting services that are no longer offered. Accounts still hold them from signup, so they are not listed while
+/// they keep the starting category (one the owner adds again, under a menu category, is).
+const _retired = {'বাচ্চাদের চুল কাটা', 'হেয়ার ওয়াশ ও শ্যাম্পু'};
+
+bool isRetiredService(Product p) => p.category == 'হেয়ারকেয়ার' && _retired.contains(p.name.trim());
+
+bool isMenuService(String name) => salonMenu.any((c) => c.services.any((s) => _key(s.name) == _key(name)));
+
 /// The tab for the owner's services that are in no menu category.
 const ownServicesTab = 'আমার সেবা';
 
@@ -112,13 +118,14 @@ class SalonEntry {
 }
 
 /// The cards of each tab, in order. [ownServicesTab] is only present when it has something.
-Map<String, List<SalonEntry>> salonTabs(List<Product> products) {
+/// [hidden] are the menu services the owner removed.
+Map<String, List<SalonEntry>> salonTabs(List<Product> products, [Set<String> hidden = const {}]) {
   final byName = <String, Product>{for (final p in products.reversed) _key(p.name): p};
   final used = <String>{};
   final tabs = <String, List<SalonEntry>>{
     for (final c in salonMenu)
       c.name: [
-        for (final s in c.services)
+        for (final s in c.services.where((s) => !hidden.contains(s.name)))
           () {
             final p = byName[_key(s.name)];
             if (p != null) used.add(p.id);
@@ -127,7 +134,7 @@ Map<String, List<SalonEntry>> salonTabs(List<Product> products) {
       ],
   };
   for (final p in products) {
-    if (used.contains(p.id)) continue;
+    if (used.contains(p.id) || isRetiredService(p)) continue;
     final known = salonMenu.where((c) => c.name == p.category).firstOrNull;
     tabs.putIfAbsent(known?.name ?? ownServicesTab, () => []).add(SalonEntry(p.name, p.sellPrice, known?.services.first.art ?? const SalonArtSpec(prop: SalonProp.scissors), p));
   }
@@ -142,4 +149,4 @@ double? salonPrice(String name, List<Product> products) {
   return salonMenu.expand((c) => c.services).where((s) => _key(s.name) == k).firstOrNull?.price;
 }
 
-List<String> get salonServiceNames => [for (final c in salonMenu) for (final s in c.services) s.name];
+List<String> salonServiceNames(Set<String> hidden) => [for (final c in salonMenu) for (final s in c.services) if (!hidden.contains(s.name)) s.name];
