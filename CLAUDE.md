@@ -198,6 +198,9 @@ here are leftovers: do not rely on them. This repo's `education` profile code st
   supplies the card's price. The starting salon services are in the menu under the same names except the two retired ones
   (`isRetiredService`). Delete is the ⋮ menu of a card's sheet: a menu service is remembered in `ShopStore.hiddenServices`, synced as
   `meta` records `hidden:<name>` (`test/salon_test.dart`).
+- **Shop items are a two-column card grid** (`lib/ui/item_art.dart`: `ItemCard`, `gridRows`), on the stock page and in the
+  catalog sheet, with the add / catalog buttons after the cards. The picture is an emoji chosen from the item's name, else
+  its category (no item photos yet). Cards cannot be swiped: delete is the ⋮ menu of the item's sheet (`test/shop_grid_test.dart`).
 - `lib/core/catalog_data.dart` is generated from the web catalogs (`python3 flutter_app/tools/gen_catalog.py`).
 - Run `flutter analyze` and `flutter test` in `flutter_app/` before finishing.
 

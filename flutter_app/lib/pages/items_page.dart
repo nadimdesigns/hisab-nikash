@@ -7,6 +7,7 @@ import '../core/format.dart';
 import '../core/models.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
+import '../ui/item_art.dart';
 import '../ui/salon_services.dart';
 import '../ui/widgets.dart';
 
@@ -52,11 +53,11 @@ class _ItemsPageState extends State<ItemsPage> {
           const SalonServices(),
           const SizedBox(height: 12),
           addRow, // below all the service cards
-        ] else ...[
+        ] else if (!p.isRetail) ...[
           addRow,
         ],
         if (!p.isSalon && cats.length > 1) ...[
-          const SizedBox(height: 10),
+          if (!p.isRetail) const SizedBox(height: 10),
           SizedBox(
             height: 36,
             child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -75,6 +76,19 @@ class _ItemsPageState extends State<ItemsPage> {
           EmptyState(emoji: p.itemsIcon, text: 'এখনো কিছু যোগ করা হয়নি।')
         else if (list.isEmpty)
           const EmptyState(emoji: '🔍', text: 'কিছু পাওয়া যায়নি')
+        else if (p.isRetail)
+          ...gridRows([
+            for (final m in list)
+              ItemCard(
+                key: ValueKey('item-${m.id}'),
+                name: m.name,
+                category: m.category,
+                price: currency(m.sellPrice),
+                note: p.tracksStock ? 'স্টক ${bnNumber(m.stock)} ${unitLabel(m.unit)}' : null,
+                noteColor: m.stock <= m.reorderLevel ? Brand.rose600 : null,
+                onTap: () => _edit(context, m),
+              ),
+          ])
         else
           for (final m in list)
             Dismissible(
@@ -108,6 +122,7 @@ class _ItemsPageState extends State<ItemsPage> {
                 ]),
               ),
             ),
+        if (p.isRetail) ...[const SizedBox(height: 6), addRow], // below all the item cards
       ]),
     );
   }
@@ -122,8 +137,20 @@ class _ItemsPageState extends State<ItemsPage> {
   }
 
   void _edit(BuildContext context, Product? m) {
-    showAppSheet<void>(context, builder: (_) => ProductEditSheet(existing: m),
-    );
+    final s = context.read<ShopStore>();
+    // The grid cards cannot be swiped away, so a shop deletes from the sheet's ⋮ menu.
+    final remove = m != null && s.profile.isRetail ? () => _remove(context, s, m) : null;
+    showAppSheet<void>(context, builder: (_) => ProductEditSheet(existing: m, onDelete: remove));
+  }
+
+  Future<bool> _remove(BuildContext context, ShopStore s, Product m) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await confirm(context, '${m.name} মুছবেন?', yes: 'মুছুন')) return false;
+    final index = s.products.indexWhere((x) => x.id == m.id);
+    s.deleteProduct(m.id);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text('${m.name} মোছা হয়েছে', style: ts(14)), action: SnackBarAction(label: 'ফিরিয়ে আনুন', onPressed: () => s.restoreProduct(m, index))));
+    return true;
   }
 }
 
@@ -153,16 +180,20 @@ class _CatalogSheetState extends State<_CatalogSheet> {
               Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(widget.categories[i].category, style: ts(13, weight: FontWeight.w600)), selected: cat == i, onSelected: (_) => setState(() => cat = i))),
           ]),
         ),
+        const SizedBox(height: 10),
         Expanded(
-          child: ListView(children: [
+          child: ListView(key: ValueKey(cat), padding: const EdgeInsets.symmetric(horizontal: 12), children: gridRows([
             for (final t in cur.items)
-              CheckboxListTile(
-                value: picked.contains(t.id) || have.contains(t.name),
-                onChanged: have.contains(t.name) ? null : (v) => setState(() => v == true ? picked.add(t.id) : picked.remove(t.id)),
-                title: Text(t.name, style: ts(14.5, weight: FontWeight.w600)),
-                subtitle: Text('${unitLabel(t.unit)} · ${currency(t.sellPrice)}', style: ts(12, color: context.colors.muted)),
+              ItemCard(
+                key: ValueKey('catalog-${t.id}'),
+                name: t.name,
+                category: t.category,
+                price: currency(t.sellPrice),
+                note: have.contains(t.name) ? 'যোগ আছে' : unitLabel(t.unit),
+                selected: picked.contains(t.id) || have.contains(t.name),
+                onTap: have.contains(t.name) ? null : () => setState(() => picked.contains(t.id) ? picked.remove(t.id) : picked.add(t.id)),
               ),
-          ]),
+          ])),
         ),
         Padding(
           padding: const EdgeInsets.all(16),
