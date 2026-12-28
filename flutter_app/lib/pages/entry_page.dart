@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/format.dart';
 import '../core/models.dart';
 import '../core/profiles.dart';
+import '../core/salon_menu.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../ui/item_lines.dart';
@@ -83,6 +84,15 @@ class _SimpleFormState extends State<_SimpleForm> {
   final person = TextEditingController(); // who (member / student / customer / paid to)
   final name = TextEditingController(); // what it is for (খাত / সেবা / ফি)
   final amount = TextEditingController();
+  String _filled = ''; // the amount we filled in ourselves (salon price), so a typed one is never replaced
+
+  /// Salon income: picking a service fills in its price.
+  void _fillPrice(String service) {
+    if (!p.isSalon || expense || (amount.text.isNotEmpty && amount.text != _filled)) return;
+    final price = salonPrice(service, context.read<ShopStore>().products);
+    _filled = price == null ? '' : (price == price.roundToDouble() ? price.toInt().toString() : price.toString());
+    amount.text = _filled;
+  }
 
   Profile get p => widget.profile;
   bool get expense => widget.expense;
@@ -149,7 +159,7 @@ class _SimpleFormState extends State<_SimpleForm> {
     final tone = expense ? Tone.rose : Tone.green;
     final t = context.tone(tone);
     final people = store.customerNames;
-    final items = store.products.map((e) => e.name.trim()).where((e) => e.isNotEmpty).toSet().toList();
+    final items = {...store.products.map((e) => e.name.trim()).where((e) => e.isNotEmpty), if (p.isSalon && !expense) ...salonServiceNames}.toList();
     return ToneCard(
       tone: tone,
       padding: const EdgeInsets.all(20),
@@ -171,7 +181,7 @@ class _SimpleFormState extends State<_SimpleForm> {
           SuggestField(label: personLabel, controller: person, suggestions: people, hint: '$personLabel লিখুন', focusColor: t.ctaStart),
           const SizedBox(height: 14),
         ],
-        SuggestField(label: nameLabel, controller: name, suggestions: items, hint: '$nameLabel লিখুন', focusColor: t.ctaStart),
+        SuggestField(label: nameLabel, controller: name, suggestions: items, hint: '$nameLabel লিখুন', focusColor: t.ctaStart, onChanged: _fillPrice),
         const SizedBox(height: 14),
         LabeledField(label: 'টাকার পরিমাণ', controller: amount, number: true, hint: 'টাকার পরিমাণ লিখুন', focusColor: t.ctaStart),
         const SizedBox(height: 18),

@@ -7,6 +7,7 @@ import '../core/format.dart';
 import '../core/models.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
+import '../ui/salon_services.dart';
 import '../ui/widgets.dart';
 
 /// Stock (shops) / services / fees / heads (other types): the account's list of items, with add, edit and delete.
@@ -35,8 +36,10 @@ class _ItemsPageState extends State<ItemsPage> {
       bottom: false,
       child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
         Padding(padding: const EdgeInsets.only(right: kAvatarGutter), child: Text(p.itemsLabel, style: ts(22, weight: FontWeight.w800))),
-        const SizedBox(height: 12),
-        TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
+        if (!p.isSalon) ...[
+          const SizedBox(height: 12),
+          TextField(onChanged: (v) => setState(() => q = v), style: ts(15), decoration: InputDecoration(hintText: '${p.itemWord} খুঁজুন', prefixIcon: const Icon(Icons.search))),
+        ],
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 20), label: Text('${p.itemWord} যোগ', style: ts(15, weight: FontWeight.w700)))),
@@ -45,7 +48,10 @@ class _ItemsPageState extends State<ItemsPage> {
             OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
           ],
         ]),
-        if (cats.length > 1) ...[
+        if (p.isSalon) ...[
+          const SizedBox(height: 12),
+          const SalonServices(),
+        ] else if (cats.length > 1) ...[
           const SizedBox(height: 10),
           SizedBox(
             height: 36,
@@ -58,8 +64,10 @@ class _ItemsPageState extends State<ItemsPage> {
             ]),
           ),
         ],
-        const SizedBox(height: 12),
-        if (s.products.isEmpty)
+        if (!p.isSalon) const SizedBox(height: 12),
+        if (p.isSalon)
+          const SizedBox.shrink()
+        else if (s.products.isEmpty)
           EmptyState(emoji: p.itemsIcon, text: 'এখনো কিছু যোগ করা হয়নি।')
         else if (list.isEmpty)
           const EmptyState(emoji: '🔍', text: 'কিছু পাওয়া যায়নি')
@@ -185,16 +193,21 @@ class _CatalogSheetState extends State<_CatalogSheet> {
 }
 
 class ProductEditSheet extends StatefulWidget {
-  const ProductEditSheet({super.key, this.existing});
+  const ProductEditSheet({super.key, this.existing, this.initialName, this.initialCategory, this.initialPrice});
   final Product? existing;
+
+  /// Prefill of a new item (ignored when [existing] is given).
+  final String? initialName;
+  final String? initialCategory;
+  final double? initialPrice;
   @override
   State<ProductEditSheet> createState() => ProductEditSheetState();
 }
 
 class ProductEditSheetState extends State<ProductEditSheet> {
-  late final name = TextEditingController(text: widget.existing?.name);
-  late final category = TextEditingController(text: widget.existing?.category);
-  late final sell = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.sellPrice));
+  late final name = TextEditingController(text: widget.existing?.name ?? widget.initialName);
+  late final category = TextEditingController(text: widget.existing?.category ?? widget.initialCategory);
+  late final sell = TextEditingController(text: widget.existing != null ? _fmt(widget.existing!.sellPrice) : (widget.initialPrice == null ? '' : _fmt(widget.initialPrice!)));
   late final cost = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.costPrice));
   late final stock = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.stock));
   late final reorder = TextEditingController(text: widget.existing == null ? '' : _fmt(widget.existing!.reorderLevel));
