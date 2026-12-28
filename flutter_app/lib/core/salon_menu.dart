@@ -18,7 +18,7 @@ class SalonArtSpec {
   final SalonProp prop;
   final int hairColor;
 
-  /// Index into `salonHaircutPhotos`; the card shows the photo instead of the drawing.
+  /// Index into `salonPhotos`; the card shows the photo instead of the drawing.
   final int? photo;
 
   /// Colour of highlighted strands, if any.
@@ -51,12 +51,14 @@ const salonMenu = <SalonCategory>[
     SalonService('টেক্সচার্ড ক্রপ', 150, SalonArtSpec(photo: 7)),
   ]),
   SalonCategory('দাড়ি ও শেভ', '🪒', [
-    SalonService('দাড়ি কাটা / শেভিং', 60, SalonArtSpec(prop: SalonProp.razor, beard: BeardStyle.stubble)),
-    SalonService('ক্লিন শেভ (ফোম)', 80, SalonArtSpec(prop: SalonProp.foam)),
-    SalonService('দাড়ি ট্রিম ও স্টাইলিশ শেপ', 80, SalonArtSpec(hair: HairStyle.sidePart, beard: BeardStyle.short)),
-    SalonService('ফুল বিয়ার্ড শেপ', 120, SalonArtSpec(hair: HairStyle.fade, beard: BeardStyle.full)),
-    SalonService('ফ্রেঞ্চ কাট', 80, SalonArtSpec(beard: BeardStyle.goatee)),
-    SalonService('গোঁফ ছাঁটা', 40, SalonArtSpec(beard: BeardStyle.moustache)),
+    SalonService('ফুল বিয়ার্ড শেপ', 120, SalonArtSpec(photo: 8)),
+    SalonService('ক্লিন শেভ (ফোম)', 80, SalonArtSpec(photo: 9)),
+    SalonService('লং বিয়ার্ড স্টাইল', 150, SalonArtSpec(photo: 10)),
+    SalonService('দাড়ি ট্রিম ও স্টাইলিশ শেপ', 80, SalonArtSpec(photo: 11)),
+    SalonService('শর্ট বক্সড বিয়ার্ড', 100, SalonArtSpec(photo: 12)),
+    SalonService('গোঁফ ও দাড়ি সেটিং', 100, SalonArtSpec(photo: 13)),
+    SalonService('ফ্রেঞ্চ কাট', 80, SalonArtSpec(photo: 14)),
+    SalonService('দাড়ি কাটা / শেভিং', 60, SalonArtSpec(photo: 15)),
   ]),
   SalonCategory('হেয়ার কালার', '🎨', [
     SalonService('চুল কালার / হেয়ার ডাই', 400, SalonArtSpec(prop: SalonProp.brush, hairColor: 0xFF5A3825)),
