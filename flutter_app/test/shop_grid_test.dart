@@ -39,4 +39,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(s.products.any((m) => m.id == first.id), isFalse);
   });
+
+  testWidgets('a catalog card adds with its ➕ and the stock page opens that category', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final s = ShopStore(await SharedPreferences.getInstance())..seedNewAccount('u1', 'grocery', starterItemsByType['grocery']!);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: s, child: MaterialApp(theme: buildTheme(Brightness.dark), home: const Scaffold(body: ItemsPage()))));
+    await tester.tap(find.text('ক্যাটালগ'));
+    await tester.pumpAndSettle();
+    final have = s.products.map((m) => m.name).toSet();
+    final category = shopCatalog['grocery']!.first;
+    final item = category.items.firstWhere((t) => !have.contains(t.name));
+    final card = find.byKey(ValueKey('catalog-${item.id}'));
+    await tester.tap(find.descendant(of: card, matching: find.byIcon(Icons.add)));
+    await tester.pumpAndSettle();
+    expect(s.products.where((m) => m.name == item.name).length, 1);
+    expect(find.descendant(of: card, matching: find.byIcon(Icons.check)), findsOneWidget);
+    await tester.tap(find.text('হয়ে গেছে'));
+    await tester.pumpAndSettle();
+    final shown = tester.widgetList<ItemCard>(find.byType(ItemCard)).toList();
+    expect(shown.map((c) => c.category).toSet(), {category.category});
+    expect(shown.map((c) => c.name), contains(item.name));
+  });
+
+  testWidgets('a swipe down on the catalog cards closes the sheet; further down it scrolls first', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2100);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final s = ShopStore(await SharedPreferences.getInstance())..seedNewAccount('u1', 'grocery', starterItemsByType['grocery']!);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: s, child: MaterialApp(theme: buildTheme(Brightness.dark), home: const Scaffold(body: ItemsPage()))));
+    await tester.scrollUntilVisible(find.text('ক্যাটালগ'), 500, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('ক্যাটালগ'));
+    await tester.pumpAndSettle();
+    final card = find.byKey(ValueKey('catalog-${shopCatalog['grocery']!.first.items.first.id}'));
+    final middle = tester.getCenter(card);
+
+    await tester.dragFrom(middle, const Offset(0, -300)); // scroll the cards up
+    await tester.pumpAndSettle();
+    await tester.dragFrom(middle, const Offset(0, 500)); // back to the top: the sheet stays
+    await tester.pumpAndSettle();
+    expect(find.text('হয়ে গেছে'), findsOneWidget);
+
+    await tester.dragFrom(middle, const Offset(0, 200)); // at the top: it closes
+    await tester.pumpAndSettle();
+    expect(find.text('হয়ে গেছে'), findsNothing);
+  });
 }

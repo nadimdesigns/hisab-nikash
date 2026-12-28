@@ -23,9 +23,13 @@ class HisabApp extends StatelessWidget {
       themeMode: app.themeMode,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
-      // The system navigation bar stays dark in light and dark mode, like the app's own bottom bar.
+      // The status bar follows the theme (dark icons on the light page); there is no AppBar to do it. The system
+      // navigation bar stays dark in light and dark mode, like the app's own bottom bar.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: Theme.of(context).brightness,
           systemNavigationBarColor: Brand.navBottom,
           systemNavigationBarDividerColor: Brand.navBottom,
           systemNavigationBarIconBrightness: Brightness.light,
@@ -55,6 +59,7 @@ class _RootState extends State<_Root> {
   @override
   void initState() {
     super.initState();
+    _sync; // read now: dispose() may not look it up, and nothing else does while signed out
     _auth.addListener(_onAuth);
     _onAuth();
   }

@@ -34,6 +34,9 @@ const _byCategory = <String, String>{
   'কসমেটিক': '💄', 'মেকআপ': '💄', 'পোশাক': '👕', 'জুতা': '👟', 'ইলেকট্রনিক্স': '💡', 'মোবাইল': '📱', 'খেলনা': '🧸', 'পানীয়': '🥤',
 };
 
+/// The emoji of a category pill: the category's own picture, else that of an item in it.
+String categoryEmoji(String category, String firstItem) => itemEmoji(category, category, fallback: itemEmoji(firstItem, category));
+
 String itemEmoji(String name, String category, {String fallback = '📦'}) {
   for (final e in _byName.entries) {
     if (name.contains(e.key)) {
@@ -50,12 +53,15 @@ String itemEmoji(String name, String category, {String fallback = '📦'}) {
 
 /// A card of the two-column item grid: the picture, the name, the price and an optional last line.
 class ItemCard extends StatelessWidget {
-  const ItemCard({super.key, required this.name, required this.category, required this.price, this.note, this.noteColor, this.selected = false, this.onTap});
+  const ItemCard({super.key, required this.name, required this.category, required this.price, this.note, this.noteColor, this.selected = false, this.onTap, this.onAdd});
   final String name, category, price;
   final String? note;
   final Color? noteColor;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Shows a green ➕ button at the top right; [selected] turns it into a ✓.
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +81,25 @@ class ItemCard extends StatelessWidget {
                 decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Brand.b500.withValues(alpha: .10), Brand.b500.withValues(alpha: .28)])),
                 child: FractionallySizedBox(widthFactor: .55, heightFactor: .55, child: FittedBox(child: Text(itemEmoji(name, category)))),
               ),
-              if (selected) Positioned(top: 8, right: 8, child: Icon(Icons.check_circle, color: Brand.b500, size: 28)),
+              if (onAdd != null || selected)
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: selected ? null : onAdd,
+                    // The padding makes the touch target bigger than the circle.
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(color: Brand.b500, shape: BoxShape.circle),
+                        child: Icon(selected ? Icons.check : Icons.add, color: Colors.white, size: 22),
+                      ),
+                    ),
+                  ),
+                ),
             ]),
           ),
           Padding(
