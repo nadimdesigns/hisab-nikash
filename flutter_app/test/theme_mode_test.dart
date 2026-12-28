@@ -5,6 +5,7 @@ import 'package:hisabnikash/app.dart';
 import 'package:hisabnikash/app_state.dart';
 import 'package:hisabnikash/core/auth.dart';
 import 'package:hisabnikash/core/cloud_sync.dart';
+import 'package:hisabnikash/core/flavor.dart';
 import 'package:hisabnikash/core/store.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,5 +37,14 @@ void main() {
       final icons = phone == Brightness.light ? Brightness.dark : Brightness.light;
       expect(SystemChrome.latestStyle?.statusBarIconBrightness, icons, reason: 'phone is ${phone.name}');
     }
+  });
+
+  test('a saved theme: সমিতি জোট forgets it once, the other apps keep it', () async {
+    SharedPreferences.setMockInitialValues({'hisab-nikash-theme': 'light'});
+    final prefs = await SharedPreferences.getInstance();
+    final first = AppState(prefs);
+    expect(first.themeMode, flavor.id == 'samity' ? ThemeMode.system : ThemeMode.light);
+    first.setThemeMode(ThemeMode.dark); // chosen afterwards: kept
+    expect(AppState(prefs).themeMode, ThemeMode.dark);
   });
 }
