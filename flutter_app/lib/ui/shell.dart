@@ -33,6 +33,10 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final p = context.select<ShopStore, Profile>((s) => s.profile);
+    if (context.select<ShopStore, bool>((s) => s.openStock)) {
+      context.read<ShopStore>().openStock = false; // once
+      index = 1;
+    }
     final pages = <Widget>[
       HomePage(onSeeAll: () => _go(3), onStock: () => _go(1)),
       p.outflowNav ? EntryPage(initialTab: 1, key: const ValueKey('out')) : const ItemsPage(),
