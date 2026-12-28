@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hisabnikash/app_state.dart';
+import 'package:hisabnikash/core/auth.dart';
+import 'package:hisabnikash/core/cloud_sync.dart';
+import 'package:hisabnikash/ui/shell.dart';
 import 'package:hisabnikash/core/catalog_data.dart';
 import 'package:hisabnikash/core/store.dart';
 import 'package:hisabnikash/core/theme.dart';
@@ -47,7 +51,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final s = ShopStore(await SharedPreferences.getInstance())..seedNewAccount('u1', 'grocery', starterItemsByType['grocery']!);
     await tester.pumpWidget(ChangeNotifierProvider.value(value: s, child: MaterialApp(theme: buildTheme(Brightness.dark), home: const Scaffold(body: ItemsPage()))));
-    await tester.tap(find.text('ক্যাটালগ'));
+    await tester.tap(find.text('পণ্য যোগ'));
     await tester.pumpAndSettle();
     final have = s.products.map((m) => m.name).toSet();
     final category = shopCatalog['grocery']!.first;
@@ -71,8 +75,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final s = ShopStore(await SharedPreferences.getInstance())..seedNewAccount('u1', 'grocery', starterItemsByType['grocery']!);
     await tester.pumpWidget(ChangeNotifierProvider.value(value: s, child: MaterialApp(theme: buildTheme(Brightness.dark), home: const Scaffold(body: ItemsPage()))));
-    await tester.scrollUntilVisible(find.text('ক্যাটালগ'), 500, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('ক্যাটালগ'));
+    await tester.scrollUntilVisible(find.text('পণ্য যোগ'), 500, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('পণ্য যোগ'));
     await tester.pumpAndSettle();
     final card = find.byKey(ValueKey('catalog-${shopCatalog['grocery']!.first.items.first.id}'));
     final middle = tester.getCenter(card);
@@ -86,5 +90,28 @@ void main() {
     await tester.dragFrom(middle, const Offset(0, 200)); // at the top: it closes
     await tester.pumpAndSettle();
     expect(find.text('হয়ে গেছে'), findsNothing);
+  });
+
+  testWidgets('a new shop lands on an empty stock page whose add button opens the catalog', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final s = ShopStore(prefs)..seedNewAccount('u1', 'grocery', const [], openStock: true);
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider(create: (_) => AppState(prefs)),
+      ChangeNotifierProvider.value(value: s),
+      ChangeNotifierProvider(create: (_) => AuthService(prefs)),
+      ChangeNotifierProvider(create: (c) => CloudSync(prefs, c.read<AuthService>(), s)),
+    ], child: MaterialApp(theme: buildTheme(Brightness.dark), home: const Shell())));
+    await tester.pump();
+    expect(find.text('এখনো কিছু যোগ করা হয়নি।'), findsOneWidget);
+    expect(find.text('ক্যাটালগ'), findsNothing);
+    expect(tester.getSize(find.ancestor(of: find.text('পণ্য যোগ'), matching: find.bySubtype<FilledButton>())).width, 360 - 32);
+    await tester.tap(find.text('পণ্য যোগ'));
+    await tester.pumpAndSettle();
+    expect(find.text('হয়ে গেছে'), findsOneWidget);
+    expect(find.text('তালিকায় নেই? নিজে লিখে যোগ করুন'), findsOneWidget);
   });
 }

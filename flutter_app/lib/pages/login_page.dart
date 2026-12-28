@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/auth.dart';
-import '../core/catalog_agri.dart';
 import '../core/catalog_data.dart';
 import '../core/flavor.dart';
 import '../ui/pull_to_update.dart';
@@ -82,8 +81,8 @@ class _LoginPageState extends State<LoginPage> {
       error = null;
     });
     final r = existing == true ? await auth.signIn(phone.text, p) : await auth.signUp(phone.text, p);
-    if (!mounted) return;
     if (!r.isOk) {
+      if (!mounted) return;
       setState(() {
         busy = false;
         error = r.error;
@@ -93,8 +92,10 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     if (existing == false && !r.alreadyRegistered && r.userId != null) {
-      // Only a brand-new account takes the onboarding choices (type + starting items).
-      store.seedNewAccount(r.userId!, type, isRetailShopType(type) ? defaultProductsFor(type) : (starterItemsByType[type] ?? const []));
+      // Only a brand-new account takes the onboarding choices (type + starting items). This runs even when signing
+      // in has already replaced this page. A shop starts with an empty stock page and picks from its catalog there.
+      final shop = isRetailShopType(type);
+      store.seedNewAccount(r.userId!, type, shop ? const [] : (starterItemsByType[type] ?? const []), openStock: shop);
       if (flavor.isShop) await auth.saveShopType(type); // permanent: every device that signs in gets this type
     }
     if (mounted) setState(() => busy = false);

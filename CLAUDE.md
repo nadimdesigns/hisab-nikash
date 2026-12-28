@@ -199,7 +199,8 @@ here are leftovers: do not rely on them. This repo's `education` profile code st
   (`isRetiredService`). Delete is the ⋮ menu of a card's sheet: a menu service is remembered in `ShopStore.hiddenServices`, synced as
   `meta` records `hidden:<name>` (`test/salon_test.dart`).
 - **Shop items are a two-column card grid** (`lib/ui/item_art.dart`: `ItemCard`, `gridRows`), on the stock page and in the
-  catalog sheet, with the add / catalog buttons after the cards. A catalog card is added at once by its green ➕ (✓ once in
+  catalog sheet, with one full-width add button after the cards (or under the empty state). It opens the catalog sheet, which also
+  offers writing an own item. A new shop starts with **no** items and lands on the stock page (`openStock` in `ShopStore`). A catalog card is added at once by its green ➕ (✓ once in
   the shop) and the stock page then opens that category's pill. A downward swipe anywhere on the sheet closes it (on the
   cards only when they are at their top). The picture is an emoji chosen from the item's name, else
   its category (no item photos yet). Cards cannot be swiped: delete is the ⋮ menu of the item's sheet (`test/shop_grid_test.dart`).

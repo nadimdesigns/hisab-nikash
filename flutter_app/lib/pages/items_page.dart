@@ -34,13 +34,13 @@ class _ItemsPageState extends State<ItemsPage> {
       final t = q.trim().toLowerCase();
       return t.isEmpty || m.name.toLowerCase().contains(t) || m.category.toLowerCase().contains(t);
     }).toList();
-    final addRow = Row(children: [
-          Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => _edit(context, null), icon: const Icon(Icons.add, size: 20), label: Text('${p.itemWord} যোগ', style: ts(15, weight: FontWeight.w700)))),
-          if (p.isRetail && catalogFor(s.shopType).isNotEmpty) ...[
-            const SizedBox(width: 10),
-            OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => _catalog(context), child: Text('ক্যাটালগ', style: ts(14, weight: FontWeight.w700))),
-          ],
-        ]);
+    // A shop picks from its catalog (which also offers writing its own item); the other types write the item.
+    final addRow = FilledButton.icon(
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      onPressed: () => p.isRetail && catalogFor(s.shopType).isNotEmpty ? _catalog(context) : _edit(context, null),
+      icon: const Icon(Icons.add, size: 20),
+      label: Text('${p.itemWord} যোগ', style: ts(15, weight: FontWeight.w700)),
+    );
     return SafeArea(
       bottom: false,
       child: ListView(padding: EdgeInsets.fromLTRB(16, 14, 16, pageBottomPad(context)), children: [
@@ -53,9 +53,9 @@ class _ItemsPageState extends State<ItemsPage> {
         if (p.isSalon) ...[
           const SalonServices(),
           const SizedBox(height: 12),
-          addRow, // below all the service cards
+          SizedBox(width: double.infinity, child: addRow), // below all the service cards
         ] else if (!p.isRetail) ...[
-          addRow,
+          SizedBox(width: double.infinity, child: addRow),
         ],
         if (!p.isSalon && cats.length > 1) ...[
           if (!p.isRetail) const SizedBox(height: 10),
@@ -129,7 +129,7 @@ class _ItemsPageState extends State<ItemsPage> {
                 ]),
               ),
             ),
-        if (p.isRetail) ...[const SizedBox(height: 6), addRow], // below all the item cards
+        if (p.isRetail) ...[const SizedBox(height: 6), SizedBox(width: double.infinity, child: addRow)], // below all the item cards
       ]),
     );
   }
@@ -253,8 +253,19 @@ class _CatalogSheetState extends State<_CatalogSheet> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Cta(label: 'হয়ে গেছে', onPressed: () => Navigator.pop(context)),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextButton.icon(
+              onPressed: () async {
+                await showAppSheet<void>(context, builder: (_) => const ProductEditSheet());
+                if (mounted) setState(() {});
+              },
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text('তালিকায় নেই? নিজে লিখে যোগ করুন', style: ts(13.5, weight: FontWeight.w700)),
+            ),
+            const SizedBox(height: 4),
+            Cta(label: 'হয়ে গেছে', onPressed: () => Navigator.pop(context)),
+          ]),
         ),
       ]),
     );

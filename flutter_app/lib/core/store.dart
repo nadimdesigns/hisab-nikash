@@ -181,8 +181,12 @@ class ShopStore extends ChangeNotifier {
     }
   }
 
+  /// The shell opens on the stock page once (a new shop, right after signup).
+  bool openStock = false;
+
   /// Gives a brand-new account its starting items (called once, at signup, before the first screen).
-  void seedNewAccount(String account, String type, List<TemplateItem> items) {
+  void seedNewAccount(String account, String type, List<TemplateItem> items, {bool openStock = false}) {
+    this.openStock = openStock;
     accountId = account;
     shopType = type;
     _prefs.setString(_k('shop-type'), type);
