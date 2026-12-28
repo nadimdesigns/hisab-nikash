@@ -17,14 +17,17 @@ void main() {
   test('the starting services are menu services, so none shows twice', () async {
     final tabs = salonTabs((await salon()).products);
     expect(tabs.keys, [for (final c in salonMenu) c.name]);
-    expect(tabs.values.expand((e) => e).where((e) => e.product != null).length, starterItemsByType['salon']!.length);
+    expect(tabs.values.expand((e) => e).where((e) => e.product != null).length, starterItemsByType['salon']!.length - 2); // the kids' cut and hair wash are retired
   });
 
   test("the owner's price and own services win", () async {
     final s = await salon();
     final cut = s.products.firstWhere((p) => p.name == 'চুল কাটা / হেয়ারকাট');
     s.updateProduct(cut.id, (m) => m.sellPrice = 200);
-    s.updateProduct(s.products.last.id, (m) => m.name = 'নিজের সেবা');
+    s.updateProduct(s.products.last.id, (m) {
+      m.name = 'নিজের সেবা';
+      m.category = '';
+    });
     final tabs = salonTabs(s.products);
     expect(tabs['চুল কাটা']!.first.price, 200);
     expect(tabs[ownServicesTab]!.single.name, 'নিজের সেবা');
@@ -52,6 +55,31 @@ void main() {
     await tester.pumpAndSettle();
     final added = s.products.firstWhere((p) => p.name == 'চারকোল মাস্ক');
     expect((added.sellPrice, added.category), (300, 'ফেশিয়াল'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the ⋮ menu of a service deletes it, also a menu service never saved', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final s = await salon();
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: s, child: MaterialApp(theme: buildTheme(Brightness.dark), home: const Scaffold(body: ItemsPage()))));
+    expect(find.text('বাচ্চাদের চুল কাটা'), findsNothing);
+    for (final name in ['ফেড কাট', 'চুল কাটা / হেয়ারকাট']) {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('মুছুন').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('মুছুন').last); // the confirm dialog
+      await tester.pumpAndSettle();
+      expect(find.text(name), findsNothing);
+    }
+    expect(s.hiddenServices, {'ফেড কাট', 'চুল কাটা / হেয়ারকাট'});
+    expect(s.products.any((p) => p.name == 'চুল কাটা / হেয়ারকাট'), false);
+    s.load('u1');
+    expect(s.hiddenServices.length, 2);
     expect(tester.takeException(), isNull);
   });
 }

@@ -41,6 +41,8 @@ class ShopStore extends ChangeNotifier {
   Map<String, CustomerProfile> customerProfiles = {};
   /// Employees and suppliers the admin listed (shop accounts), see roles.dart.
   List<RolePerson> roster = [];
+  /// Salon menu services the owner removed (by name), see salon_menu.dart.
+  Set<String> hiddenServices = {};
   String? shopType;
   /// The shop's own name (edited on the account page). Null = the default, the profile's tagline.
   String? shopName;
@@ -62,6 +64,7 @@ class ShopStore extends ChangeNotifier {
       dues = [];
       payments = [];
       customerProfiles = {};
+      hiddenServices = {};
       shopType = null;
       shopName = null;
       notifyListeners();
@@ -98,6 +101,7 @@ class ShopStore extends ChangeNotifier {
     } catch (_) {
       roster = [];
     }
+    hiddenServices = {...?_prefs.getStringList(_k('hidden-services'))};
     shopType = _prefs.getString(_k('shop-type'));
     shopName = _prefs.getString(_k('shop-name'));
     loaded = true;
@@ -113,6 +117,7 @@ class ShopStore extends ChangeNotifier {
     _prefs.setString(_k('payments'), jsonEncode(payments.map((e) => e.toJson()).toList()));
     _prefs.setString(_k('profiles'), jsonEncode(customerProfiles.map((k, v) => MapEntry(k, v.toJson()))));
     _prefs.setString(_k('roster'), jsonEncode(roster.map((e) => e.toJson()).toList()));
+    _prefs.setStringList(_k('hidden-services'), hiddenServices.toList());
   }
 
   /// For screens that changed a list directly: save and announce.
@@ -133,6 +138,7 @@ class ShopStore extends ChangeNotifier {
     List<PaymentEntry>? newPayments,
     Map<String, CustomerProfile>? newProfiles,
     List<RolePerson>? newRoster,
+    Set<String>? newHiddenServices,
   }) {
     if (newProducts != null) products = newProducts;
     if (newSales != null) sales = newSales;
@@ -141,6 +147,7 @@ class ShopStore extends ChangeNotifier {
     if (newPayments != null) payments = newPayments;
     if (newProfiles != null) customerProfiles = newProfiles;
     if (newRoster != null) roster = newRoster;
+    if (newHiddenServices != null) hiddenServices = newHiddenServices;
     _save();
     notifyListeners();
   }
@@ -201,6 +208,7 @@ class ShopStore extends ChangeNotifier {
     dues = [];
     payments = [];
     customerProfiles = {};
+    hiddenServices = {};
     loaded = true;
     _save();
     notifyListeners();
@@ -227,6 +235,14 @@ class ShopStore extends ChangeNotifier {
     // An edited item moves to the front (most recent first).
     products = [p, ...products.where((x) => x.id != id)];
     _changed();
+  }
+
+  void hideService(String name) {
+    if (hiddenServices.add(name)) _changed();
+  }
+
+  void unhideService(String name) {
+    if (hiddenServices.remove(name)) _changed();
   }
 
   void deleteProduct(String id) {

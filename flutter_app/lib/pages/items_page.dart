@@ -193,13 +193,16 @@ class _CatalogSheetState extends State<_CatalogSheet> {
 }
 
 class ProductEditSheet extends StatefulWidget {
-  const ProductEditSheet({super.key, this.existing, this.initialName, this.initialCategory, this.initialPrice});
+  const ProductEditSheet({super.key, this.existing, this.initialName, this.initialCategory, this.initialPrice, this.onDelete});
   final Product? existing;
 
   /// Prefill of a new item (ignored when [existing] is given).
   final String? initialName;
   final String? initialCategory;
   final double? initialPrice;
+
+  /// Adds a ⋮ menu with delete. Asks first and returns true when the item is gone (the sheet then closes).
+  final Future<bool> Function()? onDelete;
   @override
   State<ProductEditSheet> createState() => ProductEditSheetState();
 }
@@ -224,7 +227,20 @@ class ProductEditSheetState extends State<ProductEditSheet> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(context).viewInsets.bottom + 20),
       child: SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(widget.existing == null ? '${p.itemWord} যোগ করুন' : '${p.itemWord} সম্পাদনা', style: ts(18, weight: FontWeight.w800)),
+          Row(children: [
+            Expanded(child: Text(widget.existing == null && widget.onDelete == null ? '${p.itemWord} যোগ করুন' : '${p.itemWord} সম্পাদনা', style: ts(18, weight: FontWeight.w800))),
+            if (widget.onDelete != null)
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert),
+                onSelected: (_) async {
+                  final navigator = Navigator.of(context);
+                  if (await widget.onDelete!() && mounted) navigator.pop();
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'delete', child: Row(children: [const Icon(Icons.delete_outline, color: Brand.rose600, size: 20), const SizedBox(width: 10), Text('মুছুন', style: ts(14, weight: FontWeight.w600, color: Brand.rose600))])),
+                ],
+              ),
+          ]),
           const SizedBox(height: 14),
           LabeledField(label: '${p.itemWord}র নাম', controller: name, hint: 'নাম লিখুন'),
           const SizedBox(height: 12),
@@ -267,6 +283,7 @@ class ProductEditSheetState extends State<ProductEditSheet> {
                   costPrice: _d(cost),
                   sellPrice: _d(sell),
                 ));
+                s.unhideService(n);
               } else {
                 s.updateProduct(ex.id, (m) {
                   m.name = n;
