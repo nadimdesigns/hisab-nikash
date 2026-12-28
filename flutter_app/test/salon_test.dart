@@ -30,7 +30,8 @@ void main() {
     });
     final tabs = salonTabs(s.products);
     expect(tabs['চুল কাটা']!.first.price, 200);
-    expect(tabs[ownServicesTab]!.single.name, 'নিজের সেবা');
+    expect(tabs.length, salonMenu.length); // no tab of its own
+    expect(tabs['চুল কাটা']!.last.name, 'নিজের সেবা');
     expect(salonPrice('চুল কাটা / হেয়ারকাট', s.products), 200);
     expect(salonPrice('ফেড কাট', s.products), 150);
   });

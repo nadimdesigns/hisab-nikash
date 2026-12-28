@@ -116,9 +116,6 @@ bool isRetiredService(Product p) => p.category == 'হেয়ারকেয�
 
 bool isMenuService(String name) => salonMenu.any((c) => c.services.any((s) => _key(s.name) == _key(name)));
 
-/// The tab for the owner's services that are in no menu category.
-const ownServicesTab = 'আমার সেবা';
-
 String _key(String s) => s.trim().toLowerCase();
 
 /// One card of the grid: a menu service, the account's own service, or both (a menu service with the owner's price).
@@ -130,7 +127,8 @@ class SalonEntry {
   final Product? product;
 }
 
-/// The cards of each tab, in order. [ownServicesTab] is only present when it has something.
+/// The cards of each tab, in order. The owner's own services follow the menu ones of their category, or of the first tab
+/// when their category is not a menu one.
 /// [hidden] are the menu services the owner removed.
 Map<String, List<SalonEntry>> salonTabs(List<Product> products, [Set<String> hidden = const {}]) {
   final byName = <String, Product>{for (final p in products.reversed) _key(p.name): p};
@@ -148,8 +146,8 @@ Map<String, List<SalonEntry>> salonTabs(List<Product> products, [Set<String> hid
   };
   for (final p in products) {
     if (used.contains(p.id) || isRetiredService(p)) continue;
-    final known = salonMenu.where((c) => c.name == p.category).firstOrNull;
-    tabs.putIfAbsent(known?.name ?? ownServicesTab, () => []).add(SalonEntry(p.name, p.sellPrice, known?.services.first.art ?? const SalonArtSpec(prop: SalonProp.scissors), p));
+    final c = salonMenu.where((c) => c.name == p.category).firstOrNull ?? salonMenu.first;
+    tabs[c.name]!.add(SalonEntry(p.name, p.sellPrice, c.services.first.art, p));
   }
   return tabs;
 }

@@ -20,7 +20,7 @@ class _SalonServicesState extends State<SalonServices> {
   String tab = salonMenu.first.name;
 
   void _edit(SalonEntry e) {
-    showAppSheet<void>(context, builder: (_) => ProductEditSheet(existing: e.product, initialName: e.name, initialCategory: tab == ownServicesTab ? '' : tab, initialPrice: e.price, onDelete: () => _remove(e)));
+    showAppSheet<void>(context, builder: (_) => ProductEditSheet(existing: e.product, initialName: e.name, initialCategory: tab, initialPrice: e.price, onDelete: () => _remove(e)));
   }
 
   /// Takes the service off the page: the owner's own record is deleted and a menu service is hidden.
@@ -45,8 +45,7 @@ class _SalonServicesState extends State<SalonServices> {
   Widget build(BuildContext context) {
     final store = context.watch<ShopStore>();
     final tabs = salonTabs(store.products, store.hiddenServices);
-    final current = tabs.containsKey(tab) ? tab : tabs.keys.first;
-    final list = tabs[current]!;
+    final list = tabs[tab]!;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -57,8 +56,8 @@ class _SalonServicesState extends State<SalonServices> {
               child: ChoiceChip(
                 showCheckmark: false,
                 shape: const StadiumBorder(),
-                label: Text('${salonMenu.where((c) => c.name == name).firstOrNull?.emoji ?? '🧾'} $name', style: ts(13, weight: FontWeight.w700)),
-                selected: current == name,
+                label: Text('${salonMenu.firstWhere((c) => c.name == name).emoji} $name', style: ts(13, weight: FontWeight.w700)),
+                selected: tab == name,
                 onSelected: (_) => setState(() => tab = name),
               ),
             ),
