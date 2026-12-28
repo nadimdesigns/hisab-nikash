@@ -105,6 +105,7 @@ const salonMenu = <SalonCategory>[
     SalonService('ট্রিমার ফিনিশিং', 50, SalonArtSpec(photo: 49)),
     SalonService('ম্যানিকিওর ও পেডিকিওর', 450, SalonArtSpec(photo: 50)),
     SalonService('থ্রেডিং', 50, SalonArtSpec(photo: 51)),
+    SalonService('বর সাজ', 2500, SalonArtSpec(photo: 52)),
   ]),
 ];
 
