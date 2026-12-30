@@ -3,7 +3,7 @@
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 /// The release this code was built as (`version:` in pubspec.yaml). A patch does not change it.
-const appVersion = '2.2.0 (302)';
+const appVersion = '2.2.1 (303)';
 
 enum UpdateResult {
   /// Nothing newer (or this build cannot be patched).

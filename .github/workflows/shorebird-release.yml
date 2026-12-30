@@ -5,6 +5,10 @@ name: Shorebird release (4 apps)
 # Uses the fixed debug keystore committed at flutter_app/android/app/hisab-debug.keystore.
 on:
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: "Flavor to release (all, dokan, samity, ayobyay, norsundor)"
+        default: "all"
 
 jobs:
   release:
@@ -23,12 +27,16 @@ jobs:
             file_name: Ghachang.apk
     steps:
       - uses: actions/checkout@v4
+        if: inputs.flavor == 'all' || inputs.flavor == '' || inputs.flavor == matrix.flavor
       - uses: actions/setup-java@v4
+        if: inputs.flavor == 'all' || inputs.flavor == '' || inputs.flavor == matrix.flavor
         with:
           distribution: temurin
           java-version: "17"
       - uses: shorebirdtech/setup-shorebird@v1
+        if: inputs.flavor == 'all' || inputs.flavor == '' || inputs.flavor == matrix.flavor
       - name: Shorebird release APK
+        if: inputs.flavor == 'all' || inputs.flavor == '' || inputs.flavor == matrix.flavor
         working-directory: flutter_app
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
@@ -37,6 +45,7 @@ jobs:
           mkdir -p ../release_out
           cp build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-release.apk "../release_out/${{ matrix.file_name }}"
       - uses: actions/upload-artifact@v4
+        if: inputs.flavor == 'all' || inputs.flavor == '' || inputs.flavor == matrix.flavor
         with:
           name: ${{ matrix.flavor }}-apk
           path: release_out/${{ matrix.file_name }}
