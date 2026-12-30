@@ -1,16 +1,16 @@
 name: Shorebird patch (4 apps)
 
-# Patches the already released 2.1.0+301 apps with the Dart code and Flutter assets of this commit.
+# Patches the already released 2.2.0+302 apps with the Dart code and Flutter assets of this commit.
 # Android files are restored from `native_ref` (the commit the release matches) because a patch must not
 # contain native changes (launcher icons, app name): those need a new release.
 on:
   workflow_dispatch:
     inputs:
       release_version:
-        default: "2.1.0+301"
+        default: "2.2.0+302"
       native_ref:
         description: "Commit whose flutter_app/android matches the release"
-        default: "1930d43~1"
+        default: "5af6985"
 
 jobs:
   patch:
