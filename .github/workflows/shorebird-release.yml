@@ -1,0 +1,42 @@
+name: Shorebird release (4 apps)
+
+# Builds new release APKs via Shorebird for dokan, samity, ayobyay, norsundor so future
+# pull-down Shorebird patches apply cleanly to them (including updated native launcher icons).
+# Uses the fixed debug keystore committed at flutter_app/android/app/hisab-debug.keystore.
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: dokan
+            file_name: Dokandar.apk
+          - flavor: samity
+            file_name: Samiti Jowt.apk
+          - flavor: ayobyay
+            file_name: Ay Bey.apk
+          - flavor: norsundor
+            file_name: Ghachang.apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: shorebirdtech/setup-shorebird@v1
+      - name: Shorebird release APK
+        working-directory: flutter_app
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          shorebird release android --artifact apk --flavor ${{ matrix.flavor }} --no-confirm -- --dart-define=APP_FLAVOR=${{ matrix.flavor }}
+          mkdir -p ../release_out
+          cp build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-release.apk "../release_out/${{ matrix.file_name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.flavor }}-apk
+          path: release_out/${{ matrix.file_name }}
