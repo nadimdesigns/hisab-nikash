@@ -98,7 +98,11 @@ class ItemCard extends StatelessWidget {
                       child: Container(
                         width: 34,
                         height: 34,
-                        decoration: BoxDecoration(color: Brand.b500, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                          color: selected ? Brand.b500 : Colors.transparent,
+                          shape: BoxShape.circle,
+                          border: selected ? null : Border.all(color: Colors.white, width: 1.8),
+                        ),
                         child: Icon(selected ? Icons.check : Icons.add, color: Colors.white, size: 22),
                       ),
                     ),
