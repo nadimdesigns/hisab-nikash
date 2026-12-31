@@ -11,6 +11,25 @@ TemplateItem _w(String cat, int n, String name, String unit, double cost, double
 TemplateItem _f(String cat, int n, String name, String unit, double cost, double sell, double stock, double reorder) =>
     TemplateItem(id: 'f-$cat-$n', name: name, category: cat, unit: unit, costPrice: cost, sellPrice: sell, initialStock: stock, reorderLevel: reorder);
 
+TemplateItem _c(int n, String name, String unit, double cost, double sell, double stock, double reorder) =>
+    TemplateItem(id: 'c-clothing-$n', name: name, category: 'Clothing', unit: unit, costPrice: cost, sellPrice: sell, initialStock: stock, reorderLevel: reorder);
+
+/// Clothing tab shown first in the Dokandar catalog sheet so clothing products appear as a 2-column grid.
+final CatalogCategory clothingCategory = CatalogCategory('Clothing', [
+  _c(1, 'টি-শার্ট', 'piece', 280, 420, 40, 10),
+  _c(2, 'শার্ট (ফরমাল)', 'piece', 550, 850, 25, 6),
+  _c(3, 'জিন্স প্যান্ট', 'piece', 850, 1250, 25, 6),
+  _c(4, 'গ্যাবার্ডিন প্যান্ট', 'piece', 700, 1050, 20, 5),
+  _c(5, 'পাঞ্জাবি', 'piece', 700, 1050, 20, 5),
+  _c(6, 'থ্রি-পিস (আনস্টিচড)', 'piece', 1100, 1500, 20, 5),
+  _c(7, 'শাড়ি', 'piece', 900, 1300, 20, 5),
+  _c(8, 'ওড়না', 'piece', 200, 320, 30, 8),
+  _c(9, 'বোরকা', 'piece', 1300, 1800, 12, 3),
+  _c(10, 'বাচ্চাদের জামা', 'piece', 250, 380, 30, 8),
+  _c(11, 'হুডি / জ্যাকেট', 'piece', 950, 1450, 15, 4),
+  _c(12, 'লুঙ্গি', 'piece', 350, 520, 30, 8),
+]);
+
 /// পাইকারি বাজার: bulk sacks, cartons and drums sold to other shops.
 final List<CatalogCategory> wholesaleCatalog = [
   CatalogCategory('চাল, ডাল ও আটা', [

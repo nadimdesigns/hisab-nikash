@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/catalog_agri.dart';
 import '../core/catalog_data.dart';
+import '../core/catalog_more.dart';
 import '../core/format.dart';
 import '../core/models.dart';
 import '../core/store.dart';
@@ -134,7 +135,10 @@ class _ItemsPageState extends State<ItemsPage> {
     );
   }
 
-  List<CatalogCategory> catalogFor(String? type) => allCatalogs[type ?? 'other'] ?? allCatalogs['other'] ?? const [];
+  List<CatalogCategory> catalogFor(String? type) {
+    final cats = allCatalogs[type ?? 'other'] ?? allCatalogs['other'] ?? const [];
+    return [clothingCategory, ...cats];
+  }
 
   Future<void> _catalog(BuildContext context) async {
     final s = context.read<ShopStore>();
